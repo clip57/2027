@@ -16,7 +16,9 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "budget": "python3 tests/e2e/budget.py",
-    "e2e:webkit": "python3 tests/e2e/webkit.py"
+    "e2e:webkit": "python3 tests/e2e/webkit.py",
+    "pdf": "python3 tools/pdf/make.py",
+    "pdf:smoke": "python3 tests/e2e/pdf_smoke.py"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

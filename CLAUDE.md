@@ -6,15 +6,15 @@ Jeden użytkownik, urządzenia: MacBook, iPhone (Safari **i** aplikacja z ekranu
 przeglądarka na komputerze. Język interfejsu i dokumentacji: **polski**.
 
 **Stan (23.11.2026):** D-114 „Instrument” i D-115 „Fundament jakości” — opublikowane na `main` (18–19.11.2026). **D-116** (studia wg harmonogramu,
-plan MPW od 20.11, nowy plan **CFA Level I 2027** — 451 bloków 20.11.2026–12.05.2027, kalendarz do **30.06.2027**) — **opublikowany na `main` 21.11.2026** (`d7678ad`). **D-117** (egzamin CFA 13.05.2027, bez zjazdu IX, kalendarz do **31.12.2027**) — **opublikowany na `main` 22.11.2026** (`0371a91`). **D-118** (drobne z audytu 10.11: M5–M7, T10, T1) i **D-119** („Instrument+”: przebudowa Suplementacji, Pielęgnacji i Nauki, nowe przyciski odznaczania, tryb rutyny, szacunek tempa — `docs/RAPORT_D119.md`) — **opublikowane na `main` 22.11.2026** (`ab192f3`). **D-120** (godziny nauki dopasowane do planu dnia — D1 rozwiązane, symulacje MPW, dni bez treningu, „Praca” w dni robocze 2027 — `docs/RAPORT_D120.md`) — **opublikowany na `main` 23.11.2026** (`e0a5197`). **D-121** (nowy początek planu: **Dzień zero 23.11.2026**, dni wcześniejsze ukryte, pełna chronologia nauki od 23.11 z nadrabianiem 14–18.12 i 24.12, fazy 24.11 / 07.12 / 11.01, dni bez treningu 12.12 i 24.12, suplementy czasowe do 30.04.2027, dawki prywatne z pliku — `docs/RAPORT_D121.md`) — **opublikowany na `main` 23.11.2026** (`5671d9e`). Następny krok: nowe typy danych (pominięte dawki, powtórki error logu, data ważności produktów) — do decyzji użytkownika.
+plan MPW od 20.11, nowy plan **CFA Level I 2027** — 451 bloków 20.11.2026–12.05.2027, kalendarz do **30.06.2027**) — **opublikowany na `main` 21.11.2026** (`d7678ad`). **D-117** (egzamin CFA 13.05.2027, bez zjazdu IX, kalendarz do **31.12.2027**) — **opublikowany na `main` 22.11.2026** (`0371a91`). **D-118** (drobne z audytu 10.11: M5–M7, T10, T1) i **D-119** („Instrument+”: przebudowa Suplementacji, Pielęgnacji i Nauki, nowe przyciski odznaczania, tryb rutyny, szacunek tempa — `docs/RAPORT_D119.md`) — **opublikowane na `main` 22.11.2026** (`ab192f3`). **D-120** (godziny nauki dopasowane do planu dnia — D1 rozwiązane, symulacje MPW, dni bez treningu, „Praca” w dni robocze 2027 — `docs/RAPORT_D120.md`) — **opublikowany na `main` 23.11.2026** (`e0a5197`). **D-121** (nowy początek planu: **Dzień zero 23.11.2026**, dni wcześniejsze ukryte, pełna chronologia nauki od 23.11 z nadrabianiem 14–18.12 i 24.12, fazy 24.11 / 07.12 / 11.01, dni bez treningu 12.12 i 24.12, suplementy czasowe do 30.04.2027, dawki prywatne z pliku — `docs/RAPORT_D121.md`) — **opublikowany na `main` 23.11.2026** (`5671d9e`). **D-122** (18.12.2026): generator dokumentów do druku `tools/pdf` (PDF + CSV bez dat, wzorzec tygodniowy). Następny krok: nowe typy danych (pominięte dawki, powtórki error logu, data ważności produktów) — do decyzji użytkownika.
 **Otwarte decyzje użytkownika:** (D1 — rozwiązane w D-120);
 z D-116/D-117 (`docs/RAPORT_D116.md` §3, `RAPORT_D117.md`): święta po 28.03.2027 (do końca roku — bez wyjątków), dzień obrony.
 Decyzje nie-designowe audytu „baza na dekadę” (`docs/RAPORT_AUDYT_2026-11-10.md` §11) — czekają na użytkownika.
 
 **Czytaj w razie potrzeby (nie wczytuj wszystkiego na start):**
 - `docs/PRZEKAZANIE.md` — stan, zasady współpracy, niedokończone zadania, pliki spoza repozytorium (**najpierw**, przy większej pracy);
-- `docs/HISTORIA_STANU.md` — streszczenia decyzji D-086…D-121 z regułami technicznymi (daty i wersje planów, warianty dnia, moduły) —
-  **przed zmianą w danym obszarze przeczytaj jego wpis**; pełny rejestr: `docs/DECYZJE_2027.md` (D-001…D-121) i raporty `docs/RAPORT_D0xx.md`;
+- `docs/HISTORIA_STANU.md` — streszczenia decyzji D-086…D-122 z regułami technicznymi (daty i wersje planów, warianty dnia, moduły) —
+  **przed zmianą w danym obszarze przeczytaj jego wpis**; pełny rejestr: `docs/DECYZJE_2027.md` (D-001…D-122) i raporty `docs/RAPORT_D0xx.md`;
 - `docs/PULAPKI.md` — tabela pułapek, które już wystąpiły (część pilnują teraz linter i testy) — **przed zmianą UI, testów lub buildu**;
 - wygląd: `docs/REDESIGN-STATUS.md` → `REDESIGN-SPEC.md` → `REDESIGN-DECISIONS.md` → `REDESIGN-TESTING.md` (klasy używane przez testy).
 
@@ -53,6 +53,7 @@ Decyzje nie-designowe audytu „baza na dekadę” (`docs/RAPORT_AUDYT_2026-11-1
 | Dane źródłowe | `src/data/*.json` | generowane skryptami `tools/extract/*` z plików źródłowych użytkownika (NIE w repozytorium); traktuj jako tylko do odczytu |
 | Rdzeń | `src/core/` | `resolver.js` (data → plan dnia), `calc/*` (zużycie, zapasy, dieta, suplementy, trening), `storage/*` (dziennik zdarzeń), `sync/bundle.js` (plik), `sync/crypto.js, cloud-api.js, cloud.js, cloud-local.js, cloud-auto.js` (chmura), `migrate/*`, `dates.js`, `ids.js` (HLC), `hash.js`, `errlog.js` (dziennik błędów, D-115), `types.d.ts` (typy zdarzeń i kontekstu modułu), `data-split.js` + `module-data.js` (dane widoków doładowywane — D-118: pełne dane Rekompozycji i Bezpieczeństwa tylko przez `loadModuleData`) |
 | Build | `tools/build.mjs` | esbuild → `dist/web/` (index + `app.<hash>.js/css` + `fonts/` + `sw.js` + manifest + `splash/` — obrazy startowe iOS z `tools/splash.py` + pliki `plan-*`/`data-*.json`) i `dist/single/2027.html` (wszystko wbudowane) |
+| Dokumenty do druku | `tools/pdf/` (`entry.mjs`, `common.mjs`, `doc.css`, `make.py`) | D-122: PDF A4 + CSV z modułów i danych aplikacji, bez dat; `--out` poza repozytorium |
 | Ikony | `tools/icons.mjs` → `src/ui/icons.js` | plik wygenerowany i wersjonowany; regeneracja: `node tools/icons.mjs` (wymaga devDependency `lucide-static`) |
 | Fonty | `public/fonts/inter-latin*.woff2`, `inter-display.woff2` (D-113) | podzbiór Inter (OFL) ze skryptu `python3 tools/fonts.py` (D-111; opis i znaki przy foncie systemowym — `tools/fonts.json`) |
 
@@ -82,6 +83,8 @@ npm run budget            # budżety wydajności: rozmiar pakietu, start przy 50
 python3 tools/visual/snap.py <katalog> && python3 tools/visual/compare.py <przed> <po> [różnice]   # strażnik wizualny (w CI: tools/visual/ci.sh)
 python3 tools/fonts.py    # podzbiór fontu Inter — po dodaniu nowych znaków do tekstów
 node tools/verify/plan_check.mjs && node tools/verify/day_check.mjs && python3 tests/e2e/cfa_smoke.py   # spójność planu dnia i nauki (D-120: ciągłość doby, bloki, kolacja)
+npm run pdf -- --out <katalog poza repo> [--care plik] [--doses plik] [--private plik] [dokumenty…]   # dokumenty PDF + CSV bez dat (D-122); pliki użytkownika poza repo
+npm run pdf:smoke         # test dymny generatora dokumentów (dane syntetyczne)
 npm run verify            # weryfikacja danych ze źródłami — WYMAGA SOURCES_DIR (pliki użytkownika), bez nich nie działa
 ```
 Zmienne opcjonalne: `SOURCES_DIR` (pliki źródłowe użytkownika), `PRIVATE_PACK` (`2027-prywatne.json`). **Nie masz ich w repozytorium.**
@@ -89,7 +92,7 @@ Bez nich testy używają **danych syntetycznych** z `tests/e2e/fixtures.py` (D-0
 użytkownika; nie dopisuj do fixtures wartości „podobnych do prawdziwych” — wyłącznie wzór z katalogu i teksty zastępcze.
 W testach: jawne daty i zegar Playwright (`page.clock.install`), „dziś” w strefie Europe/Warsaw.
 Workflow GitHub: `.github/workflows/testy.yml` („Testy 2027” — zadania `testy` (lint, typy, jednostkowe, plan, budowa, E2E, a11y,
-Trening, sync, chmura, budżety), `webkit`, `wizualny`; push poza `main` i PR) oraz `pages.yml` (push do `main`: „Testy 2027” → budowa →
+Trening, sync, chmura, budżety, dokumenty PDF), `webkit`, `wizualny`; push poza `main` i PR) oraz `pages.yml` (push do `main`: „Testy 2027” → budowa →
 publikacja `dist/web`; błąd testów zatrzymuje publikację). Testy na `ubuntu-24.04` (Playwright 1.56 nie obsługuje 26.04).
 
 ## 3. ZASADY BEZWZGLĘDNE (nie naruszaj bez wyraźnej zgody użytkownika)

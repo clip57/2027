@@ -50,6 +50,12 @@ export default [
     languageOptions: { globals: { ...globals.node } },
   },
   {
+    // generator dokumentów (D-122): pakiet przeglądarkowy z modułów aplikacji — DOM tylko przez h(), bez innerHTML
+    files: ['tools/pdf/entry.mjs'],
+    languageOptions: { globals: { ...globals.browser } },
+    rules: { 'no-restricted-properties': ['error', { property: 'innerHTML', message: 'Bez innerHTML (§3.8) — h() / textContent.' }] },
+  },
+  {
     // build: podstawianie znaczników tylko funkcją — `$&` w kodzie psuło 2027.html (pułapka „String.replace(marker, kod)”)
     files: ['tools/build.mjs'],
     rules: { 'no-restricted-syntax': ['error', { selector: "CallExpression[callee.property.name=/^replace(All)?$/][arguments.length=2] > :not(ArrowFunctionExpression, FunctionExpression, Literal).arguments:nth-child(2)",

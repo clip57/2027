@@ -41,6 +41,8 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Test dymny CFA
         run: python3 tests/e2e/cfa_smoke.py
+      - name: Generator dokumentów PDF i CSV (dane syntetyczne, D-122)
+        run: npm run pdf:smoke
       - name: E2E (oba warianty buildu, 390 i 1280 px)
         run: npm run e2e
       - name: Dostępność (axe-core, jasny i ciemny motyw)
