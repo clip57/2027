@@ -63,6 +63,11 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 - Otwarte: D1 rozwiązane (D-120); nowe typy danych (pominięte dawki, powtórki error logu, daty ważności) — do decyzji; decyzje 2–10 audytu 10.11;
   święta po 28.03.2027 i dzień obrony (D-116/D-117); plan kończy się 31.12.2027 (silnik planów 2.0 — decyzja 3 audytu).
 
+## 3e. Dokumenty do druku (D-122, 18.12.2026)
+- `npm run pdf -- --out <katalog poza repozytorium> --care <plan pielęgnacji> --doses <dawki prywatne> [--private <pakiet>]` — 7 PDF + CSV.
+  Dokumenty z plikami użytkownika są prywatne (leki, plan pielęgnacji, pakiet) — przekazuj je tylko użytkownikowi, nigdy do repozytorium.
+- Po zmianie danych lub modułów: `npm run pdf:smoke`; nowe daty w tekstach `src/data` → zamiana w `makeUndate` (`tools/pdf/common.mjs`).
+
 ## 4. Otwarte sprawy — stan 1.11.2026 (po D-113)
 **Rozstrzygnięte 25.10.2026 (D-111):** D1 — na razie bez zmian (popołudnie od 16.11 jak dotąd; wrócić przed 16.11); założenia D-103 §5 —
 obowiązują; blok J w niedziele i czwartki — bez zmian; kolano — usunięte z dziennika sesji; G-20 i D-031 — zamknięte; skrypt fontu,

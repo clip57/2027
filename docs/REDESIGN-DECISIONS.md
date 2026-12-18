@@ -209,3 +209,6 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
   „pyknięcie” tylko przy zmianie (bez wibracji); przyrządy modułów — pierścień pór (Suplementacja), trzy pierścienie pór (Pielęgnacja), ścieżka planu
   i pierścień bloków dnia (Nauka); minione, w całości wykonane pory zwinięte do jednej linii; tytuł bloku = temat, źródło jako tom/dział/strony;
   kalendarz nauki — nasycenie zamiast „0/3”; szacunek tempa zawsze z etykietą „szacunek”; komputer — 2 kolumny w Suplementacji (zapytanie kontenera).
+- D-122 (dokumenty do druku): PDF A4 w języku wizualnym aplikacji — tokeny jasnego motywu (kopie w `tools/pdf/doc.css`, kolory domen), Inter,
+  okładka z eyebrow domeny i liczbą kluczową, sekcje z numerem, tabele „compact”, kropki dni tygodnia, ramki ostrzeżeń jak w aplikacji; stopka tylko z tytułem
+  i numerem strony (bez dat i nazwy projektu).
