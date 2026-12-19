@@ -51,19 +51,26 @@ X 21:00, Y 22:00; w czwartki P/S/V 16:00/17:00/18:00; arkusze po 60 min). Godzin
   zamiast 15,5 tys. (budżet 8500 bez zmian).
 - `tools/export_plans_csv.mjs`: kolumny MPW z pliku planu.
 
-## 4. Praca dyplomowa — propozycja (do potwierdzenia, niewprowadzona)
+## 4. Praca dyplomowa (decyzja użytkownika 19.12.2026)
 
-Wolne poranki weekendowe 08:00–11:03 (bez bloków nauki, studiów i pracy):
-- **kwiecień–maj:** 10.04, 11.04, 17.04, 18.04, 02.05 (01.05 — arkusz LES CFA, pominięty);
-- **po egzaminie CFA (13.05):** 15.05, 16.05, 22.05, rezerwa 23.05 — po egzaminie sesje mogą być dłuższe (cały dzień);
-- **alternatywy:** 21.03 (dzień po egzaminie MPW), 27–28.03 (Wielkanoc — dni wolne), weekendy czerwca: 06.06, 12–13.06, 19–20.06.
+- **Przed egzaminem CFA:** 10.04, 11.04, 17.04, 18.04.2027 08:00–11:03 (02.05 — bez pracy dyplomowej; alternatywy 21.03 i 27–28.03 niedodane).
+- **Po egzaminie CFA:** każdy weekend bez studiów do końca czerwca, 08:00–15:23 (sloty A–G, jak zjazd): 15–16.05, 22–23.05, 12–13.06, 19–20.06,
+  26–27.06. Weekendy 29–30.05 (zjazd X) i 05–06.06 (egzamin końcowy 05.06) — studia, bez pracy dyplomowej.
+- Bez kolizji z blokami nauki i studiami (sprawdzone w teście `plan-cfa.test.mjs`); trening weekendowy (LOWER 2 + sauna, basen) bez zmian.
 
-Do ustalenia: termin oddania pracy (od niego zależy, ile sesji potrzeba przed końcem planu).
+**Czas na pracę dyplomową od 19.12.2026** (19 dni):
+
+| Okres | Dni | Netto (sloty 53 min) | Okno z przerwami |
+|---|---|---|---|
+| 08:00–11:03: 20.12, 13–14.02, 27–28.02, 10–11.04, 17–18.04 | 9 | 9 × 2 h 39 min = 23 h 51 min | 9 × 3 h 03 min = 27 h 27 min |
+| 08:00–15:23: 15–16.05, 22–23.05, 12–13.06, 19–20.06, 26–27.06 | 10 | 10 × 6 h 11 min = 61 h 50 min | 10 × 7 h 23 min = 73 h 50 min |
+| **Razem** | **19** | **85 h 41 min** | **101 h 17 min** |
+
+Okno z przerwami obejmuje śniadanie, przerwy kognitywne i lunch (po egzaminie).
 
 ## 5. Otwarte
 
-- **20.03 (egzamin MPW)** to zwykła sobota planu — LOWER 2 + sauna po egzaminie. Do decyzji: odwołać trening tego dnia.
-- Terminy pracy dyplomowej (§4).
+- 20.03 (egzamin MPW) — trening bez zmian (decyzja użytkownika). Brak otwartych decyzji D-123.
 
 ## 6. Testy
 

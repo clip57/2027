@@ -476,6 +476,38 @@
    "desc": "Studia podyplomowe — zjazd VII",
    "decision": "D-116"
   },
+  "2027-04-10": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–11:03",
+   "desc": "",
+   "decision": "D-123",
+   "until": "11:03"
+  },
+  "2027-04-11": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–11:03",
+   "desc": "",
+   "decision": "D-123",
+   "until": "11:03"
+  },
+  "2027-04-17": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–11:03",
+   "desc": "",
+   "decision": "D-123",
+   "until": "11:03"
+  },
+  "2027-04-18": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–11:03",
+   "desc": "",
+   "decision": "D-123",
+   "until": "11:03"
+  },
   "2027-04-24": {
    "kind": "studia",
    "title": "Wycena przedsiębiorstwa i modelowanie finansowe - studia",
@@ -489,6 +521,34 @@
    "short": "Studia 8:00–15:23",
    "desc": "Studia podyplomowe — zjazd VIII (online)",
    "decision": "D-116"
+  },
+  "2027-05-15": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
+  },
+  "2027-05-16": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
+  },
+  "2027-05-22": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
+  },
+  "2027-05-23": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
   },
   "2027-05-29": {
    "kind": "studia",
@@ -511,6 +571,34 @@
    "desc": "Studia podyplomowe — egzamin końcowy (online)",
    "decision": "D-116"
   },
+  "2027-06-12": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
+  },
+  "2027-06-13": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
+  },
+  "2027-06-19": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
+  },
+  "2027-06-20": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
+  },
   "2027-06-21": {
    "kind": "studia",
    "title": "Wycena przedsiębiorstwa i modelowanie finansowe - studia",
@@ -524,9 +612,23 @@
    "short": "Studia — obrony",
    "desc": "Studia podyplomowe — obrony prac (online, 21 lub 22.06 wg przydziału)",
    "decision": "D-116"
+  },
+  "2027-06-26": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
+  },
+  "2027-06-27": {
+   "kind": "praca",
+   "title": "Pisanie pracy dyplomowej",
+   "short": "Praca dyplomowa 8:00–15:23",
+   "desc": "",
+   "decision": "D-123"
   }
  },
- "blocks_decision": "D-096: weekendy 8:00–15:23 w slotach A–G — studia (zjazdy, bez zakupów w sobotę), przygotowanie do rozmowy, praca magisterska; święta wolne; dni z blokami P1–P7 planu MPW i egzamin MPW bez pracy magisterskiej; D-116: zjazdy wg harmonogramu (I–V, VII–X, egzamin 05.06, obrony 21–22.06), bez zjazdu VI i bez 05–06.12; D-117: bez zjazdu IX (08–09.05.2027 — bloki CFA w planie); D-120: praca dyplomowa 08:00–11:03 (nazwa „Pisanie pracy dyplomowej”); D-123: praca dyplomowa bez 19.12.2026 i weekendów stycznia (kolizja z blokami 08:00–11:03), egzamin MPW 20.03.2027 11:00",
+ "blocks_decision": "D-096: weekendy 8:00–15:23 w slotach A–G — studia (zjazdy, bez zakupów w sobotę), przygotowanie do rozmowy, praca magisterska; święta wolne; dni z blokami P1–P7 planu MPW i egzamin MPW bez pracy magisterskiej; D-116: zjazdy wg harmonogramu (I–V, VII–X, egzamin 05.06, obrony 21–22.06), bez zjazdu VI i bez 05–06.12; D-117: bez zjazdu IX (08–09.05.2027 — bloki CFA w planie); D-120: praca dyplomowa 08:00–11:03 (nazwa „Pisanie pracy dyplomowej”); D-123: praca dyplomowa bez 19.12.2026 i weekendów stycznia (kolizja z blokami 08:00–11:03), egzamin MPW 20.03.2027 11:00; D-123: praca dyplomowa 10–18.04.2027 08:00–11:03 oraz po egzaminie CFA w weekendy bez studiów do 30.06.2027 08:00–15:23",
  "work": {
   "decision": "D-120: „Czas własny” 08:00–15:23 w dni robocze 2027 (poza świętami) → „Praca”; D-123: od 01.02.2027 (styczeń bez pracy), wolne od pracy 19.03 i 10–12.05.2027 (`leave`)",
   "from": "2027-02-01",

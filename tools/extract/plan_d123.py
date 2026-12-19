@@ -15,7 +15,10 @@ Pliki źródłowe użytkownika (poza repozytorium): SOURCES_DIR/MASTER_SCHEDULE_
    • egzamin MPW 20.03.2027 11:00 (blok weekendu przeniesiony z 21.03); 20.03 — zwykła sobota (wyjątek D-120 „dzień przed egzaminem” usunięty);
    • 19.03 — dzień przed egzaminem: bez treningu, dieta NT, wariant `d123_1903` (blok U 17:40–18:40);
    • 20.02 (zjazd V, etyka CFA 16:40–19:40): bez treningu, dieta NT, wariant `d120_2102` (jak 21.02);
-   • notatki świąt z godzinami bloków z nowych planów (24–27.12, 01.01).
+   • notatki świąt z godzinami bloków z nowych planów (24–27.12, 01.01);
+   • nowe terminy pracy dyplomowej (decyzja użytkownika 19.12.2026): przed egzaminem CFA 10.04, 11.04, 17.04, 18.04.2027 08:00–11:03
+     (bez 02.05); po egzaminie — każdy weekend bez studiów do końca czerwca 08:00–15:23 (jak zjazd): 15–16.05, 22–23.05, 12–13.06,
+     19–20.06, 26–27.06.2027 (weekendy 29–30.05 i 05–06.06 — studia). 20.03 (egzamin MPW) — trening bez zmian.
 Skrypt jest idempotentny.
 """
 import csv
@@ -35,6 +38,9 @@ DEC = "D-123"
 CFA_VERSION = "CFA_L1_2027_396_20261219"
 MPW_VERSION = "MPW_2027_394_20261220"
 MPW_EXAM, MPW_EXAM_TIME, OLD_EXAM = "2027-03-20", "11:00", "2027-03-21"
+THESIS_MORNING = ["2027-04-10", "2027-04-11", "2027-04-17", "2027-04-18"]   # 08:00–11:03, jak dotychczasowe dni pracy dyplomowej
+THESIS_FULL = ["2027-05-15", "2027-05-16", "2027-05-22", "2027-05-23", "2027-06-12", "2027-06-13", "2027-06-19", "2027-06-20",
+               "2027-06-26", "2027-06-27"]   # po egzaminie CFA: weekendy bez studiów do 30.06 — 08:00–15:23 (sloty A–G, jak zjazd)
 THESIS_GONE = ["2026-12-19", "2027-01-02", "2027-01-03", "2027-01-16", "2027-01-17", "2027-01-23", "2027-01-24", "2027-01-30", "2027-01-31"]
 WORK_FROM = "2027-02-01"
 LEAVE = ["2027-03-19", "2027-05-10", "2027-05-11", "2027-05-12"]
@@ -211,7 +217,15 @@ def week(cfa_bl, mpw_bl):
         bl[MPW_EXAM] = {**bl.pop(OLD_EXAM), "decision": f"D-096, {DEC}"}
     for d in ("2026-12-25", "2026-12-26", "2026-12-27"):
         bl[d] = {**bl[d], "desc": f"Boże Narodzenie — wolne poza blokami nauki CFA i MPW ({DEC})"}
+    for d in THESIS_MORNING + THESIS_FULL:
+        assert d not in bl or bl[d]["kind"] == "praca", f"{d}: dzień zajęty ({bl[d]['kind']})"
+        bl[d] = {"kind": "praca", "title": "Pisanie pracy dyplomowej",
+                 "short": "Praca dyplomowa 8:00–11:03" if d in THESIS_MORNING else "Praca dyplomowa 8:00–15:23", "desc": "",
+                 "decision": DEC, **({"until": "11:03"} if d in THESIS_MORNING else {})}
     w["blocks"] = dict(sorted(bl.items()))
+    if "praca dyplomowa 10–18.04" not in w["blocks_decision"]:
+        w["blocks_decision"] += ("; D-123: praca dyplomowa 10–18.04.2027 08:00–11:03 oraz po egzaminie CFA w weekendy bez studiów do 30.06.2027 "
+                                 "08:00–15:23")
     if "D-123" not in w["blocks_decision"]:
         w["blocks_decision"] += ("; D-123: praca dyplomowa bez 19.12.2026 i weekendów stycznia (kolizja z blokami 08:00–11:03), "
                                  "egzamin MPW 20.03.2027 11:00")
