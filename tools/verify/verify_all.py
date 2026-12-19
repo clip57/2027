@@ -157,28 +157,23 @@ except (KeyError, TypeError, ValueError):
 check(phases_valid, "plan: spójny zakres kalendarza i faz")
 
 
-# CFA Level I 2027 (D-116)
+# CFA Level I 2027 (D-123 — plan 19.12.2026–12.05.2027, egzamin 13.05.2027)
 cfa = data("cfa.json")["D"]
 blocks = cfa["bloki"]
 dates = sorted({b["data"] for b in blocks})
 stat = cfa.get("stat", {})
-check(cfa.get("version") == "CFA_L1_2027_451_20261120"
-      and len(blocks) == 451 and [b["nr"] for b in blocks] == list(range(1, 452))
-      and len(dates) == 151 and dates[0] == "2026-11-20" and dates[-1] == "2027-05-12"
-      and cfa.get("mockCFA") == ["2027-04-18", "2027-05-01", "2027-05-06", "2027-05-07"]
-      and stat.get("kat", {}).get("Curriculum") == 311 and stat.get("tryb", {}).get("PIERWSZE PODEJŚCIE") == 70
-      and stat.get("tryb", {}).get("SYMULACJA") == 18 and stat.get("tryb", {}).get("ANALIZA") == 12
-      and cfa.get("nightRecall") == [] and data("cfa.json").get("exam") == "2027-05-13",   # D-117
+tryb = stat.get("tryb", {})
+check(cfa.get("version") == "CFA_L1_2027_396_20261219"
+      and len(blocks) == 396 and [b["nr"] for b in blocks] == list(range(1, 397))
+      and len(dates) == 125 and dates[0] == "2026-12-19" and dates[-1] == "2027-05-12"
+      and cfa.get("mockCFA") == ["2027-05-01", "2027-05-08"]
+      and tryb == {"LEKTURA": 204, "PYTANIA": 176, "PRAKTYKA": 4, "ARKUSZ": 12}
+      and cfa.get("nightRecall") == [] and data("cfa.json").get("exam") == "2027-05-13",
       "CFA: wersja, numeracja, kalendarz i statystyki harmonogramu")
-
-
-# MPW i plan dnia
-mpw = data("mpw.json")
-mb = mpw["D"]["bloki"]
-md = sorted({b["data"] for b in mb})
-check(len(mb) == 392 and [b["nr"] for b in mb] == list(range(1, 393))
-      and len(md) == 119 and md[0] == "2026-11-20" and md[-1] == "2027-03-20"   # D-116: start 20.11, bloki także 24–27.12
-      and mpw.get("exam") == "2027-03-21", "MPW: numeracja, kalendarz i data egzaminu")
+mpw = data("mpw.json"); mb = mpw["D"]["bloki"]; md = sorted({b["data"] for b in mb})
+check(len(mb) == 394 and [b["nr"] for b in mb] == list(range(1, 395))
+      and len(md) == 88 and md[0] == "2026-12-20" and md[-1] == "2027-03-19"
+      and mpw.get("exam") == "2027-03-20", "MPW: numeracja, kalendarz i data egzaminu")
 tpl = data("day_template.json")
 slots = tpl["slots"]
 check(bool(slots) and all(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", s.get("from", "")) for s in slots),
