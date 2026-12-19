@@ -12,8 +12,11 @@ const MOCKS = new Set(SRC.cfa.D.mockSessions === false ? [] : SRC.cfa.D.mockCFA)
 // Plan MPW (D-095; v8 — D-096): 16.11.2026–20.03.2027 — bloki A–C 15:30–18:23 nie zmieniają szablonu godzin (osobna karta w „Dziś”);
 // bloki P1–P7 (powtórka całości, 8:00–15:23 w wybrane weekendy) zajmują sloty A–G o tych samych godzinach; w czwartki od 07.01
 // (D-097) bloki A–C są 30 min później i mają własne sloty wariantu „czwartek_st” (`mpwSlot`)
+// D-123: plan MPW 2027 (20.12.2026–19.03.2027) — bloki wg godzin z planu; litera P to zwykły blok (czwartek 16:00); powtórka całości P1–P7 (plan v8)
+// rozpoznawana po numerze litery (`isRev`)
 const MPW_FIRST = SRC.mpw.D.stat.start, MPW_LAST = SRC.mpw.D.stat.end, SIMS = new Set(SRC.mpw.D.mockCFA);
-const mpwSlotBlocks = date => (mpwByDay[date] || []).filter(b => b.blok.startsWith('P'));
+const isRev = b => /^P\d+$/.test(b.blok);
+const mpwSlotBlocks = date => (mpwByDay[date] || []).filter(isRev);
 // Weekendowe bloki 8:00–15:23 (D-096): studia, rozmowa, praca magisterska, święta, egzamin MPW — sloty A–G
 export const dayBlocks = date => SRC.week.blocks?.[date] || null;
 const BLOCKS_END = '15:23';
@@ -43,17 +46,19 @@ export function phaseFor(date) {
 }
 
 // Dzień z blokiem J (plan CFA v14, D-099: 21:00–21:53 w dni poza pt i sob) — wieczór układany inaczej (kolacja przed blokiem).
-export const hasJ = date => (cfaByDay[date] || []).some(b => b.blok === 'J');
+export const hasJ = date => (cfaByDay[date] || []).some(b => b.blok === 'J');   // litera J planów sprzed D-123 (21:00); w aplikacji wieczór wg godziny — `block21`
 // D-120: wieczór układany wg godziny bloku nauki (CFA albo MPW): blok o 21:00 → kolacja 20:50–21:00 (dawniej: dzień z blokiem J)
 const startsAt = (date, t) => [...(cfaByDay[date] || []), ...(mpwByDay[date] || [])].some(b => b.godz.startsWith(t));
 export const block21 = date => startsAt(date, '21:00');
-const hasLetter = (date, ...l) => (cfaByDay[date] || []).some(b => l.includes(b.blok));
+// D-123: bloki układów D-101/D-103 rozpoznawane po godzinie, nie po literze (litery planów się zmieniają — w planie D-123 „L” to 14:30, „J” 13:30):
+// „M” = blok CFA 19:40, „K” / „L” = bloki CFA 17:40 / 18:40 (L kończy się 19:33)
+const cfaAt = (date, t) => (cfaByDay[date] || []).find(b => b.godz.startsWith(t));
 const SUPPER_J = '20:50';   // kolacja 20:50–21:00 w dni z blokiem J (D-099); chondroityna idzie z kolacją
 const POST_M = '19:15';     // posiłek potreningowy 19:15 (zamiast 20:15 / 19:30 w niedzielę) w dni treningowe z blokiem M (D-103)
 // D-103: dzień TRENINGOWY z blokiem M 19:40–20:33 — trening 18:15–19:15, powrót do domu z posiłkiem 19:15–19:25, prysznic i mycie głowy 19:25–19:40, bez sauny.
 // Czwartki (osobny wariant) i dni z blokami K/L (bez treningu — okno treningowe zajęte) nie należą do tej grupy.
 export const mTrainDay = date => {
-  if (!hasLetter(date, 'M') || hasLetter(date, 'K', 'L')) return false;
+  if (!cfaAt(date, '19:40') || cfaAt(date, '17:40') || cfaAt(date, '18:40')) return false;
   const d = dayPlan(date);
   return !d.outside && d.dayType !== 'free' && !String(d.variant || '').startsWith('czwartek');
 };
@@ -142,7 +147,7 @@ function baseTemplate(date, isMock) {
 // przygotowywanie kolacji zaczyna się tuż po bloku M. Kroki z usuniętych slotów (prysznic, woda z sodem, przebranie) przechodzą do nowych slotów — poza opisem
 // wychładzania po saunie. Układ w `day_template.json` → `mTraining`.
 function trainingBeforeM(list, date) {
-  const m = (cfaByDay[date] || []).find(b => b.blok === 'M'), t = SRC.dayTemplate.mTraining;
+  const m = cfaAt(date, '19:40'), t = SRC.dayTemplate.mTraining;
   const a = list.findIndex(s => s.id.startsWith('slot.1815')), z = list.findIndex(s => s.id === 'slot.2045');   // trening … przygotowywanie kolacji
   if (!m || !t || a < 0 || z <= a) return list;
   const dropped = list.slice(a + 1, z), tasks = ids => dropped.filter(s => ids.includes(s.id)).flatMap(s => s.items.filter(i => i.kind === 'task'));
@@ -156,8 +161,8 @@ function trainingBeforeM(list, date) {
 // są pomniejszane o czas bloków (bez tego karta „Teraz” pokazywała „Wolne” zamiast bloku). Sloty z treścią (czwartek) i dni treningowe bez zmian.
 function trimTrainWindow(list, date) {
   if (dayPlan(date).dayType !== 'free' || dayPlan(date).outside) return list;   // dni poza planem (D-103c) zostają przy szablonie podstawowym
-  const keys = new Set([...list.filter(s => s.role === 'cfa').map(s => s.key), ...Object.values(SRC.week.mock.replace)]);
-  const cuts = (cfaByDay[date] || []).filter(b => !keys.has(b.blok)).map(b => b.godz.split('–')).sort();
+  const tpl = new Set(list.filter(s => s.role === 'cfa').map(s => `${s.from}–${s.to}`));   // D-123: blok w slocie szablonu rozpoznany po godzinie, nie po literze
+  const cuts = (cfaByDay[date] || []).filter(b => !tpl.has(b.godz)).map(b => b.godz.split('–')).sort();
   if (!cuts.length) return list;
   return list.flatMap(s => {
     if (s.domain !== 'train') return [s];
@@ -171,7 +176,7 @@ function trimTrainWindow(list, date) {
 // (`slot.2035`) jest skrócone i leży tuż przed blokiem M — między blokami L i M (19:33–19:40) albo, gdy nie ma bloku L, 19:30–19:40. Zwolnione 10 min dostaje slot
 // z posiłkiem (powrót do domu), sąsiednie sloty „Wolne” (okno treningowe w dni bez treningu) są odpowiednio przycięte. Czwartki 22/29.10 mają to już w wariancie `czwartek_zl` (wariant `czwartek_k` dla 15.10 jest od D-103b nieużywany).
 function mycieBeforeM(list, date) {
-  const blocks = cfaByDay[date] || [], m = blocks.find(b => b.blok === 'M'), l = blocks.find(b => b.blok === 'L');
+  const m = cfaAt(date, '19:40'), l = (cfaByDay[date] || []).find(b => b.godz.endsWith('19:33'));
   const i = list.findIndex(s => s.id === 'slot.2035');
   if (!m || i < 1 || list[i].from < '20:00' || dayPlan(date).outside) return list;   // brak bloku M, brak slotu mycia (niedziela z basenem), mycie już przed blokiem (czwartek_k) albo dzień poza planem (D-103c: 16–17.10 mają tylko bloki CFA)
   const to = m.godz.slice(0, 5), from = l ? l.godz.slice(6) : earlier(to);
@@ -211,9 +216,10 @@ function jEvening(list) {
   });
 }
 
-// D-120: czwartek z blokiem CFA J o 22:00 (bez bloku o 21:00) — relaks z kolacją 21:00–21:53, przygotowanie melisy i pielęgnacja 21:53–22:00
+// D-120: czwartek z blokiem nauki o 22:00 (bez bloku o 21:00) — relaks z kolacją 21:00–21:53, przygotowanie melisy i pielęgnacja 21:53–22:00
+// (D-123: blok rozpoznany po godzinie — w planie D-123 to CFA Y albo MPW Y)
 function relaxBefore22(list, date) {
-  if (!String(dayPlan(date).variant || '').startsWith('czwartek') || !(cfaByDay[date] || []).some(b => b.blok === 'J' && b.godz.startsWith('22:00'))) return list;
+  if (!String(dayPlan(date).variant || '').startsWith('czwartek') || !startsAt(date, '22:00')) return list;
   return list.map(s => (s.id === 'slot.2100' ? { ...s, to: '21:53', decision: 'D-120' } : s.id === 'slot.2145' ? { ...s, from: '21:53', decision: 'D-120' } : s));
 }
 
@@ -224,11 +230,13 @@ function relaxBefore22(list, date) {
 const cfaTitle = letter => (/^[A-Z]\d?$/.test(letter) ? `CFA blok ${letter}` : `CFA — blok ${letter.toLowerCase()}`);
 const overlaps = (godz, from, to) => { const [f, t] = godz.split('–'); return f < to && t > from; };
 const WORK = /** @type {any} */ (SRC.week).work;
-// D-120: dni robocze od 2027 (poza świętami z `week.work.holidays`) — „Czas własny” 08:00–15:23 to „Praca”
-const workSlot = (date, s) => !!WORK && date >= WORK.from && weekday(date) <= 5 && !WORK.holidays.includes(date) && s.from >= WORK.slotFrom && s.to <= WORK.slotTo
+// D-120: dni robocze od 2027 (poza świętami z `week.work.holidays`) — „Czas własny” 08:00–15:23 to „Praca”; D-123: od 01.02.2027, bez dni wolnych od pracy
+// (`week.work.leave`: 19.03, 10–12.05.2027)
+const workSlot = (date, s) => !!WORK && date >= WORK.from && weekday(date) <= 5 && !WORK.holidays.includes(date) && !(WORK.leave || []).includes(date)
+  && s.from >= WORK.slotFrom && s.to <= WORK.slotTo
   && !dayPlan(date).outside && dayBlocks(date)?.kind !== 'wolne';
 function ownTime(s, mpw, date) {
-  const list = mpw.filter(b => !b.blok.startsWith('P') && overlaps(b.godz, s.from, s.to));
+  const list = mpw.filter(b => !isRev(b) && overlaps(b.godz, s.from, s.to));
   if (!list.length) return workSlot(date, s) ? { title: 'Praca', desc: '', cfa: [], own: true, work: true } : { title: 'Czas własny', desc: '', cfa: [], own: true };
   return { title: 'Nauka MPW', desc: `${list.length === 1 ? 'Blok' : 'Bloki'} ${list.map(b => `${b.blok} ${b.godz}`).join(', ')} — w karcie „Nauka MPW”`, cfa: [] };
 }
@@ -281,7 +289,7 @@ export function resolveDay(date) {
       // D-120: blok CFA w slocie wg godziny początku (godziny bloków przesunięte decyzją — litera nie wskazuje już slotu); dni mocka z sesjami S1/S2 — wg litery
       const bl = !inCfa ? [] : isMock ? blocks.filter(b => b.blok === letter) : blocks.filter(b => b.godz.startsWith(s.from));
       const pb = (s.mpwSlot ? mpwAll : mpwP).find(b => b.godz.startsWith(s.from));
-      const inBlock = wb && (wb.kind === 'wolne' ? !mpwAll.some(b => !b.blok.startsWith('P') && overlaps(b.godz, s.from, s.to)) : s.to <= (wb.until || BLOCKS_END));   // D-120: praca dyplomowa do 11:03
+      const inBlock = wb && (wb.kind === 'wolne' ? !mpwAll.some(b => !isRev(b) && overlaps(b.godz, s.from, s.to)) : s.to <= (wb.until || BLOCKS_END));   // D-120: praca dyplomowa do 11:03
       if (inBlock && FIXED.has(wb.kind)) Object.assign(out, { title: wb.title, cfa: [], block: wb.kind,
         desc: bl.length ? `${wb.desc} · kolizja z planem CFA: ${bl.map(b => `blok ${b.blok} ${b.godz} — ${b.temat}`).join('; ')}` : wb.desc });
       else if (bl.length && isMock && letter.startsWith('S')) {
@@ -348,7 +356,9 @@ export const cfaSourceLine = b => `${b.zrodlo}, ${b.do_przeczytania}`;
 // D-119: linia źródła do wyświetlania (informacja zamiast nazwy pliku): „CFA Level I 2027 Vol 1. Quantitative Methods.pdf” + „PDF 157–168 · druk 147–158”
 // → „Vol 1 · Quantitative Methods · s. 147–158 (12 s.)”. Strony drukowane (jak w książce); inne źródła (MPW) — bez zmian, rozdzielone kropką.
 export function sourceText(b) {
-  const z = String(b.zrodlo || '').replace(/\.pdf$/i, '').replace(/^CFA Level I \d{4} (Vol \d+)\.\s*/, '$1 · ');
+  // D-123: SchweserNotes — „SchweserNotes 2027 Book 1 QUANTITATIVE …” → „SchweserNotes Book 1 · QUANTITATIVE …” (nazwa pliku ze spacją przed „.pdf”)
+  // D-123: arkusze MPW — źródło to adres arkusza KNF (zostaje w podpowiedzi), w tekście tylko opis („Arkusz KNF z …”)
+  const z = /^https?:\/\//.test(b.zrodlo || '') ? '' : String(b.zrodlo || '').replace(/\s*\.pdf$/i, '').trim().replace(/^CFA Level I \d{4} (Vol \d+)\.\s*/, '$1 · ').replace(/^SchweserNotes \d{4} (Book \d+)\s+/, 'SchweserNotes $1 · ');
   const r = String(b.do_przeczytania || '');
   const m = r.match(/^PDF\s+\d+(?:[–-]\d+)?\s*·\s*druk\s+(\d+)(?:[–-](\d+))?$/);
   const pages = m ? (m[2] ? `s. ${m[1]}–${m[2]} (${Number(m[2]) - Number(m[1]) + 1} s.)` : `s. ${m[1]}`) : r;

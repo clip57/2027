@@ -32,11 +32,11 @@ const days = [...new Set(FILE)];
 eq(days.length, D.stat.dni, 'stat.dni vs liczba dni z blokami');
 for (const [k, n] of Object.entries(D.stat.kat)) eq(B.filter(b => b.kategoria === k).length, n, `stat.kat[${k}]`);
 for (const [k, n] of Object.entries(D.stat.tryb)) eq(B.filter(b => b.tryb === k).length, n, `stat.tryb[${k}]`);
-// dni mocka: bloki trybu MOCK (plany V3/V44) albo SYMULACJA (plan CFA 2027, D-116)
-const MOCK = new Set(['MOCK', 'SYMULACJA']);
-for (const m of D.mockCFA) { const n = B.filter(b => b.data === m && MOCK.has(b.tryb)).length; if (!n) err(`dzień mocka ${m} nie ma bloków trybu MOCK/SYMULACJA`); }
+// dni mocka: bloki trybu MOCK (plany V3/V44), SYMULACJA (plan CFA 2027, D-116) albo ARKUSZ (próby LES — plan CFA 2027, D-123)
+const MOCK = new Set(['MOCK', 'SYMULACJA', 'ARKUSZ']);
+for (const m of D.mockCFA) { const n = B.filter(b => b.data === m && MOCK.has(b.tryb)).length; if (!n) err(`dzień mocka ${m} nie ma bloków trybu MOCK/SYMULACJA/ARKUSZ`); }
 const mockDays = new Set(B.filter(b => MOCK.has(b.tryb)).map(b => b.data));
-for (const d of mockDays) if (!D.mockCFA.includes(d)) err(`bloki MOCK/SYMULACJA w dniu ${d}, którego nie ma w mockCFA`);
+for (const d of mockDays) if (!D.mockCFA.includes(d)) err(`bloki MOCK/SYMULACJA/ARKUSZ w dniu ${d}, którego nie ma w mockCFA`);
 // recall (plan CFA 2027 — bez sesji recall: nightRecall = [], bez nightDates / recallSessions)
 const nightDates = D.nightDates || D.nightRecall.map(r => r.data), recallSessions = D.recallSessions || [], noNight = D.noNightDates || [];
 eq(D.nightRecall.length + recallSessions.length, D.stat.recall, 'stat.recall vs nightRecall + recallSessions');

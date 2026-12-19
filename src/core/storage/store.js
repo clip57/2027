@@ -2,7 +2,7 @@
 // Zasady: (1) każdy zapis potwierdzany odczytem; (2) błąd zapisu = wyjątek + trwały stan „błąd zapisu”,
 // nigdy ciche przełączenie na pamięć; (3) zdarzenia niepoprawne trafiają do kwarantanny;
 // (4) przed operacjami zbiorczymi automatyczna kopia (maks. 5).
-import { validateEvent, classifyEvent, isKnownType, SCHEMA, CFA_PLAN_VERSION } from './validate.js';
+import { validateEvent, classifyEvent, isKnownType, SCHEMA, CFA_PLAN_VERSION, MPW_PLAN_VERSION } from './validate.js';
 import { hlc, observe, randomId } from '../ids.js';
 
 export class StorageError extends Error { constructor(msg, cause) { super(msg); this.name = 'StorageError'; this.cause = cause; } }
@@ -50,8 +50,8 @@ const DERIVE = {
   // D-098: liczą się tylko odhaczenia planu v13+ (`plan`); zapisy z v12 (bez pola) mają inne bloki pod tymi samymi numerami
   'cfa.done': m => ({ cfaDone: new Set(vals(m).filter(e => e.d.done && (e.d.plan ?? 0) >= CFA_PLAN_VERSION).map(e => e.d.block)) }),
   'cfa.err': m => ({ cfaErrors: vals(m).filter(e => e.t === 'cfa.err.put').map(e => ({ id: e.d.id, ...e.d.data })) }),
-  // Plan MPW (D-095): postęp i error log jak w CFA, osobne typy (numery bloków obu planów się pokrywają)
-  'mpw.done': m => ({ mpwDone: new Set(vals(m).filter(e => e.d.done).map(e => e.d.block)) }),
+  // Plan MPW (D-095): postęp i error log jak w CFA, osobne typy (numery bloków obu planów się pokrywają); D-123: liczą się tylko odhaczenia planu MPW 2027 (`plan` ≥ 2)
+  'mpw.done': m => ({ mpwDone: new Set(vals(m).filter(e => e.d.done && (e.d.plan ?? 0) >= MPW_PLAN_VERSION).map(e => e.d.block)) }),
   'mpw.err': m => ({ mpwErrors: vals(m).filter(e => e.t === 'mpw.err.put').map(e => ({ id: e.d.id, ...e.d.data })) }),
   ...Object.fromEntries(Object.entries(/** @type {Record<string, any>} */ (OBJ)).map(([g, [field, key, val]]) => [g, m => ({ [field]: Object.fromEntries(vals(m).map(e => [key(e), val(e)])) })])),
   'private.pack': m => ({ privatePack: m?.get('private.pack')?.d.pack || null }),

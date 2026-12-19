@@ -15,7 +15,8 @@ import { recallDone } from '../core/calc/recall.js';
 import { attention } from '../core/calc/attention.js';
 import { weekSummary, mondayOf } from '../core/calc/week.js';
 import { cloudStatus } from '../core/sync/cloud-local.js';
-import { resolveDay, cfaSourceLine, PLAN_START, PLAN_END, PLAN_REAL_START, DIET_START, TRAIN_START } from '../core/resolver.js';
+import { MPW_PLAN_VERSION } from '../core/storage/validate.js';
+import { resolveDay, cfaSourceLine, sourceText, PLAN_START, PLAN_END, PLAN_REAL_START, DIET_START, TRAIN_START } from '../core/resolver.js';
 import { addDays, longDate, shortDate, dayShort } from '../core/dates.js';
 import { SRC, plan } from '../core/data.js';
 import { stockAt, forecast, statusInfo, shoppingList, nextShopping, allItems } from '../core/calc/inventory.js';
@@ -34,7 +35,7 @@ const mpwHint = bl => { const s = mpwDaySpan(bl);
 
 function cfaBlock(b, slot) {
   return h('div', { class: 'cfa-block' },
-    h('p', { class: 'cfa-src' }, cfaSourceLine(b)),
+    h('p', { class: 'cfa-src', title: cfaSourceLine(b) }, sourceText(b)),   // D-123: tekst jak w module, pełna linia w podpowiedzi
     h('p', { class: 'cfa-topic' }, b.temat),
     h('p', { class: 'cfa-meta' }, h('span', { class: 'chip' }, b.tryb), b.godz !== `${slot.from}–${slot.to}` && h('span', { class: 'muted' }, b.godz)));
 }
@@ -132,7 +133,8 @@ function mpwCard(r, ctx) {
   const st = ctx.store?.state, bl = r.mpw.blocks, done = st?.mpwDone || new Set();
   const k = bl.filter(b => done.has(b.nr)).length;
   const toggle = async (b, value) => {
-    try { await ctx.store.record('mpw.done', { block: b.nr, done: value }); ctx.rerender(); } catch (e) { ctx.flash(e.message || String(e)); }
+    // D-123: odhaczenie z wersją planu (jak moduł MPW)
+    try { await ctx.store.record('mpw.done', { block: b.nr, done: value, plan: MPW_PLAN_VERSION }); ctx.rerender(); } catch (e) { ctx.flash(e.message || String(e)); }
   };
   return h('section', { class: 'panel dz-mpw', 'aria-labelledby': 'dz-mpw-h' },
     h('div', { class: 'dz-mpw-h' },
@@ -143,7 +145,7 @@ function mpwCard(r, ctx) {
       checkBtn({ key: `mpw|${b.nr}`, on: done.has(b.nr), label: b.blok, disabled: !ctx.store,
         aria: `Blok MPW ${b.nr} ${done.has(b.nr) ? 'wykonany' : 'do wykonania'}`, onclick: () => toggle(b, !done.has(b.nr)) }),
       h('div', { class: 'cfa-body' },
-        h('p', { class: 'cfa-src' }, cfaSourceLine(b)),
+        h('p', { class: 'cfa-src', title: cfaSourceLine(b) }, sourceText(b)),   // D-123: jak w module (bez nazw plików i adresów)
         h('p', { class: 'cfa-topic' }, b.temat),
         h('p', { class: 'cfa-meta' }, h('span', { class: 'chip' }, b.tryb), h('span', { class: 'muted' }, b.godz)))))),
     h('p', { class: 'dz-foot' }, 'Bloki według planu MPW — poza szablonem godzin planu dnia.'));

@@ -3,8 +3,8 @@
 // Wspólny interfejs: `planTasks(id)` — { nr: tekst } albo null, dopóki nie wczytano; `loadPlanTasks(id)` — wczytanie (Promise).
 import mpw from '../data/mpw.json' with { type: 'json' };
 import cfa from '../data/cfa.json' with { type: 'json' };
-import { lazyPart } from './plan-split.js';
+import { lazyPart, unpackPart } from './plan-split.js';
 
-const ALL = { mpw: lazyPart('mpw', mpw)?.values || null, cfa: lazyPart('cfa', cfa)?.values || null };
+const ALL = { mpw: unpackPart(lazyPart('mpw', mpw)), cfa: unpackPart(lazyPart('cfa', cfa)) };
 export const planTasks = id => ALL[id] || null;
 export const loadPlanTasks = async id => ALL[id] || null;

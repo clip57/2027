@@ -1,4 +1,5 @@
 // D-121 (23.11.2026, decyzje użytkownika): nowy początek planu — Dzień zero 23.11, pełna chronologia nauki, dni bez treningu, dawki prywatne
+// D-123 (19.12.2026): nowe plany nauki od 19.12 — bloki 23.11–18.12 usunięte (decyzja użytkownika 8)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveDay, dosesFor, setPrivateDoses, validPrivateDose, PRIVATE_DOSES_KEY } from '../../src/core/resolver.js';
@@ -14,34 +15,24 @@ import mpwJson from '../../src/data/mpw.json' with { type: 'json' };
 
 const ZERO = '2026-11-23';
 
-test('D-121: pełna chronologia materiału — bloki w kolejności numerów, od 23.11; zaległe rano (MPW 14–16.12, CFA 17–18.12 i 24.12); wyrównanie z D-120 (MPW od popołudnia 16.12, CFA od 25.12)', () => {
-  for (const [D, raw] of [[SRC.cfa.D, cfaJson.D.bloki], [SRC.mpw.D, mpwJson.D.bloki]]) {
+test('D-121, D-123: pełna chronologia materiału — bloki w kolejności numerów; plany D-123 od 19.12 (CFA) i 20.12 (MPW), dni 23.11–18.12 bez bloków (usunięte), bez nadrabiania i przesunięć', () => {
+  const key = b => `${b.data} ${b.godz}`;
+  for (const [D, raw, start] of [[SRC.cfa.D, cfaJson.D.bloki, '2026-12-19'], [SRC.mpw.D, mpwJson.D.bloki, '2026-12-20']]) {
     const B = [...D.bloki].sort((a, b) => a.nr - b.nr);
     assert.equal(B.length, raw.length);
-    assert.equal(B[0].data, ZERO);
-    assert.ok(B.every(b => b.data >= ZERO));
+    assert.equal(B[0].data, start, D.version);
+    assert.ok(B.every((b, i) => !i || key(b) > key(B[i - 1])), `${D.version}: chronologicznie`);
+    assert.deepEqual(B.map(key), [...raw].sort((a, b) => a.nr - b.nr).map(key), `${D.version}: daty i godziny z pliku`);
   }
-  const key = b => `${b.data} ${b.godz}`;
-  const cfa = [...SRC.cfa.D.bloki].sort((a, b) => a.nr - b.nr);
-  assert.ok(cfa.every((b, i) => !i || key(b) > key(cfa[i - 1])), 'CFA chronologicznie');
-  // MPW: chronologicznie poza dniami D-120 (06.03 i 13.03: P7 o 22:00 po symulacji — decyzja D-120)
-  const mpw = [...SRC.mpw.D.bloki].sort((a, b) => a.nr - b.nr).filter(b => !['2027-03-06', '2027-03-13'].includes(b.data));
-  assert.ok(mpw.every((b, i) => !i || key(b) > key(mpw[i - 1])), 'MPW chronologicznie');
+  assert.deepEqual([...Object.keys(cfaByDay), ...Object.keys(mpwByDay)].filter(d => d < '2026-12-19'), [], 'D-123: bloki 23.11–18.12 usunięte');
   const at = (by, d) => (by[d] || []).map(b => b.godz.slice(0, 5));
-  for (const d of ['2026-12-14', '2026-12-15', '2026-12-16']) assert.deepEqual(at(mpwByDay, d), ['08:00', '09:10', '10:10', '15:30', '16:40', '22:00'], d);
-  for (const d of ['2026-12-17', '2026-12-18']) assert.deepEqual(at(cfaByDay, d), ['08:00', '09:10', '10:10', '12:20', '13:30', '14:30'], d);
-  assert.deepEqual(at(cfaByDay, '2026-12-24'), ['08:00', '09:10', '10:10']);
-  assert.deepEqual(at(mpwByDay, '2026-12-24'), ['12:20', '13:30', '14:30']);
-  // wyrównanie: od 25.12 CFA, od 17.12 MPW — bloki w miejscach planu D-120 (ten sam numer co w pliku po przesunięciach D-120)
-  const rawNr = (raw, d) => raw.filter(b => b.data === d).map(b => b.nr);
-  assert.deepEqual((cfaByDay['2026-12-28'] || []).map(b => b.nr), rawNr(cfaJson.D.bloki, '2026-12-28'), 'CFA 28.12 — numery jak w planie');
-  assert.deepEqual(mpwByDay['2026-12-17'].map(b => b.nr), rawNr(mpwJson.D.bloki, '2026-12-17'), 'MPW 17.12 — numery jak w planie');
+  assert.deepEqual([at(cfaByDay, '2026-12-24'), at(mpwByDay, '2026-12-24')], [['08:00', '09:10', '10:10'], ['12:20', '13:30']], 'Wigilia: CFA rano, MPW w południe (D-123)');
 });
 
-test('D-121: Dzień zero 23.11 — w planie: nauka, bez diety, dawek, treningu i zużycia; pielęgnacja tylko wieczorna; dni wcześniejsze ukryte', () => {
+test('D-121, D-123: Dzień zero 23.11 — w planie, bez diety, dawek, treningu i zużycia (D-123: także bez bloków nauki); pielęgnacja tylko wieczorna; dni wcześniejsze ukryte', () => {
   const r = resolveDay(ZERO);
   assert.deepEqual([r.outside, r.zero, r.noDiet, r.kcal, r.doses.length, r.training, r.sessionLabel], [false, true, true, null, 0, null, 'Dzień zero']);
-  assert.equal(r.slots.filter(s => (s.cfa || []).length).length, 3);
+  assert.equal(r.slots.filter(s => (s.cfa || []).length || s.mpw).length, 0, 'D-123: plany nauki od 19.12');
   assert.deepEqual(consumptionForDay(ZERO), {});
   const m = careModel([
     { kind: 'step', id: 's.r', pora: 'rano', text: '[TEST] rano' },

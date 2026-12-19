@@ -2019,6 +2019,86 @@
      "decision": "D-120"
     }
    ]
+  },
+  "d123_1903": {
+   "decision": "D-123",
+   "replaces": [
+    "slot.1733",
+    "slot.1745",
+    "slot.1805",
+    "slot.1815",
+    "slot.1935",
+    "slot.1945",
+    "slot.2005",
+    "slot.2015"
+   ],
+   "slots": [
+    {
+     "id": "slot.1733.v123",
+     "from": "17:33",
+     "to": "17:40",
+     "domain": "prep",
+     "title_src": "Zmywanie popołudniowe",
+     "badges_src": [
+      "Zmywanie"
+     ],
+     "desc_src": "",
+     "role": "static",
+     "key": null,
+     "items": [],
+     "decision": "D-123"
+    },
+    {
+     "id": "slot.1740.v123",
+     "from": "17:40",
+     "to": "18:40",
+     "domain": "cfa",
+     "title_src": "Nauka MPW",
+     "badges_src": [],
+     "desc_src": "",
+     "role": "cfa",
+     "key": null,
+     "items": [],
+     "mpwSlot": false,
+     "decision": "D-123"
+    },
+    {
+     "id": "slot.1833.v123",
+     "from": "18:40",
+     "to": "20:15",
+     "domain": "regen",
+     "title_src": "Czas wolny",
+     "badges_src": [],
+     "desc_src": "",
+     "role": "static",
+     "key": null,
+     "items": [],
+     "decision": "D-123"
+    },
+    {
+     "id": "slot.2015.v123",
+     "from": "20:15",
+     "to": "20:35",
+     "domain": "diet",
+     "title_src": "Białko (dieta NT)",
+     "badges_src": [
+      "230 kcal"
+     ],
+     "desc_src": "· Posiłek potreningowy (20:15)",
+     "role": "meal",
+     "key": "post",
+     "items": [
+      {
+       "kind": "meal",
+       "src": "Posiłek potreningowy (20:15)",
+       "text": "Posiłek potreningowy (20:15)",
+       "meal": "post",
+       "time": "20:15"
+      }
+     ],
+     "decision": "D-123"
+    }
+   ]
   }
  },
  "note": "Pola *_src to tekst źródłowy (w slotach z polem decision — tekst po zmianie D-086). Wartości kcal, suplementy i bloki CFA są wyliczane (resolver).",

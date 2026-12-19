@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { reduce, reduceInto, lwwKey, Store } from '../../src/core/storage/store.js';
-import { isKnownType, CFA_PLAN_VERSION } from '../../src/core/storage/validate.js';  // używane przez wzorzec
+import { isKnownType, CFA_PLAN_VERSION, MPW_PLAN_VERSION } from '../../src/core/storage/validate.js';  // używane przez wzorzec
 import { MemoryAdapter } from '../../src/core/storage/adapter-memory.js';
 
 // ---- wzorzec: reduce() sprzed P1 (commit 859aace), skopiowany bez zmian
@@ -51,11 +51,11 @@ function legacy(events) {
   for (const e of [...events].sort(byHlc0)) {
     if (e.t === 'care.def') defs.set(e.d.id, e);
     if (e.t === 'care.done') done[`${e.d.date}|${e.d.step}`] = e.d.done;
-    if (e.t === 'mpw.done') mDone.set(e.d.block, e.d.done);                      // plan MPW (D-095)
+    if (e.t === 'mpw.done') mDone.set(e.d.block, e);                             // plan MPW (D-095); D-123: wersja planu jak w CFA
     if (e.t === 'mpw.err.put' || e.t === 'mpw.err.del') mErr.set(e.d.id, e);
   }
   return { ...out, careDefs: [...defs.values()].filter(e => !e.d.deleted).map(e => ({ ...e.d.data, id: e.d.id, kind: e.d.kind })), careDone: done,
-    mpwDone: new Set([...mDone].filter(([, v]) => v).map(([k]) => k)),
+    mpwDone: new Set([...mDone.values()].filter(e => e.d.done && (e.d.plan ?? 0) >= MPW_PLAN_VERSION).map(e => e.d.block)),
     mpwErrors: [...mErr.values()].filter(e => e.t === 'mpw.err.put').map(e => ({ id: e.d.id, ...e.d.data })) };
 }
 
@@ -84,7 +84,7 @@ function randomEvent(r, i, ms) {
     () => ['archive', { kind: 'test', data: { i } }],
     () => ['care.def', { id: pick(['s1', 's2', 'p1']), kind: pick(['step', 'product']), data: { text: 'krok', n: i }, deleted: r() < 0.15 ? true : undefined }],
     () => ['care.done', { date: day, step: pick(['s1', 's2']), done: r() < 0.7 }],
-    () => ['mpw.done', { block: 1 + Math.floor(r() * 12), done: r() < 0.7 }],
+    () => ['mpw.done', { block: 1 + Math.floor(r() * 12), done: r() < 0.7, ...(r() < 0.85 ? { plan: MPW_PLAN_VERSION } : {}) }],   // D-123: część zapisów z planu v8 — bez znacznika
     () => ['mpw.err.put', { id: pick(['e1', 'e2', 'e4']), data: { q: 'pytanie MPW', n: Math.floor(r() * 9) } }],
     () => ['mpw.err.del', { id: pick(['e1', 'e2', 'e4']) }],
     () => ['future.type', { cokolwiek: [1, { a: 2 }] }],

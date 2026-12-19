@@ -1,0 +1,72 @@
+# Raport D-123: nowe plany CFA i MPW 2027 (19.12.2026)
+
+Źródło: pliki użytkownika `MASTER_SCHEDULE_CFA_2027_FINAL.csv` i `MASTER_SCHEDULE_MPW_2027_FINAL.csv` (poza repozytorium).
+Generowanie danych: `python3 tools/extract/plan_d123.py <MPW.csv> <CFA.csv>` → `src/data/cfa.json`, `mpw.json`, `week.json`, `day_template.json`.
+
+## 1. Plany
+
+| | CFA Level I 2027 | MPW (egzamin KNF) |
+|---|---|---|
+| Bloki | 396 w 125 dniach | 394 w 88 dniach |
+| Okres | 19.12.2026–12.05.2027 | 20.12.2026–19.03.2027 |
+| Godziny netto | 350,15 h | 349,9 h |
+| Tryby | LEKTURA 204, PYTANIA 176, ARKUSZ 12, PRAKTYKA 4 | LEKTURA 299, PRAKTYKA 59, PYTANIA 6, ARKUSZ 15, OMÓWIENIE 15 |
+| Próby egzaminu | arkusze LES 01.05 i 08.05 | 5 symulacji (3 × 60 min): 21.02, 27.02, 06.03, 13.03, 17.03 |
+| Egzamin | 13.05.2027 | **20.03.2027, 11:00** |
+
+Litera bloku w plikach 2027 oznacza slot godzinowy (B 08:00, C 09:10, D 10:10, E 11:20, G 12:20, J 13:30, L 14:30, N 15:30, Q 16:40,
+X 21:00, Y 22:00; w czwartki P/S/V 16:00/17:00/18:00; arkusze po 60 min). Godziny są brane wprost z plików — przesunięcia
+`week.studyMoves` (D-120, D-121) i `mpwShift` usunięte.
+
+## 2. Rozstrzygnięcia użytkownika
+
+1. **Styczeń bez pracy** — „Praca” 08:00–15:23 od 01.02.2027 (`work.from`).
+2. **Praca dyplomowa** — usunięta z dni kolidujących z nowym planem; zostają 12–13.12, 20.12, 13–14.02, 27–28.02. Nowe terminy — §4 (propozycja).
+3. **19.03 wolne od pracy** (`work.leave`, także 10–12.05 przed egzaminem CFA).
+4. **19.03** — bez treningu, dieta NT, wariant „dzień przed egzaminem” (`d123_1903`).
+5. **Egzamin MPW 20.03.2027 o 11:00.**
+6. **20.02** (zjazd) — bez treningu; kreatyna o 19:52 z białkiem.
+7. **Stare odhaczenia nie liczą się.** Dziennik zdarzeń jest niezmienny (synchronizacja między urządzeniami i chmura — usunięcie zdarzeń
+   rozjechałoby urządzenia), dlatego stare zdarzenia zostają w bazie, ale nie wpływają na postęp: `mpw.done` ma teraz pole `plan`
+   jak `cfa.done` (`MPW_PLAN_VERSION` = 2, `CFA_PLAN_VERSION` = 17), a `reduce()` liczy wyłącznie zdarzenia bieżącej wersji planu.
+   Postęp obu planów startuje od zera.
+8. **Bloki 23.11–18.12** — nie istnieją w nowych planach (CFA zaczyna się 19.12, MPW 20.12).
+9. **Szczegóły bloku**: zadania, wskazówka, kryterium ukończenia, pytanie kontrolne, odsyłacze do materiałów (Schweser / Curriculum /
+   literatura — strona PDF w podpowiedzi; arkusze KNF — odnośnik). Pola techniczne planu (strony, kody, zależności) pominięte w pakiecie.
+
+## 3. Zmiany techniczne
+
+- `resolver.js`: reguły D-101/D-103 (bloki K/L/M wokół treningu) rozpoznają bloki **po godzinie** (`cfaAt(date, '19:40')`, blok kończący się
+  19:33), skracanie okna treningu — bloki spoza godzin szablonu, relaks przed 22:00 — dowolny blok o 22:00. `sourceText()` — „SchweserNotes
+  Book N · …”, bez „.pdf”, adres arkusza KNF tylko w podpowiedzi; w „Dziś” (plan dnia i karta „Nauka MPW”) ta sama linia źródła co w module.
+- `plan-split.js`: część osobna z polami zadań (`TASK_FIELDS`) i dwoma słownikami — `files` (adresy odsyłaczy jako „@n”) i `texts`
+  (wspólne teksty wskazówek i kryteriów jako numery); `unpackPart` odtwarza wartości. Pliki części osobnej: CFA 137 KB, MPW 177 KB (bez słowników ok. 300 / 380 KB); `2027.html` 1856 KB — budżet 1900 KB bez zmian.
+  Strażnik w `tools/build.mjs` sprawdza każde pole tekstowe pierwszego bloku.
+- `validate.js` / `store.js`: `mpw.done.plan` (liczba całkowita), filtr wersji w reduktorze (`reduce-incremental.test.mjs` — obie ścieżki).
+  Wszystkie zapisy odhaczeń (moduł, tryb skupienia, „Oznacz cały dzień”, karta „Nauka MPW” w „Dziś”) niosą wersję planu — pilnuje tego test
+  w `plan-mpw.test.mjs` (wyłapał brak wersji w karcie „Dziś”).
+- Moduły: tryby i kategorie nowych planów (MPW — lektura / symulacja / omówienie; CFA — „Arkusz LES”, „Etapy planu”), zakładki: CFA od 21.03.2027,
+  MPW do 20.03.2027. CFA: powiązania z obszarami KNF wyświetlane bez zdublowanego prefiksu.
+- „Zadania bloku” (`taskDetails` w `study_focus.js`): treść budowana przy pierwszym rozwinięciu — pełny harmonogram MPW 6,7 tys. węzłów DOM
+  zamiast 15,5 tys. (budżet 8500 bez zmian).
+- `tools/export_plans_csv.mjs`: kolumny MPW z pliku planu.
+
+## 4. Praca dyplomowa — propozycja (do potwierdzenia, niewprowadzona)
+
+Wolne poranki weekendowe 08:00–11:03 (bez bloków nauki, studiów i pracy):
+- **kwiecień–maj:** 10.04, 11.04, 17.04, 18.04, 02.05 (01.05 — arkusz LES CFA, pominięty);
+- **po egzaminie CFA (13.05):** 15.05, 16.05, 22.05, rezerwa 23.05 — po egzaminie sesje mogą być dłuższe (cały dzień);
+- **alternatywy:** 21.03 (dzień po egzaminie MPW), 27–28.03 (Wielkanoc — dni wolne), weekendy czerwca: 06.06, 12–13.06, 19–20.06.
+
+Do ustalenia: termin oddania pracy (od niego zależy, ile sesji potrzeba przed końcem planu).
+
+## 5. Otwarte
+
+- **20.03 (egzamin MPW)** to zwykła sobota planu — LOWER 2 + sauna po egzaminie. Do decyzji: odwołać trening tego dnia.
+- Terminy pracy dyplomowej (§4).
+
+## 6. Testy
+
+Testy jednostkowe (plan-cfa, plan-mpw, d120, d121, resolver, plan-split, reduce-incremental, cfa-pace, attention, ics, search, sync)
+i E2E przepisane na fakty nowych planów (zegary testów CFA/MPW w grudniu 2026; `TEST_NOW` 30.11 zostaje dla diety, treningu i suplementów).
+Wyniki pełnego przebiegu — w opisie commitu i w odpowiedzi dla użytkownika.

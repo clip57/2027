@@ -103,8 +103,9 @@ async def run_variant(pw, name, url, mobile):
     # D-121: Dzień zero 23.11 — w planie (nauka), bez dawek i treningu
     await pg.goto(url + f'#/dzis?d={first_day}'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     zchips = await pg.eval_on_selector_all('.topline .chip', 'e => e.map(x => x.textContent)')
-    ok('Dzień zero' in zchips and await pg.locator('.slot-supps').count() == 0 and await pg.locator('.slot .cfa-row, .slot[id^="slot.1220"]').count() > 0,
-       f'{tag} {first_day}: Dzień zero — bez dawek, z blokami nauki (D-121): {zchips}')
+    ztitles = await pg.eval_on_selector_all('.slot-title', 'e => e.map(x => x.firstChild.textContent)')
+    ok('Dzień zero' in zchips and await pg.locator('.slot-supps').count() == 0 and not any('CFA' in t or 'MPW' in t for t in ztitles),
+       f'{tag} {first_day}: Dzień zero — bez dawek i bez bloków nauki (D-123: CFA od 19.12, MPW od 20.12): {zchips}')
     # 30.11 — trening Fazy 0 (UPPER 1 + sauna).
     await pg.goto(url + '#/dzis?d=2026-11-30'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     main = await pg.inner_text('main')
@@ -123,17 +124,17 @@ async def run_variant(pw, name, url, mobile):
        f'{tag} czwartek: sauna 17:55–19:05, zakupy 19:05–20:35, posiłek po saunie 20:15 (D-097)')
     await pg.goto(url + '#/dzis?d=2026-12-24'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate(OPEN)
     slots = await pg.eval_on_selector_all('.slot', SLOTS)
-    ok(not any('Zakupy' in x or 'sauny' in x or 'Sauna' in x for x in slots) and '08:00 CFA blok E' in slots and '12:20 Nauka MPW' in slots,
-       f'{tag} 24.12: bez zakupów, sauny i treningu; CFA rano 08:00, MPW od 12:20 (D-121)')
+    ok(not any('Zakupy' in x or 'sauny' in x or 'Sauna' in x for x in slots) and '08:00 CFA blok B' in slots and '12:20 Nauka MPW' in slots,
+       f'{tag} 24.12: bez zakupów, sauny i treningu; CFA rano 08:00, MPW od 12:20 (D-121, D-123)')
     await pg.goto(url + '#/dzis?d=2027-01-07'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate(OPEN)
     slots = await pg.eval_on_selector_all('.slot', SLOTS)
-    ok('15:30 Zakupy' in slots and '19:05 2 rundy sauny wg protokołu' in slots and '16:00 MPW blok A' in slots, f'{tag} czwartek od 07.01: zakupy 15:30, MPW od 16:00, sauna 19:05 (D-097)')
-    await pg.goto(url + '#/dzis?d=2026-11-24'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate(OPEN)
-    # Porównanie liter bloku dnia (plan CFA 2027 równolegle z MPW, D-116)
+    ok('15:30 Zakupy' in slots and '19:05 2 rundy sauny wg protokołu' in slots and '16:00 MPW blok P' in slots and '22:00 CFA blok Y' in slots, f'{tag} czwartek od 07.01: zakupy 15:30, MPW od 16:00, sauna 19:05, CFA 22:00 (D-097, D-123)')
+    await pg.goto(url + '#/dzis?d=2026-12-21'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate(OPEN)
+    # Porównanie liter bloku dnia (plan CFA 2027 równolegle z MPW, D-116; plany D-123)
     slots = await pg.eval_on_selector_all('.slot', SLOTS)
-    expected_letters = [b['blok'] for b in CFA_D['bloki'] if b['data'] == '2026-11-24']
+    expected_letters = [b['blok'] for b in CFA_D['bloki'] if b['data'] == '2026-12-21']
     actual_letters = [s.rsplit(' ', 1)[-1] for s in slots if 'CFA blok' in s]
-    ok(actual_letters == expected_letters == ['E', 'F', 'G'], f'{tag} plan dnia: bloki CFA zgodne z planem 2027 ({actual_letters})')
+    ok(actual_letters == expected_letters == ['G', 'J', 'L'], f'{tag} plan dnia: bloki CFA zgodne z planem 2027 ({actual_letters})')
     ok('12:13 Przerwa kognitywna' in slots and '13:13 Przerwa na lunch' in slots,
        f'{tag} plan dnia: przerwa 12:13–12:20 i przerwa na lunch 13:13–13:30 (D-086)')
     e_items = await pg.inner_text('#slot\\.1220')
@@ -202,7 +203,7 @@ async def run_variant(pw, name, url, mobile):
     # --- Etap 3: Dziś, Dieta, Suplementacja
     await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.stats')
     stats = await pg.inner_text('.stats')
-    ok('kcal' in stats and 'CFA' in stats, f'{tag} Dziś: podsumowanie dnia (dieta, trening, CFA, sauna)')
+    ok('kcal' in stats and 'MPW od 20.12' in ' '.join(stats.split()), f'{tag} Dziś: podsumowanie dnia (dieta, trening, nauka przed startem planów D-123)')
     ok(await pg.locator('.nowcard').count() == 1, f'{tag} Dziś: karta „teraz” dla dzisiejszego dnia')
     qy = await pg.locator('.quicklinks').bounding_box(); dy = await pg.locator('.dz-plan-h').bounding_box()
     ok(qy['y'] < dy['y'], f'{tag} Dziś: skróty do jadłospisu i suplementacji nad planem dnia')
@@ -211,7 +212,7 @@ async def run_variant(pw, name, url, mobile):
     ok(await pg.locator('.nowcard').count() == 0, f'{tag} Dziś: brak karty „teraz” dla innego dnia')
     ok(f"0 / {sum(b['data'] == other_day for b in CFA_D['bloki'])} bloków" in await pg.inner_text('.stats'),
        f'{tag} Dziś: liczba bloków zgodna z planem CFA dla innego dnia')
-    both = '2026-11-24'
+    both = '2026-12-21'
     await pg.goto(url + f'#/dzis?d={both}'); await pg.wait_for_selector('.stats')
     st = ' '.join((await pg.inner_text('.stats')).split())
     ok('0 / 6 bloków' in st and 'CFA 0/3 · MPW 0/3' in st, f'{tag} Dziś: kafelek „Nauka” — CFA i MPW razem w okresie obu planów (D-116): {st[-80:]}')
@@ -333,28 +334,32 @@ async def run_variant(pw, name, url, mobile):
     await pg.goto(url + '#/bezpieczenstwo?m=tabela'); await pg.wait_for_selector('.safety-table')
     ok(await pg.locator('.safety-table tbody tr').count() == 71 and await pg.locator('.safety-table th').count() == 12, f'{tag} Bezpieczeństwo: pełna tabela 12 kolumn')
     # --- Etap 5: CFA
-    await pg.goto(url + '#/cfa?v=dzien&d=2026-11-23'); await pg.wait_for_selector('.cfa-row')
-    ok(await pg.locator('.cfa-row:not(.cf-recall)').count() == 3, f'{tag} CFA: pierwszy dzień planu 2027 — 3 bloki (E–G)')
-    ok(await pg.locator('a:has-text("Poprzedni dzień")').count() == 0, f'{tag} CFA: 23.11 (Dzień zero) to pierwszy dzień CFA (D-121)')
-    ok('Vol 1 · Quantitative Methods · s. ' in await pg.inner_text('main') and await pg.locator('.cfa-src[title^="CFA Level I 2027 Vol 1"]').count() == 3,
-       f'{tag} CFA: źródło bloku (D-119: tom, dział i strony; pełna nazwa pliku w podpowiedzi)')
+    await pg.goto(url + '#/cfa?v=dzien&d=2026-12-19'); await pg.wait_for_selector('.cfa-row')
+    ok(await pg.locator('.cfa-row:not(.cf-recall)').count() == 5, f'{tag} CFA: pierwszy dzień planu 2027 — 5 bloków (C–J, D-123)')
+    ok(await pg.locator('a:has-text("Poprzedni dzień")').count() == 0, f'{tag} CFA: 19.12 to pierwszy dzień CFA (D-123)')
+    await pg.locator('.cf-task summary').first.click(); await pg.wait_for_selector('.cf-task[open] .cf-links li')   # szczegóły budowane po rozwinięciu
+    main_cfa = await pg.inner_text('main')
+    ok('SchweserNotes Book 1 · ' in main_cfa and 'Vol 1 · Quantitative Methods' in main_cfa
+       and await pg.locator('.cfa-src[title^="SchweserNotes 2027 Book 1"]').count() == 4 and await pg.locator('.cfa-src[title^="CFA Level I 2027 Vol 1"]').count() == 1,
+       f'{tag} CFA: źródło bloku (D-119/D-123: Schweser i Curriculum; pełna nazwa pliku w podpowiedzi)')
+    ok('Wskazówka' in main_cfa and 'Kryterium ukończenia' in main_cfa and 'Materiały' in main_cfa and await pg.locator('.cf-task[open] .cf-links li').count() == 2,
+       f'{tag} CFA: szczegóły bloku — wskazówka, kryterium ukończenia, odsyłacze do materiałów (D-123)')
     await pg.locator('.cfa-row .set-toggle').first.click(); await pg.wait_for_timeout(400)
     await pg.reload(); await pg.wait_for_selector('.cfa-row')
-    ok(await pg.locator('.cfa-row .set-toggle').first.get_attribute('aria-pressed') == 'true' and '1 / 451' in await pg.inner_text('.hero-cfa'),
+    ok(await pg.locator('.cfa-row .set-toggle').first.get_attribute('aria-pressed') == 'true' and '1 / 396' in await pg.inner_text('.hero-cfa'),
        f'{tag} CFA: postęp zapisany trwale')
     c = await pg.locator('.cfa-row .set-toggle').first.evaluate(CONTRAST)
     ok(c >= 4.5, f'{tag} CFA: kontrast odhaczonego bloku ≥ 4,5:1 ({c:.2f})')
     await pg.goto(url + '#/cfa?v=harmonogram&kat=Curriculum'); await pg.wait_for_selector('.filters')
-    ok('311 bloków' in await pg.inner_text('.filters'), f'{tag} CFA: filtr kategorii (Curriculum = 311 bloków, D-116)')
+    ok('45 bloków' in await pg.inner_text('.filters'), f'{tag} CFA: filtr kategorii (Curriculum = 45 bloków, D-123)')
     ok(await pg.locator('.cfa-row.is-next').count() == 0, f'{tag} CFA: harmonogram bez fałszywego wyróżnienia „następny blok”')
-    await pg.goto(url + '#/cfa?v=harmonogram&tryb=SYMULACJA'); await pg.wait_for_selector('.filters')
-    ok('18 bloków' in await pg.inner_text('.filters') and await pg.locator('.cfa-row .mode.m-mo').count() == 18
-       and 'PIERWSZE PODEJŚCIE' in await pg.inner_text('.filters select >> nth=1'), f'{tag} CFA: filtr trybu (SYMULACJA = 18 bloków; tryb PIERWSZE PODEJŚCIE w filtrze, D-116)')
-    await pg.goto(url + '#/cfa?v=harmonogram&tryb=ANALIZA'); await pg.wait_for_selector('.filters')
-    ok('12 bloków' in await pg.inner_text('.filters') and await pg.locator('.cfa-row .mode.m-an').count() == 12,
-       f'{tag} CFA: filtr ANALIZA (12 bloków analizy mocków, D-116)')
+    await pg.goto(url + '#/cfa?v=harmonogram&tryb=ARKUSZ'); await pg.wait_for_selector('.filters')
+    ok('12 bloków w 2 dniach' in await pg.inner_text('.filters') and await pg.locator('.cfa-row .mode.m-mo').count() == 12
+       and 'PRAKTYKA' in await pg.inner_text('.filters select >> nth=1'), f'{tag} CFA: filtr trybu (ARKUSZ = 12 bloków arkuszy LES w 2 dniach; tryb PRAKTYKA w filtrze, D-123)')
+    await pg.goto(url + '#/cfa?v=harmonogram&tryb=PYTANIA'); await pg.wait_for_selector('.filters')
+    ok('176 bloków' in await pg.inner_text('.filters'), f'{tag} CFA: filtr PYTANIA (176 bloków, D-123)')
     await pg.goto(url + '#/cfa?v=kalendarz'); await pg.wait_for_selector('.cal')
-    ok(await pg.locator('.cal-d.c-mock').count() == 4 and await pg.locator('.cal-d.c-exam').count() == 1, f'{tag} CFA: kalendarz z 4 dniami mocków i egzaminem 13.05 (D-117)')
+    ok(await pg.locator('.cal-d.c-mock').count() == 2 and await pg.locator('.cal-d.c-exam').count() == 1, f'{tag} CFA: kalendarz z 2 dniami arkuszy LES i egzaminem 13.05 (D-123)')
     await pg.goto(url + '#/cfa?v=log'); await pg.wait_for_selector('.form-grid')
     await pg.fill('.form-grid input:not([type=date])', 'FI — duration')
     await pg.select_option('.form-grid select', 'pośpiech')
@@ -375,9 +380,9 @@ async def run_variant(pw, name, url, mobile):
     ok(True, f'{tag} CFA: usunięcie wpisu')
     await pg.goto(url + '#/cfa?v=plan'); await pg.wait_for_selector('.topic')
     ok(await pg.locator('.topic').count() == 10, f'{tag} CFA: 10 działów w planie')
-    kv = await pg.inner_text('.kv')
-    ok('451 (151 dni' in kv and '398,38 h' in kv and 'recall' not in kv.lower() and '13 maja 2027' in kv,
-       f'{tag} CFA: statystyki planu 2027 (451 bloków, 151 dni, bez recall, egzamin 13.05.2027 — D-117)')
+    kv = await pg.inner_text('main')
+    ok('396 (125 dni' in kv and '350,15 h' in kv and 'recall' not in kv.lower() and '13 maja 2027' in kv and 'Pierwszy arkusz LES' in kv,
+       f'{tag} CFA: statystyki planu 2027 (396 bloków, 125 dni, bez recall, etapy, egzamin 13.05.2027 — D-123)')
     await pg.goto(url + '#/dieta'); await pg.wait_for_selector('.meal')
     ok('od 24.11' in await pg.inner_text('main') and 'od 07.12' in await pg.inner_text('main')
        and 'od 11.01' in await pg.inner_text('main'), f'{tag} Dieta: fazy według D-121')
@@ -597,8 +602,8 @@ async def run_variant(pw, name, url, mobile):
 
 # --- Funkcje zależne od bieżącej godziny — kalendarz D-103c; sprawdzenia CFA na zegarze w okresie planu CFA 2027 (od 20.11, D-116).
 CLOCK = TEST_NOW
-CFA_AM = _dt.datetime(2026, 11, 24, 10, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=1)))    # wtorek: CFA E–G i MPW A–C
-CFA_PM = _dt.datetime(2026, 11, 26, 20, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=1)))    # czwartek wieczorem: bloki dnia minione
+CFA_AM = _dt.datetime(2026, 12, 22, 10, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=1)))    # D-123: wtorek — CFA G, J, L i MPW N, Q, Y
+CFA_PM = _dt.datetime(2026, 12, 24, 20, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=1)))    # D-123: czwartek 24.12 wieczorem — bloki dnia (CFA B–D, MPW G–J) minione
 CFA_D = json.loads((ROOT / 'src/data/cfa.json').read_text(encoding='utf8'))['D']
 def _moved(b, plan='cfa'):
     """D-120, D-121: blok z datą i godziną wg decyzji (`week.studyMoves` — jak w src/core/data.js)."""
@@ -654,7 +659,7 @@ async def run_features(pw, name, url, mobile):
     await pg.goto(url + '#/cfa'); await pg.wait_for_selector('.cfa-row')
     hero = await pg.inner_text('.hero-cfa')
     ok(f'Zaległe: {blk(len(due))}' in hero and f'Plan do wczoraj: 0 / {len(due)}' in hero, f'{tag} CFA: tempo i zaległe z planu ({len(due)})')
-    ok(await pg.locator('.cf-backlog .cfa-row').count() == min(3, len(due)) and 'Następny: blok E' in await pg.inner_text('.cfa-dayhead'), f'{tag} CFA: panel zaległych (D-119: 3 najstarsze, reszta w „Plan nadrabiania”) i następny blok dnia')
+    ok(await pg.locator('.cf-backlog .cfa-row').count() == min(3, len(due)) and 'Następny: blok G' in await pg.inner_text('.cfa-dayhead'), f'{tag} CFA: panel zaległych (D-119: 3 najstarsze, reszta w „Plan nadrabiania”) i następny blok dnia')
     await pg.locator('.cf-backlog .set-toggle').first.click(); await pg.wait_for_timeout(500)
     ok(f'Zaległe: {blk(len(due) - 1)}' in await pg.inner_text('.hero-cfa') and f'Plan do wczoraj: 1 / {len(due)}' in await pg.inner_text('.hero-cfa'),
        f'{tag} CFA: odhaczenie zaległego bloku zmniejsza zaległości')
@@ -816,7 +821,7 @@ async def run_etap2(pw, name, url, mobile):
     await pg.clock.set_system_time(CFA_PM)
     await pg.goto(url + '#/cfa?v=harmonogram'); await pg.wait_for_selector('.filters')
     first = await pg.locator('main > section.panel .cfa-dh a').first.inner_text()
-    ok(await pg.locator('details.cf-past:not([open])').count() == 1 and await pg.locator('details.cf-past .cfa-row').count() == 0 and '26.11' in first,
+    ok(await pg.locator('details.cf-past:not([open])').count() == 1 and await pg.locator('details.cf-past .cfa-row').count() == 0 and '24.12' in first,
        f'{tag} U-b: harmonogram od dziś ({first}), minione zwinięte')
     await pg.locator('details.cf-past > summary').click(); await pg.wait_for_timeout(300)
     past_n = sum(b['data'] < CFA_PM.date().isoformat() for b in CFA_D['bloki'])
@@ -890,7 +895,7 @@ async def run_etap3(pw, name, url, mobile):
     if not mobile:
         await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-plan-h')
         await pg.keyboard.press('Control+k'); await pg.wait_for_selector('dialog.gs-dialog')
-        await pg.keyboard.type('returns of financial assets'); await pg.wait_for_timeout(300)
+        await pg.keyboard.type('stopy zwrotu'); await pg.wait_for_timeout(300)   # D-123: temat pierwszego bloku CFA
         ok(await pg.locator('.gs-hit').count() >= 1 and 'CFA' in await pg.inner_text('.gs-list'), f'{tag} I4: wyniki wyszukiwania (bloki CFA)')
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)
         ok('#/cfa?v=dzien&d=' in await pg.evaluate('location.hash') and await pg.locator('dialog').count() == 0, f'{tag} I4: Enter otwiera pierwszy wynik')
@@ -995,10 +1000,10 @@ async def run_p2(pw, name, url, mobile):
     click = lambda sel: (lambda: pg.locator(sel).first.click())
     # CFA: widok dnia bieżącego (zaległe + dzień), cały dzień, harmonogram (dzień przyszły i miniony) — zegar w okresie planu CFA 2027 (D-116; plan bez recall)
     await pg.clock.set_system_time(CFA_PM)
-    await check('#/cfa?v=dzien&d=2026-11-26', click('.cf-backlog .set-toggle'), 'CFA zaległy blok (dziś)', '.cf-backlog')
-    await check('#/cfa?v=dzien&d=2026-11-26', click('.cfa-dayhead ~ .cfa-list .set-toggle[aria-pressed="false"]'), 'CFA blok dnia', '.cfa-dayhead')
-    await check('#/cfa?v=dzien&d=2026-11-26', click('.cfa-dayhead ~ .cfa-list .set-toggle[aria-pressed="true"]'), 'CFA cofnięcie odhaczenia', '.cfa-dayhead')
-    await check('#/cfa?v=dzien&d=2026-11-27', lambda: pg.get_by_role('button', name='Oznacz cały dzień').click(), 'CFA cały dzień', '.cfa-dayhead', focus=None)
+    await check('#/cfa?v=dzien&d=2026-12-24', click('.cf-backlog .set-toggle'), 'CFA zaległy blok (dziś)', '.cf-backlog')
+    await check('#/cfa?v=dzien&d=2026-12-24', click('.cfa-dayhead ~ .cfa-list .set-toggle[aria-pressed="false"]'), 'CFA blok dnia', '.cfa-dayhead')
+    await check('#/cfa?v=dzien&d=2026-12-24', click('.cfa-dayhead ~ .cfa-list .set-toggle[aria-pressed="true"]'), 'CFA cofnięcie odhaczenia', '.cfa-dayhead')
+    await check('#/cfa?v=dzien&d=2026-12-25', lambda: pg.get_by_role('button', name='Oznacz cały dzień').click(), 'CFA cały dzień', '.cfa-dayhead', focus=None)
     await check('#/cfa?v=harmonogram', click('main > section.panel .set-toggle[aria-pressed="false"]'), 'CFA harmonogram (dzień przyszły)', '.cfa-dh')
     async def past():
         await pg.locator('details.cf-past summary').click(); await pg.wait_for_selector('details.cf-past .set-toggle')
@@ -1172,8 +1177,8 @@ async def run_mpw(pw, name, url, mobile):
         ok(nauka == ['CFA', 'MPW'], f'{tag} 19.10: panel „Nauka” — CFA, potem MPW ({nauka})')
     await pg.goto(url + '#/mpw'); await pg.wait_for_selector('.cfa-row')
     hero = await pg.text_content('.hero-mpw')
-    ok('Start planu: pn 23 listopada 2026 (za 35 dni)' in hero and '0 / 392 bloków' in hero and '21 marca 2027, 11:00' in hero, f'{tag} przed startem: odliczanie i podgląd ({hero[:60]!r})')
-    ok('pn 23 listopada 2026' in await pg.inner_text('.cfa-dayhead') and await pg.locator('.cfa-row').count() == 3, f'{tag} przed startem: podgląd pierwszego dnia (3 bloki, start 23.11 — D-121)')
+    ok('Start planu: nd 20 grudnia 2026 (za 62 dni)' in hero and '0 / 394 bloków' in hero and '20 marca 2027, 11:00' in hero, f'{tag} przed startem: odliczanie i podgląd ({hero[:60]!r})')
+    ok('nd 20 grudnia 2026' in await pg.inner_text('.cfa-dayhead') and await pg.locator('.cfa-row').count() == 3, f'{tag} przed startem: podgląd pierwszego dnia (3 bloki, start 20.12 — D-123)')
     # Zamiana od 12.11 (koniec planu CFA 11.11)
     await pg.clock.set_system_time(at(2026, 11, 12)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-outside')   # 12.11 — przed startem planu (D-121)
     if mobile:
@@ -1184,36 +1189,37 @@ async def run_mpw(pw, name, url, mobile):
     else:
         nauka = await pg.eval_on_selector_all('.side-group:nth-child(4) .side-a', 'e => e.map(x => x.textContent.trim())')
         ok(nauka == ['MPW', 'CFA'], f'{tag} 12.11: panel „Nauka” — MPW, potem CFA ({nauka})')
-    # Dzień z MPW i CFA (24.11, 16:00): karta „Nauka MPW”, godziny planu dnia bez zmian, kafel „Nauka” (oba plany, D-116) i karty planów
-    await pg.clock.set_system_time(at(2026, 11, 24, 16)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-mpw')
+    # Dzień z MPW i CFA (22.12, 16:00 — D-123): karta „Nauka MPW”, godziny planu dnia bez zmian, kafel „Nauka” (oba plany, D-116) i karty planów
+    await pg.clock.set_system_time(at(2026, 12, 22, 16)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-mpw')
     card = await pg.inner_text('.dz-mpw')
-    ok(await pg.locator('.dz-mpw .cfa-row').count() == 3 and '15:30–22:53 · 0 / 3 bloków' in card and 'Kodeks cywilny' in card, f'{tag} Dziś: karta „Nauka MPW” (3 bloki, 15:30–22:53 — D-120: C o 22:00)')
+    ok(await pg.locator('.dz-mpw .cfa-row').count() == 3 and '15:30–22:53 · 0 / 3 bloków' in card and 'Regulamin Giełdy' in card and '.pdf' not in card, f'{tag} Dziś: karta „Nauka MPW” (3 bloki, 15:30–22:53 — blok Y o 22:00; źródło bez nazwy pliku, D-123)')
     kp = ' '.join((await pg.inner_text('.dz-kpis')).split())
     ok('0 / 6 bloków' in kp and 'CFA 0/3 · MPW 0/3' in kp and 'Plan MPW' in await pg.inner_text('.dz-aside'), f'{tag} Dziś: kafel „Nauka” (CFA + MPW) i karta „Plan MPW” ({kp[-60:]})')
     await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
-    ok(await pg.locator('.dz-plan .slot').count() == 34 and 'Nauka MPW' in await pg.inner_text('#slot\\.1530') and 'CFA blok E' in await pg.inner_text('#slot\\.1220'),
-       f'{tag} Dziś: szablon godzin bez zmian (34 punkty; slot 15:30 nazywa blok MPW, 12:20 — blok CFA E)')
-    await pg.get_by_role('button', name='Blok MPW 4 do wykonania').click(); await wait_js(pg, "() => document.querySelector('.dz-mpw')?.innerText.includes('1 / 3 bloków')")
+    ok(await pg.locator('.dz-plan .slot').count() == 34 and 'Nauka MPW' in await pg.inner_text('#slot\\.1530') and 'CFA blok G' in await pg.inner_text('#slot\\.1220'),
+       f'{tag} Dziś: szablon godzin bez zmian (34 punkty; slot 15:30 nazywa blok MPW, 12:20 — blok CFA G)')
+    await pg.get_by_role('button', name='Blok MPW 7 do wykonania').click(); await wait_js(pg, "() => document.querySelector('.dz-mpw')?.innerText.includes('1 / 3 bloków')")
     ok(await pg.locator('.dz-mpw .cfa-row.is-done').count() == 1, f'{tag} Dziś: odhaczenie bloku MPW')
     # Moduł: postęp niezależny od CFA, punktowe odświeżanie (P2), zadania bloku
     await pg.goto(url + '#/cfa'); await pg.wait_for_selector('.hero-cfa')
-    ok('0 / 451 bloków' in await pg.inner_text('.hero-cfa'), f'{tag} CFA: postęp CFA bez bloków MPW')
+    ok('0 / 396 bloków' in await pg.inner_text('.hero-cfa'), f'{tag} CFA: postęp CFA bez bloków MPW')
     await pg.goto(url + '#/mpw'); await pg.wait_for_selector('.cfa-row')
-    ok('1 / 392 bloków' in await pg.inner_text('.hero-mpw') and await pg.locator('.cfa-row.is-done').count() == 1, f'{tag} MPW: odhaczenie z „Dziś” widoczne w module')
+    ok('1 / 394 bloków' in await pg.inner_text('.hero-mpw') and await pg.locator('.cfa-row.is-done').count() == 1, f'{tag} MPW: odhaczenie z „Dziś” widoczne w module')
     await pg.evaluate("document.querySelector('main').dataset.p2 = '1'")
-    await pg.get_by_role('button', name='Blok 5 do wykonania').click(); await wait_js(pg, "() => document.querySelector('.hero-mpw')?.innerText.includes('2 / 392')")
+    await pg.get_by_role('button', name='Blok 8 do wykonania').click(); await wait_js(pg, "() => document.querySelector('.hero-mpw')?.innerText.includes('2 / 394')")
     ok(await pg.evaluate("!!document.querySelector('main[data-p2]')") and '2 / 3 bloków' in await pg.inner_text('.cfa-dayhead'), f'{tag} MPW: odhaczenie punktowe (P2)')
     await pg.locator('.cf-task summary').first.click()
-    ok('Przeczytaj' in await pg.inner_text('.cf-task[open]') and 'KNF 1.1.1–1.1.13' in await pg.inner_text('.cfa-row >> nth=0'), f'{tag} MPW: zadania bloku i punkty KNF')
+    task = await pg.inner_text('.cf-task[open]')
+    ok('Policz odsetki' in task and 'Kryterium ukończenia' in task and 'Wskazówka' in task and 'KNF 4.1.1' in await pg.inner_text('.cfa-row >> nth=0'), f'{tag} MPW: zadania bloku (wskazówka, kryterium — D-123) i punkty KNF')
     # Harmonogram: filtr kategorii i wyszukiwanie po punkcie KNF
     await pg.goto(url + '#/mpw?v=harmonogram&kat=Literatura+MPW'); await pg.wait_for_selector('.filters')
-    ok('65 bloków' in await pg.inner_text('.filters'), f'{tag} Harmonogram: 65 bloków literatury')
+    ok('116 bloków' in await pg.inner_text('.filters'), f'{tag} Harmonogram: 116 bloków literatury (D-123)')
     await pg.goto(url + '#/mpw?v=harmonogram&q=9.1.1'); await pg.wait_for_selector('.filters')
     ok(await pg.locator('.cfa-row').count() > 0 and 'Regulamin Giełdy' in await pg.inner_text('main'), f'{tag} Harmonogram: wyszukiwanie po punkcie KNF')
     # Kalendarz: 6 symulacji, egzamin 21.03, dni wolne bez odnośnika
     await pg.goto(url + '#/mpw?v=kalendarz'); await pg.wait_for_selector('.cal')
     ok(await pg.locator('a.cal-d.c-mock').count() == 5 and await pg.locator('a.cal-d.c-exam').count() == 1 and await pg.locator('a.cal-d[href$="2027-02-19"]').count() == 0
-       and await pg.locator('a.cal-d[href$="2026-12-25"]').count() == 1, f'{tag} Kalendarz: 5 symulacji, egzamin, dni wolne 19–20.02 (24–27.12 z blokami, D-116)')
+       and await pg.locator('a.cal-d[href$="2026-12-25"]').count() == 1, f'{tag} Kalendarz: 5 symulacji, egzamin, dni wolne 19–20.02 (25.12 z blokami, D-116)')
     # Error log MPW: osobny od CFA, eksport CSV, bez importu v3
     await pg.goto(url + '#/mpw?v=log'); await pg.wait_for_selector('text=Nowy wpis')
     ok(await pg.get_by_role('button', name='Import CSV (v3)').count() == 0, f'{tag} Error log MPW: bez importu v3 (tylko CFA)')
@@ -1227,12 +1233,12 @@ async def run_mpw(pw, name, url, mobile):
     # Plan: źródła, symulacje, fazy, dni wolne
     await pg.goto(url + '#/mpw?v=plan'); await pg.wait_for_selector('.topic')
     m = await pg.inner_text('main')
-    ok('Źródła — pierwsze przejście' in m and await pg.locator('main .tech-list a[href^="#/mpw?v=dzien"]').count() == 5 and '19.02–20.02' in m and '24.12–27.12' not in m and 'test KNF z 17.03.2024' in m,
+    ok('Źródła — lektura' in m and await pg.locator('main .tech-list a[href^="#/mpw?v=dzien"]').count() == 5 and '19.02–20.02' in m and '24.12–27.12' not in m and 'arkusz KNF z 13.10.2024' in m and 'Etapy planu' in m,
        f'{tag} Plan: źródła, 5 symulacji, dni wolne')
     # Symulacja w „Dziś”, tydzień, Wymaga uwagi
     await pg.goto(url + '#/dzis?d=2027-02-27'); await pg.wait_for_selector('.dz-mpw')
     ok('Symulacja egzaminu MPW' in await pg.inner_text('.dz-mpw') and '11:20–14:20' in await pg.inner_text('.dz-mpw') and '15:30–18:30' not in await pg.inner_text('.dz-mpw'), f'{tag} Dziś: dzień symulacji (27.02 11:20–14:20 — D-120, opis z planu)')
-    await pg.goto(url + '#/dzis?v=tydzien&d=2026-11-24'); await pg.wait_for_selector('.wk-grid')
+    await pg.goto(url + '#/dzis?v=tydzien&d=2026-12-22'); await pg.wait_for_selector('.wk-grid')
     ok('MPW: 3 bloki' in await pg.inner_text('.wk-grid'), f'{tag} Tydzień: bloki MPW')
     # D-096: weekendy 8:00–15:23 w slotach A–G (studia bez zakupów, praca magisterska z zakupami, święta, P1–P7 MPW)
     await pg.goto(url + '#/dzis?v=tydzien&d=2026-11-28'); await pg.wait_for_selector('.wk-grid')
@@ -1240,21 +1246,21 @@ async def run_mpw(pw, name, url, mobile):
     await pg.goto(url + '#/dzis?d=2026-11-28'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     ok('Wycena przedsiębiorstwa i modelowanie finansowe - studia' in await pg.inner_text('#slot\\.1220') and await pg.locator('#slot\\.1213z').count() == 0
        and 'Studia 8:00–15:23' in await pg.inner_text('.dz-head'), f'{tag} Dziś: sobota zjazdu — studia w slotach A–G, bez zakupów')
-    await pg.goto(url + '#/dzis?d=2026-12-12'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
+    await pg.goto(url + '#/dzis?d=2026-12-20'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     ok('Pisanie pracy dyplomowej' in await pg.inner_text('#slot\\.0800') and 'CFA blok E' in await pg.inner_text('#slot\\.1120') and await pg.locator('#slot\\.1213z').count() == 0,
-       f'{tag} Dziś: sobota z pracą dyplomową 08:00–11:03 (D-120), CFA od 11:20, bez zakupów (D-097)')
+       f'{tag} Dziś: niedziela z pracą dyplomową 08:00–11:03 (D-120, D-123), CFA od 11:20, bez zakupów (D-097)')
     await pg.goto(url + '#/dzis?d=2026-12-26'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
-    ok('Boże Narodzenie' in await pg.inner_text('#slot\\.0800') and 'Bez treningu' in await pg.inner_text('.dz-head') and 'NT' in await pg.inner_text('.dz-head')
-       and await pg.locator('.dz-mpw .cfa-row').count() == 3, f'{tag} Dziś: święta bez treningu, po południu bloki MPW (D-096, D-116)')
+    ok('Boże Narodzenie' in await pg.inner_text('.dz-head') and 'CFA blok B' in await pg.inner_text('#slot\\.0800') and 'Bez treningu' in await pg.inner_text('.dz-head') and 'NT' in await pg.inner_text('.dz-head')
+       and await pg.locator('.dz-mpw .cfa-row').count() == 3, f'{tag} Dziś: święta bez treningu, rano CFA, po południu bloki MPW (D-096, D-123)')
     await pg.goto(url + '#/dzis?d=2027-03-06'); await pg.wait_for_selector('.dz-mpw'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
-    ok('MPW blok P1' in await pg.inner_text('#slot\\.0800') and await pg.locator('.dz-mpw .cfa-row').count() == 10, f'{tag} Dziś: P1–P7 MPW w slotach A–G, 10 bloków w karcie')
-    await pg.clock.set_system_time(at(2026, 11, 25, 9)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-attn')
+    ok('Nauka MPW' in await pg.inner_text('#slot\\.0800') and await pg.locator('.dz-mpw .cfa-row').count() == 10, f'{tag} Dziś: sobota z symulacją — MPW od 08:00, 10 bloków w karcie (D-123)')
+    await pg.clock.set_system_time(at(2026, 12, 23, 9)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-attn')
     at_ = await pg.inner_text('.dz-attn')
     ok('Zaległe bloki MPW' in at_ and 'Zaległe bloki CFA' in at_, f'{tag} Wymaga uwagi: zaległe MPW i CFA (oba plany równolegle, D-116)')
     await pg.goto(url + '#/dane'); await pg.wait_for_selector('.dn-ics')
     ok('Bloki MPW' in await pg.inner_text('.dn-ics'), f'{tag} Dane: przypomnienia .ics z blokami MPW')
     await pg.set_viewport_size({'width': 320, 'height': 700})
-    for r in ('#/mpw', '#/mpw?v=harmonogram', '#/mpw?v=kalendarz', '#/mpw?v=log', '#/mpw?v=plan', '#/dzis?d=2026-11-24'):
+    for r in ('#/mpw', '#/mpw?v=harmonogram', '#/mpw?v=kalendarz', '#/mpw?v=log', '#/mpw?v=plan', '#/dzis?d=2026-12-22'):
         await pg.goto(url + r); await pg.wait_for_timeout(300)
         sw = await pg.evaluate('document.documentElement.scrollWidth')
         ok(sw <= 320, f'{tag} {r}: 320 px bez przewijania w poziomie ({sw}px)')
@@ -1333,12 +1339,12 @@ async def run_d107(pw, name, url, mobile):
     ics = pathlib.Path(await (await dl.value).path()).read_bytes().decode('utf8').replace('\r\n ', '')   # bajty: read_text zamieniłby CRLF na LF
     have = [x for x in ('\r\nSUMMARY:Basen 55 min\r\n', '\r\nSUMMARY:2 rundy sauny wg protokołu\r\n', '\r\nSUMMARY:Sauna\r\n') if x in ics]
     ok(len(have) == 3, f'{tag} B5: .ics z basenem, 2 rundami sauny i sauną po treningu ({have}, {len(ics)} B, {ics.count("BEGIN:VEVENT")} wydarzeń)')
-    # B6: MPW w czwartki od 07.01 o 16:00 (bez godzin na sztywno)
+    # B6: godziny bloków MPW z planu (bez godzin na sztywno) — D-123: czwartek 07.01 rano B–D i od 16:00 P, S, V
     await pg.goto(url + '#/dzis?d=2027-01-07'); await pg.wait_for_selector('.dz-mpw')
-    ok('16:00–18:53 · 0 / 3 bloków' in await pg.inner_text('.dz-mpw'), f'{tag} B6: Dziś — MPW w czwartek od 16:00 (karta „Nauka MPW”; kafel „Nauka” łączy CFA i MPW — D-116)')
+    ok('08:00–18:53 · 0 / 6 bloków' in await pg.inner_text('.dz-mpw'), f'{tag} B6: Dziś — MPW w czwartek 08:00–18:53 (karta „Nauka MPW”; kafel „Nauka” łączy CFA i MPW — D-116, D-123)')
     await pg.goto(url + '#/dzis?v=tydzien&d=2027-01-07'); await pg.wait_for_selector('.wk-grid')
     wk = await pg.inner_text('.wk-grid')
-    ok('MPW: 3 bloki · 16:00' in wk and 'MPW: 3 bloki · 15:30' in wk, f'{tag} B6: Tydzień — godziny bloków MPW z planu')
+    ok('MPW: 6 bloków · 08:00' in wk and 'MPW: 2 bloki · 15:30' in wk, f'{tag} B6: Tydzień — godziny bloków MPW z planu (D-123)')
     # B7: ikony z kompletnymi liniami (motyw „Systemowy” — monitor)
     await pg.goto(url + '#/wiecej'); await pg.wait_for_selector('main .theme-switch')
     lines = await pg.eval_on_selector_all('main button[aria-label="Motyw: Systemowy"] svg line', 'e => e.map(x => x.getAttribute("x1"))')
@@ -1424,14 +1430,14 @@ async def run_d108(pw, name, url, mobile):
     ok('connect-src' in csp and 'localhost' not in csp and '127.0.0.1' not in csp, f'{tag} U7: CSP wariantu web bez http://localhost i 127.0.0.1')
     # U6: zadania bloków MPW poza pakietem — wczytywane dopiero w module MPW (web: osobny plik; 2027.html: dane w stronie)
     await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-plan-h')
-    await pg.goto(url + '#/cfa?v=dzien&d=2026-11-24'); await pg.wait_for_selector('.cfa-row')
+    await pg.goto(url + '#/cfa?v=dzien&d=2026-12-21'); await pg.wait_for_selector('.cfa-row')
     before = [r for r in reqs if 'plan-mpw' in r]
     cfa_req = [r for r in reqs if 'plan-cfa' in r]
     ok(len(cfa_req) == (1 if name == 'web' else 0), f'{tag} U6, D-116: zadania bloków CFA wczytane przy otwarciu modułu CFA ({len(cfa_req)})')
-    await pg.goto(url + '#/mpw?v=dzien&d=2026-11-24'); await pg.wait_for_selector('.cf-task')
+    await pg.goto(url + '#/mpw?v=dzien&d=2026-12-21'); await pg.wait_for_selector('.cf-task')
     await pg.locator('.cf-task summary').first.click()
     after = [r for r in reqs if 'plan-mpw' in r]
-    ok('Przeczytaj' in await pg.inner_text('.cf-task[open]') and not before and len(after) == (1 if name == 'web' else 0) and await pg.locator('.cf-task-na').count() == 0,
+    ok('Kryterium ukończenia' in await pg.inner_text('.cf-task[open]') and not before and len(after) == (1 if name == 'web' else 0) and await pg.locator('.cf-task-na').count() == 0,
        f'{tag} U6: zadania bloków MPW wczytane przy otwarciu modułu (zapytania przed: {len(before)}, po: {len(after)})')
     js = [r for r in reqs if r.endswith('.js')]
     ok(name != 'web' or all('plan-' not in r for r in js), f'{tag} U6: plan nauki poza osobnym plikiem zadań — w pakiecie aplikacji')
@@ -1465,12 +1471,12 @@ async def run_d108(pw, name, url, mobile):
     ok(all(x in hl for x in ('g k', 'Kalendarz', 'g p', 'Pielęgnacja', 'g e', 'g n', 'teraz: MPW')), f'{tag} U3: lista skrótów z nowymi modułami')
     await pg.keyboard.press('Escape')
     # U1: sloty nauki bez bloku — „Czas własny” (lżej), slot w czasie bloków MPW nazywa je wprost; D-116: bloki CFA E–G w swoich slotach
-    await pg.clock.set_system_time(at(2026, 11, 24, 10, 30)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-plan-h')
+    await pg.clock.set_system_time(at(2026, 12, 22, 10, 30)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-plan-h')   # D-123: CFA G–L, MPW N, Q, Y
     await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     own = await pg.locator('.dz-plan .slot.is-own').count()
-    ok(own == 4 and await pg.inner_text('.nowcard-t') == 'Czas własny' and 'Brak bloku CFA' not in await pg.inner_text('main'), f'{tag} U1: „Czas własny” w {own} slotach (A–D; D-120: o 22:00 blok MPW C), „Teraz” o 10:30')
+    ok(own == 4 and await pg.inner_text('.nowcard-t') == 'Czas własny' and 'Brak bloku CFA' not in await pg.inner_text('main'), f'{tag} U1: „Czas własny” w {own} slotach (08:00–11:20; o 22:00 blok MPW Y — D-123), „Teraz” o 10:30')
     h1530 = await pg.inner_text('#slot\\.1530')
-    ok('Nauka MPW' in h1530 and 'Blok A 15:30–16:23' in h1530 and 'is-own' not in await pg.get_attribute('#slot\\.1530', 'class'), f'{tag} U1: slot 15:30 — blok MPW A')
+    ok('Nauka MPW' in h1530 and 'Blok N 15:30–16:23' in h1530 and 'is-own' not in await pg.get_attribute('#slot\\.1530', 'class'), f'{tag} U1: slot 15:30 — blok MPW N')
     v = await axe_audit(pg); ok(not v, f'{tag} U1: Dziś z „Czasem własnym” — dostępność {v[:2]}')
     # R2 + U8: plik postępu CFA z innego planu zablokowany, z bieżącego — z opisem bloków; import tworzy kopię automatyczną,
     # z której Dane przywracają stany Zapasów (jedna operacja, „Cofnij” w Zapasach)
@@ -1485,7 +1491,7 @@ async def run_d108(pw, name, url, mobile):
     cur = fixtures.write({'wersja': CFA_D['version'], 'zapis': '2026-12-14T08:00:00.000Z', 'wykonane': [1, 2]}, 'postep-nauki.json')
     await pg.set_input_files('input[type=file]', str(cur)); await pg.wait_for_selector('dialog[open]')
     txt = await pg.inner_text('dialog[open]')
-    ok('Bloki do oznaczenia: 2 — od nr 1 (23.11 E) do nr 2 (23.11 F)' in txt and 'Scal dane' in txt, f'{tag} R2: postęp z bieżącego planu — opis bloków przed scaleniem')
+    ok('Bloki do oznaczenia: 2 — od nr 1 (19.12 C) do nr 2 (19.12 D)' in txt and 'Scal dane' in txt, f'{tag} R2: postęp z bieżącego planu — opis bloków przed scaleniem')
     v = await axe_audit(pg); ok(not v, f'{tag} R2: podgląd importu — dostępność {v[:2]}')
     await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano 2 zmian')
     await pg.goto(url + '#/zapasy?q=Banan&x=1'); await pg.wait_for_selector('.inv-item')
@@ -1580,8 +1586,8 @@ async def run_d113(pw, name, url, mobile):
     # Nauka: postęp względem planu i mapa wykonania
     await pg.goto(url + '#/cfa?v=plan'); await pg.wait_for_selector('.cf-progress')
     ok(await pg.locator('.cf-progress .chart').count() == 1 and await pg.locator('.cf-progress .heat').count() == 1, f'{tag} CFA: wykres postępu i mapa wykonania')
-    await pg.clock.set_system_time(at(2026, 11, 24, 10, 40)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/cfa?v=dzien'); await pg.wait_for_selector('.cfa-dayhead')
-    ok(await pg.locator('.cf-timer .timer').count() == 1, f'{tag} CFA: licznik 53 min przy następnym bloku (24.11, blok E — plan CFA 2027)')
+    await pg.clock.set_system_time(at(2026, 12, 22, 10, 40)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/cfa?v=dzien'); await pg.wait_for_selector('.cfa-dayhead')
+    ok(await pg.locator('.cf-timer .timer').count() == 1, f'{tag} CFA: licznik 53 min przy następnym bloku (22.12, blok G — D-123)')
     await pg.clock.set_system_time(at(2026, 12, 5, 10, 40)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-plan-h')
     if not mobile:
         await pg.keyboard.press('Control+k'); await pg.wait_for_selector('dialog.gs-dialog')
@@ -1617,14 +1623,15 @@ async def run_d119(pw, name, url, mobile):
     await pg.locator('#sp-1320 .dose-ck').first.click(); await wait_js(pg, "() => !document.querySelector('#sp-1320 details.sp-fold')")
     ok(await pg.locator('#sp-1320 .dose-ck[aria-pressed="true"]').count() == 1, f'{tag} Suplementacja: cofnięcie dawki z rozwiniętej pory')
     # Nauka: linia źródła i szacunek tempa z prawdziwych odhaczeń w kolejnych dniach (zegar), „Plan nadrabiania”
+    await pg.clock.set_system_time(at(2026, 12, 19, 9, 30)); await pg.goto(url + '#/dane')   # D-123: pierwszy dzień CFA, w toku blok C (Schweser Book 1)
     await pg.goto(url + '#/cfa?v=dzien'); await pg.wait_for_selector('.cfa-dayhead')
     src = await pg.inner_text('.cfa-row.is-next .cfa-src')
-    ok(src.startswith('Vol 1 · Quantitative Methods · s. ') and '.pdf' not in src and 'teraz' in (await pg.inner_text('.cf-kick')).lower(), f'{tag} CFA: „Teraz” i linia źródła bez nazwy pliku ({src})')
+    ok(src.startswith('SchweserNotes Book 1 · ') and '.pdf' not in src and 'SchweserNotes 2027' not in src and 'teraz' in (await pg.inner_text('.cf-kick')).lower(), f'{tag} CFA: „Teraz” i linia źródła bez nazwy pliku ({src})')
     await pg.goto(url + '#/mpw?v=plan'); await pg.wait_for_selector('.cf-tempo-p')
     ok('niedostępny' in await pg.inner_text('.cf-tempo-p'), f'{tag} MPW: bez odhaczeń — szacunek tempa niedostępny')
     for i in range(8):
-        await pg.clock.set_system_time(at(2026, 11, 23 + i, 19, 0)); await pg.goto(url + '#/dane')   # D-121: od Dnia zero 23.11
-        await pg.goto(url + f'#/mpw?v=dzien&d=2026-11-{23 + i}'); await pg.wait_for_selector('.cfa-dayhead')
+        await pg.clock.set_system_time(at(2026, 12, 20 + i, 19, 0)); await pg.goto(url + '#/dane')   # D-123: od startu MPW 20.12
+        await pg.goto(url + f'#/mpw?v=dzien&d=2026-12-{20 + i}'); await pg.wait_for_selector('.cfa-dayhead')
         await pg.locator('.panel:not(.cf-backlog) .cfa-list .set-toggle[aria-pressed="false"]').first.click(); await pg.wait_for_timeout(250)
     await pg.goto(url + '#/dane'); await pg.goto(url + '#/mpw?v=plan'); await pg.wait_for_selector('.cf-tempo-p')
     t = await pg.inner_text('.cf-tempo-p')
@@ -1641,11 +1648,11 @@ async def run_d119(pw, name, url, mobile):
     await pg.keyboard.press('Escape')
     # D-120: godziny nauki w planie dnia — 06.03 (symulacja 13:30–16:30, P6 17:00, siłownia 18:00, P7 22:00), dzień roboczy 2027 z „Pracą” i J o 22:00
     await pg.goto(url + '#/dzis?d=2027-03-06'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
-    ok('P6' in await pg.inner_text('#slot\\.1700\\.v120') and 'LOWER 2' in await pg.inner_text('#slot\\.1830\\.v120') and '08:00–22:53' in await pg.inner_text('.dz-mpw'),
-       f'{tag} D-120: 06.03 — symulacja 13:30, P6 17:00, trening 18:30, P7 22:00 (karta MPW 08:00–22:53)')
-    await pg.goto(url + '#/dzis?d=2027-01-05'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
-    ok('Praca' in await pg.inner_text('#slot\\.0800') and 'CFA blok J' in await pg.inner_text('#slot\\.cfa\\.J\\.2200') and 'Kolacja' in await pg.inner_text('#slot\\.2100'),
-       f'{tag} D-120: 05.01 — „Praca” 08:00, MPW C 21:00, CFA J 22:00, kolacja 20:50')
+    ok('MPW blok S' in await pg.inner_text('#slot\\.1700\\.v120') and 'LOWER 2' in await pg.inner_text('#slot\\.1830\\.v120') and '08:00–22:53' in await pg.inner_text('.dz-mpw'),
+       f'{tag} D-120: 06.03 — symulacja 13:30, blok S 17:00, trening 18:30, blok Y 22:00 (karta MPW 08:00–22:53; D-123)')
+    await pg.goto(url + '#/dzis?d=2027-02-02'); await pg.wait_for_selector('.dz-plan-h')   # D-123: praca od 01.02; await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
+    ok('Praca' in await pg.inner_text('#slot\\.0800') and 'CFA blok Y' in await pg.inner_text('#slot\\.cfa\\.Y\\.2200') and 'Nauka MPW' in await pg.inner_text('#slot\\.mpw\\.X\\.2100') and 'Kolacja' in await pg.inner_text('#slot\\.2100'),
+       f'{tag} D-120: 02.02 — „Praca” 08:00 (D-123: od lutego), MPW X 21:00, CFA Y 22:00, kolacja 20:50')
     await pg.goto(url + '#/mpw?v=kalendarz'); await pg.wait_for_selector('.cal-d')
     ok(await pg.locator('.cal-d small.cal-dots').count() > 50 and '0/3' not in await pg.inner_text('main'), f'{tag} Kalendarz: nasycenie i kropki zamiast „0/3”')
     ok(not errs, f'{tag} brak błędów JS ({errs[:2]})')
@@ -1663,7 +1670,7 @@ async def run_d110(pw, name, url, mobile):
     pg = await ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-    await pg.clock.install(time=at(2026, 11, 30, 10, 40))   # D-121: poniedziałek w planie (slot 10:10 „Czas własny”)
+    await pg.clock.install(time=at(2026, 12, 21, 10, 40))   # D-123: poniedziałek w okresie obu planów (slot 10:10 „Czas własny”)
     await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-plan-h')
     # „Teraz”: slot nauki 10:10–11:03 o 10:40 — 23 min do końca, linia osi czasu wypełniona w 30/53, poświata tła w kolorze CFA
     left = await pg.inner_text('.dz-now-left')
@@ -1697,7 +1704,7 @@ async def run_d110(pw, name, url, mobile):
     y2 = await pg.evaluate('scrollY')
     ok(y0 > 1000 and y1 == 0 and enter == 'module' and abs(y2 - y0) < 5, f'{tag} Przewinięcie: nowy moduł od góry ({y0} → {y1}), „Wstecz” wraca ({y2}); wejście „{enter}”')
     # pełne przerysowanie po zapisie (blok MPW w „Dziś” → ctx.rerender) — bez ponownej animacji wejścia
-    await pg.goto(url + '#/dzis?d=2026-11-24'); await pg.wait_for_selector('.dz-mpw .set-toggle')
+    await pg.goto(url + '#/dzis?d=2026-12-22'); await pg.wait_for_selector('.dz-mpw .set-toggle')
     e1 = await pg.evaluate("document.querySelector('main').dataset.enter")
     await pg.locator('.dz-mpw .set-toggle').first.click(); await pg.wait_for_selector('.dz-mpw .set-toggle[aria-pressed="true"]')
     e2 = await pg.evaluate("document.querySelector('main').dataset.enter")
@@ -2028,17 +2035,17 @@ async def run_d114b(pw, name, url, mobile):
     for r in ('#/trening?v=stat', '#/bezpieczenstwo', '#/pielegnacja'):
         await pg.goto(url + '#/wiecej'); await pg.goto(url + r); await pg.wait_for_selector('main h1')
         ok(await pg.locator('.seg-wrap.is-view').count() == 1, f'{tag} Anatomia: pasek zakładek widoku w {r}')
-    # --- Tryb skupienia Nauki (MPW 24.11: bloki A–C 15:30–18:23; D-116 — plan MPW od 20.11)
-    await pg.clock.set_system_time(at(2026, 11, 24, 10, 40))
-    await pg.goto(url + '#/mpw?v=dzien&d=2026-11-24'); await pg.wait_for_selector('.cfa-row')
+    # --- Tryb skupienia Nauki (MPW 21.12: bloki N, Q, Y — 15:30, 16:40, 22:00; D-123 — plan MPW od 20.12)
+    await pg.clock.set_system_time(at(2026, 12, 21, 10, 40))
+    await pg.goto(url + '#/mpw?v=dzien&d=2026-12-21'); await pg.wait_for_selector('.cfa-row')
     n0 = await pg.locator('.cfa-row .set-toggle[aria-pressed="true"]').count()
-    await pg.goto(url + '#/mpw?v=fokus&d=2026-11-24'); await pg.wait_for_selector('.fx-set')
+    await pg.goto(url + '#/mpw?v=fokus&d=2026-12-21'); await pg.wait_for_selector('.fx-set')
     fx = await pg.evaluate("[document.documentElement.hasAttribute('data-focus'), document.querySelector('main h1').textContent, document.querySelector('.fx-set h3').textContent, document.querySelectorAll('.fx-sc').length]")
-    ok(fx[0] and fx[1] == 'Nauka MPW' and fx[2].startswith('Blok A · 15:30') and fx[3] == 3, f'{tag} Nauka: tryb skupienia — blok A, podziałka 3 bloków ({fx})')
+    ok(fx[0] and fx[1] == 'Nauka MPW' and fx[2].startswith('Blok N · 15:30') and fx[3] == 3, f'{tag} Nauka: tryb skupienia — blok N, podziałka 3 bloków ({fx})')
     v = await axe_audit(pg); ok(not v, f'{tag} Nauka (skupienie): dostępność {v[:2]}')
     await pg.get_by_role('button', name=re.compile('^Start minutnika 53 min')).click(); await pg.wait_for_timeout(200)
     ok(await pg.inner_text('.fx-timer .fx-rest-t') == '53:00' or await pg.inner_text('.fx-timer .fx-rest-n') == 'Trwa', f'{tag} Nauka: minutnik 53 min uruchomiony')
-    await pg.get_by_role('button', name='Blok wykonany').click(); await wait_js(pg, "() => document.querySelector('.fx-set h3')?.textContent.startsWith('Blok B')")
+    await pg.get_by_role('button', name='Blok wykonany').click(); await wait_js(pg, "() => document.querySelector('.fx-set h3')?.textContent.startsWith('Blok Q')")
     ok(await pg.locator('.fx-sc.is-done').count() == 1, f'{tag} Nauka: blok wykonany → następny blok')
     if mobile: await pg.get_by_role('link', name='Zakończ tryb skupienia').click()
     else: await pg.keyboard.press('Escape')
@@ -2046,7 +2053,7 @@ async def run_d114b(pw, name, url, mobile):
     n1 = await pg.locator('.cfa-row .set-toggle[aria-pressed="true"]').count()
     lv = await pg.evaluate("[document.getElementById('live').hidden, document.querySelector('#live .lv-l')?.textContent || '']")
     ok(n1 == n0 + 1 and not await pg.evaluate("document.documentElement.hasAttribute('data-focus')"), f'{tag} Nauka: wyjście — blok odhaczony w widoku dnia ({n0} → {n1})')
-    ok(lv[0] is False and lv[1].startswith('Blok A'), f'{tag} Nauka: minutnik bloku w pigułce „na żywo” po wyjściu ({lv})')
+    ok(lv[0] is False and lv[1].startswith('Blok N'), f'{tag} Nauka: minutnik bloku w pigułce „na żywo” po wyjściu ({lv})')
     await pg.get_by_role('button', name=re.compile('^Zatrzymaj minutnik')).click(); await pg.wait_for_timeout(150)
     # --- Tryb gotowania (Meal Prep)
     await pg.goto(url + '#/mealprep'); await pg.wait_for_selector('.mp-focus')
@@ -2061,7 +2068,7 @@ async def run_d114b(pw, name, url, mobile):
     # --- Gesty na listach (telefon): Suplementacja, Meal Prep, bloki MPW
     if mobile:
         for route, row, on in (('#/suplementy', '.dose-list li', '.dose-ck[aria-pressed="true"]'), ('#/mealprep', '.prep-list li:has(input:not(:checked))', '.prep-list input:checked'),
-                               ('#/mpw?v=dzien&d=2026-11-24', '.cfa-row.is-next', '.cfa-row .set-toggle[aria-pressed="true"]')):
+                               ('#/mpw?v=dzien&d=2026-12-21', '.cfa-row.is-next', '.cfa-row .set-toggle[aria-pressed="true"]')):
             await pg.goto(url + '#/wiecej'); await pg.goto(url + route); await pg.wait_for_selector(row)
             r0 = pg.locator(f'{row} >> visible=true').first; await r0.evaluate("e => e.scrollIntoView({ block: 'center' })"); await pg.wait_for_timeout(250)   # nie pod pigułką i paskiem dolnym
             k0 = await pg.locator(on).count()

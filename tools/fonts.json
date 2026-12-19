@@ -26,24 +26,24 @@
   ],
   "files": {
     "inter-latin.woff2": {
-      "sha256": "b2ba2967a40aad1886cb94b0d7b2c368cc1b6099a9968fa06e432623ceaa26c1",
-      "bytes": 40996,
+      "sha256": "ce43c74f6d207c9b6e5b5967af1610c1872339c3c18776dbd950a343f57decbf",
+      "bytes": 41084,
       "chars": 282,
       "ranges": "U+0000, U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2010-2027, U+202F-2055, U+2057, U+205F, U+20AC, U+2122, U+2191-2193, U+2212"
     },
     "inter-latin-ext.woff2": {
-      "sha256": "4f4cf61a03debd10e9e96c7da1b05d6cf837bd671b6b46317cffe3461f02935b",
-      "bytes": 20144,
-      "chars": 155,
-      "ranges": "U+0100-0130, U+0132-0148, U+014A-0151, U+0154-017F, U+0218-021B, U+0300-0304, U+0306-0308, U+030A, U+030C, U+0326-0328, U+036F, U+2074, U+2077, U+2079, U+2190, U+2194, U+21A9, U+2248, U+2260, U+2264-2265, U+2318, U+25B6, U+2713"
+      "sha256": "726fbc5e92e865a71ecd3eab4470c1e34f3c302e7d7d4d18b544db0053048caf",
+      "bytes": 21364,
+      "chars": 160,
+      "ranges": "U+0100-0130, U+0132-0148, U+014A-0151, U+0154-017F, U+0218-021B, U+0300-0304, U+0306-0308, U+030A, U+030C, U+0326-0328, U+036F, U+2074, U+2076, U+2079, U+207B, U+2080-2081, U+209C, U+2190, U+2194, U+21A9, U+221A, U+2248, U+2260, U+2264-2265, U+2318, U+25B6, U+2713"
     },
     "inter-display.woff2": {
-      "sha256": "2aebd537ffa9f8576a032ea919ff6c2a128455bbf79298a8376aa5de7456680e",
-      "bytes": 26964,
+      "sha256": "38b979771c393e5376131115fbcd1d6bd98f78cdb9c9aa0806dd9a71b8a03a03",
+      "bytes": 27308,
       "chars": 219,
       "ranges": "U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C, U+2013-2014, U+2018-2019, U+201C-201E, U+2022, U+2026, U+2191-2193, U+2212"
     }
   },
-  "fallback": "ℹ∈⏱⏸▾☕♨⚠⚡⛔✅✍✔✕✘❄❌ﬁﬂﬃ🌙🌡🌿🍗🍚🍝🍵🏊👉📌📍🔒🔥🔴🗄🗓😌🚨🚴🟡🟢🥗🥡🥣🥤🦵🧊🧘🧰🧺",
+  "fallback": "∈⏸▾☕♨⚠⚡⛔✅✔✕✘❌🌙🌿🍗🍚🍝🍵🏊👉🔴😌🚨🚴🟡🟢🥗🥣🥤🦵🧰",
   "fallbackNote": "znaki ze źródeł aplikacji wyświetlane fontem systemowym: emoji (także z U+FE0F) i znaki bez glifu w Inter"
 }

@@ -212,3 +212,6 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
 - D-122 (dokumenty do druku): PDF A4 w języku wizualnym aplikacji — tokeny jasnego motywu (kopie w `tools/pdf/doc.css`, kolory domen), Inter,
   okładka z eyebrow domeny i liczbą kluczową, sekcje z numerem, tabele „compact”, kropki dni tygodnia, ramki ostrzeżeń jak w aplikacji; stopka tylko z tytułem
   i numerem strony (bez dat i nazwy projektu).
+- D-123 (nowe plany nauki): „Zadania bloku” w częściach — zadania (bez etykiety), Wskazówka, Kryterium ukończenia, Pytanie kontrolne, Materiały
+  (`.cf-task-part`, `.cf-task-l`, `.cf-links`; odsyłacz https — link, plik użytkownika — etykieta z nazwą pliku w podpowiedzi); linia źródła bez „.pdf”
+  i bez adresów arkuszy KNF (pełna linia w podpowiedzi) — także w planie dnia i karcie „Nauka MPW” w „Dziś”; plan CFA — sekcja „Etapy planu”.

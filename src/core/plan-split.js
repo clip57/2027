@@ -1,35 +1,89 @@
-// U6 (audyt 23.10.2026): plany nauki (CFA, MPW) w pakiecie aplikacji bez pól, których aplikacja nie używa, a zadania bloków MPW — poza pakietem
+// U6 (audyt 23.10.2026): plany nauki (CFA, MPW) w pakiecie aplikacji bez pól, których aplikacja nie używa, a zadania bloków — poza pakietem
 // (wczytywane przy otwarciu modułu MPW: `plan-tasks.js`). Pliki src/data/*.json się nie zmieniają: podział robi build (tools/build.mjs), a w Node
 // (testy, narzędzia) dane są pełne. Test `plan-split.test.mjs`: żadne usuwane pole nie występuje w kodzie aplikacji (src/), a zadania tylko przez
 // `planTasks` — nowe użycie pola = usunięcie go z listy DROP.
 export const DROP = {
-  // Plan CFA Level I 2027 (D-116, MASTER_SCHEDULE_CFA_451.csv): kolumny analityczne planu (strony, bank pytań, powiązania, odsyłacze) bez użycia
-  // w widoku — w pliku danych zostają. Zadania bloków — część osobna (LAZY). `sekcje` i `egzamin` zostają w pakiecie (nazwy kolidują z tekstami w kodzie).
+  // Plan CFA Level I 2027 (D-123, MASTER_SCHEDULE_CFA_2027_FINAL.csv): kolumny analityczne planu (strony, bank pytań, powiązania, kody, zależności)
+  // bez użycia w widoku — w pliku danych zostają. Zadania bloków z instrukcjami i odsyłaczami — część osobna (LAZY). `sekcje`, `egzamin`, `id`, `rodzaj`
+  // zostają w pakiecie (nazwy kolidują z polami i tekstami w kodzie).
   cfa: {
     plan: [],
-    block: ['objetosc_zrodla', 'lm_2027', 'tom_i_rok', 'strony_pdf', 'strony_drukowane', 'liczba_stron', 'bank_2026', 'cwiczenia_2027', 'nowe_pytania',
+    block: ['objetosc_zrodla', 'lm_2027', 'tom_i_rok', 'strony_pdf', 'strony_drukowane', 'liczba_stron', 'cwiczenia_2027', 'nowe_pytania',
       'pytania_powtorkowe', 'liczba_powtorkowych', 'bloki_pierwszego_podejscia', 'pytania_mocka', 'minuty_egzaminacyjne', 'schweser',
-      'powiazane_bloki_mpw', 'odsylacze_do_materialow', 'dzial_cfa'],
+      'powiazane_bloki_mpw', 'dzial_cfa', 'komorka', 'minuty', 'zaleznosci', 'powroty', 'liczba_pytan', 'material', 'temat_kod'],
   },
-  mpw: { plan: ['mockCov', 'prac'], block: ['objetosc_zrodla', 'fid'] },
+  // Plan MPW 2027 (D-123, MASTER_SCHEDULE_MPW_2027_FINAL.csv) — jak CFA
+  mpw: {
+    plan: [],
+    block: ['objetosc_zrodla', 'komorka', 'minuty', 'zaleznosci', 'powroty', 'liczba_pytan', 'material', 'temat_kod', 'kody_tematow',
+      'liczba_stron', 'strony_drukowane', 'strony_pdf', 'strony_zbioru', 'powiazane_bloki_cfa'],
+  },
 };
-// Pole bloku wczytywane osobno (study.js — „Zadania bloku” w MPW i CFA)
-export const LAZY = { mpw: 'zadania', cfa: 'zadania' };   // D-116: plan CFA 2027 ma zadania bloków
+// Pola bloku wczytywane osobno (study.js — „Zadania bloku” w MPW i CFA): zadania i — od D-123 — wskazówka, kryterium ukończenia, pytanie kontrolne
+// i odsyłacze do materiałów. Część osobna: { nr: { pole: tekst } } (tylko pola niepuste).
+const TASK_FIELDS = ['zadania', 'wskazowka', 'kryterium_ukonczenia', 'pytanie_kontrolne', 'odsylacze_do_materialow'];
+export const LAZY = { mpw: TASK_FIELDS, cfa: TASK_FIELDS };
 export const PLAN_IDS = Object.keys(DROP);
 
 const omit = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 
-// Plan w pakiecie aplikacji: bez pól DROP i bez pola LAZY
+// Plan w pakiecie aplikacji: bez pól DROP i bez pól LAZY
 export function corePlan(id, json) {
-  const drop = DROP[id] || { plan: [], block: [] }, lazy = LAZY[id];
-  const block = lazy ? [...drop.block, lazy] : drop.block;
+  const drop = DROP[id] || { plan: [], block: [] }, lazy = LAZY[id] || [];
+  const block = [...drop.block, ...lazy];
   return { ...json, D: { ...omit(json.D, drop.plan), bloki: json.D.bloki.map(b => omit(b, block)) } };
 }
 
-// Część wczytywana osobno: { plan, field, version, values: { nr: wartość } }
+// Część wczytywana osobno: { plan, fields, version, files, texts, values: { nr: { pole: wartość } } } — bloki bez żadnego z pól pominięte.
+// D-123: w odsyłaczach adres (ścieżka pliku użytkownika albo https — powtarzane w setkach bloków) zapisany jako „@n” — numer w `files`
+// (kotwica `#page=` zostaje przy bloku); teksty pól SHARED (kilkanaście wzorów na setki bloków) — jako liczba: numer w `texts`.
+// `unpackPart` odtwarza pełne wartości (plan-tasks.js, plan-tasks.web.js).
+const LINKS = 'odsylacze_do_materialow', SEP = ' → ', SHARED = ['wskazowka', 'kryterium_ukonczenia', 'pytanie_kontrolne'];
 export function lazyPart(id, json) {
-  const field = LAZY[id];
-  if (!field) return null;
-  return { plan: id, field, version: json.D.version ?? null,
-    values: Object.fromEntries(json.D.bloki.filter(b => b[field] != null && b[field] !== '').map(b => [b.nr, b[field]])) };
+  const fields = LAZY[id];
+  if (!fields) return null;
+  const pick = b => Object.fromEntries(fields.filter(f => b[f] != null && b[f] !== '').map(f => [f, b[f]]));
+  const values = Object.fromEntries(json.D.bloki.map(b => [b.nr, pick(b)]).filter(([, v]) => Object.keys(v).length));
+  const files = [], at = new Map();
+  for (const v of Object.values(values)) if (typeof v[LINKS] === 'string') v[LINKS] = v[LINKS].split(' | ').map(x => {
+    const i = x.indexOf(SEP), target = i < 0 ? '' : x.slice(i + SEP.length);
+    if (!target || target.startsWith('@')) return x;
+    const [file, hash = ''] = target.split(/(?=#)/);
+    if (!at.has(file)) { at.set(file, files.length); files.push(file); }
+    return `${x.slice(0, i)}${SEP}@${at.get(file)}${hash}`;
+  }).join(' | ');
+  const texts = [], tx = new Map();
+  for (const v of Object.values(values)) for (const f of SHARED) if (typeof v[f] === 'string') {
+    if (!tx.has(v[f])) { tx.set(v[f], texts.length); texts.push(v[f]); }
+    v[f] = tx.get(v[f]);
+  }
+  return { plan: id, fields, version: json.D.version ?? null, files, texts, values };
+}
+// Wartości części osobnej z pełnymi odsyłaczami (odwrotność kodowania „@n” w `lazyPart`)
+export function unpackPart(part) {
+  if (!part?.values) return null;
+  const files = Array.isArray(part.files) ? part.files : [], texts = Array.isArray(part.texts) ? part.texts : [];
+  if (!files.length && !texts.length) return part.values;
+  const full = s => s.split(' | ').map(x => x.replace(/( → )@(\d+)(?=#|$)/, (m, sep, n) => (files[Number(n)] != null ? sep + files[Number(n)] : m))).join(' | ');
+  const one = v => {
+    if (!v || typeof v !== 'object') return v;
+    const o = { ...v };
+    if (typeof o[LINKS] === 'string') o[LINKS] = full(o[LINKS]);
+    for (const f of SHARED) if (typeof o[f] === 'number') o[f] = texts[o[f]] ?? '';
+    return o;
+  };
+  return Object.fromEntries(Object.entries(part.values).map(([nr, v]) => [nr, one(v)]));
+}
+
+// D-123: części „Zadań bloku” do wyświetlenia — [{ label, text }] albo [{ label, links: [{ label, href | null, title }] }] (odsyłacze: „etykieta → adres | …”;
+// adres https — odnośnik, ścieżka do pliku użytkownika — sama etykieta z nazwą pliku w podpowiedzi). Kolejność stała; pierwsza część (zadania) bez etykiety.
+const LABELS = { zadania: '', wskazowka: 'Wskazówka', kryterium_ukonczenia: 'Kryterium ukończenia', pytanie_kontrolne: 'Pytanie kontrolne', odsylacze_do_materialow: 'Materiały' };
+const fileTitle = target => { try { return decodeURIComponent(target).replace(/^\.\//, '').replace(/#page=(\d+)$/, ' — s. PDF $1'); } catch { return target; } };
+export function taskParts(t) {
+  if (!t || typeof t !== 'object') return typeof t === 'string' && t ? [{ label: '', text: t }] : [];
+  return Object.keys(LABELS).filter(k => t[k]).map(k => k !== 'odsylacze_do_materialow' ? { label: LABELS[k], text: t[k] }
+    : { label: LABELS[k], links: String(t[k]).split(' | ').map(x => x.split(' → ')).filter(x => x[0]).map(([label, target = '']) => {
+      const web = /^https:\/\/[^\s]+$/.test(target.trim());
+      return { label: label.trim(), href: web ? target.trim() : null, title: web ? target.trim() : fileTitle(target.trim()) };
+    }) });
 }

@@ -8,6 +8,23 @@ import { sfx } from '../ui/signal.js';
 import { focusTop, focusScale, focusTimer, focusKeys } from '../ui/focus.js';
 import { cfaSourceLine, sourceText } from '../core/resolver.js';
 import { dayShort, shortDate } from '../core/dates.js';
+import { taskParts } from '../core/plan-split.js';
+
+// D-123: treść „Zadań bloku” — zadania, wskazówka, kryterium ukończenia, pytanie kontrolne i materiały (odnośniki https; pliki użytkownika jako etykieta
+// z nazwą pliku w podpowiedzi — aplikacja ich nie otwiera). Wspólna dla widoku dnia (study.js) i trybu skupienia.
+const taskBody = t => taskParts(t).map(p => (p.links
+  ? h('div', { class: 'cf-task-part' }, h('p', { class: 'cf-task-l' }, p.label), h('ul', { class: 'cf-links' }, p.links.map(l => h('li', {},
+    l.href ? h('a', { href: l.href, target: '_blank', rel: 'noopener noreferrer', title: l.title }, l.label) : h('span', { title: l.title }, l.label)))))
+  : p.label ? h('div', { class: 'cf-task-part' }, h('p', { class: 'cf-task-l' }, p.label), h('p', {}, p.text)) : h('p', {}, p.text)));
+
+// „Zadania bloku” jako <details>: treść budowana przy pierwszym rozwinięciu (klik albo Enter/Spacja na <summary> — przed przełączeniem),
+// żeby pełny harmonogram (394 bloki × 5 części) nie budował tysięcy węzłów, których nikt nie otwiera (budżet DOM, D-123).
+export function taskDetails(cls, t) {
+  let built = false;
+  const d = h('details', { class: cls });
+  d.append(h('summary', { onclick: () => { if (!built) { built = true; add(d, taskBody(t)); } } }, 'Zadania bloku'));
+  return d;
+}
 
 let pos = null;   // { id, date, nr }
 
@@ -51,7 +68,7 @@ export function renderStudyFocus(root, ctx, P, { done, toggle }) {
       h('p', { class: 'fx-k' }, `${cur.tryb} · nr ${cur.nr}`),
       h('h2', { class: 'fx-name' }, cur.temat),
       h('p', { class: 'fx-plan', title: cfaSourceLine(cur) }, sourceText(cur))),
-    P.tasks && P.taskOf?.(cur) && h('details', { class: 'cf-task fx-task' }, h('summary', {}, 'Zadania bloku'), h('p', {}, P.taskOf(cur))),
+    P.tasks && P.taskOf?.(cur) && taskDetails('cf-task fx-task', P.taskOf(cur)),
     isDone(cur)
       ? h('button', { class: 'fx-undo', onclick: undo }, icon('undo-2', { size: 18 }), h('span', {}, 'Cofnij — blok niewykonany'))
       : h('button', { class: 'primary fx-go', onclick: complete }, icon('check', { size: 22 }), h('span', {}, 'Blok wykonany')));

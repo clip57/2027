@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DROP, LAZY, PLAN_IDS, corePlan, lazyPart } from '../../src/core/plan-split.js';
+import { DROP, LAZY, PLAN_IDS, corePlan, lazyPart, unpackPart, taskParts } from '../../src/core/plan-split.js';
 import { planTasks, loadPlanTasks } from '../../src/core/plan-tasks.js';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
@@ -24,7 +24,7 @@ const uses = f => new RegExp(`\\.${f}\\b|\\[['"\`]${f}['"\`]\\]|['"\`]${f}['"\`]
 test('U6: pola usuwane z pakietu i zadania bloków nie są używane w kodzie aplikacji (poza plan-split / plan-tasks)', () => {
   assert.ok(files.length > 50);
   for (const id of PLAN_IDS) {
-    for (const f of [...DROP[id].plan, ...DROP[id].block, ...(LAZY[id] ? [LAZY[id]] : [])]) {
+    for (const f of [...DROP[id].plan, ...DROP[id].block, ...(LAZY[id] || [])]) {
       const hit = code.filter(([, t]) => uses(f).test(t)).map(([p]) => p);
       assert.deepEqual(hit, [], `${id}.${f} użyte w: ${hit.join(', ')} — usuń pole z DROP/LAZY albo czytaj je inaczej`);
     }
@@ -35,7 +35,7 @@ test('U6: plan w pakiecie = pełny plan bez usuwanych pól (pozostałe pola i ko
   for (const id of PLAN_IDS) {
     const full = raw(id), before = JSON.stringify(full), core = corePlan(id, full);
     assert.equal(JSON.stringify(full), before, 'corePlan nie zmienia danych wejściowych');
-    const gone = new Set([...DROP[id].block, ...(LAZY[id] ? [LAZY[id]] : [])]);
+    const gone = new Set([...DROP[id].block, ...(LAZY[id] || [])]);
     assert.equal(core.D.bloki.length, full.D.bloki.length);
     full.D.bloki.forEach((b, i) => {
       const exp = Object.fromEntries(Object.entries(b).filter(([k]) => !gone.has(k)));
@@ -50,26 +50,42 @@ test('U6: plan w pakiecie = pełny plan bez usuwanych pól (pozostałe pola i ko
   // R2 korzysta z wersji planu (D-116: plan CFA 2027 bez poprzedniej wersji — previousVersion null) — musi zostać w pakiecie
   const c = corePlan('cfa', raw('cfa')).D;
   assert.ok(c.version && 'previousVersion' in c && c.previousVersion === null);
-  assert.ok(c.mockCFA && 'mockSessions' in c && 'nightRecall' in c && c.cfa.length === 10 && c.stat, 'dane widoku CFA i resolvera w pakiecie');
+  assert.ok(c.mockCFA && 'mockSessions' in c && 'nightRecall' in c && c.cfa.length === 10 && c.stat && c.etapy?.length, 'dane widoku CFA i resolvera w pakiecie');
+  // D-123: widoki „Plan” liczą etapy z pola bloku `etap` — zostaje w pakiecie obu planów
+  for (const id of PLAN_IDS) assert.ok(corePlan(id, raw(id)).D.bloki.every(b => b.etap), `${id}: etap bloku w pakiecie`);
 });
 
-test('U6, D-116: zadania bloków MPW i CFA — osobne części (wszystkie bloki z zadaniami), ten sam interfejs w Node i w przeglądarce', async () => {
-  const full = raw('mpw'), part = lazyPart('mpw', full);
-  assert.deepEqual([part.plan, part.field], ['mpw', 'zadania']);
-  const withTasks = full.D.bloki.filter(b => b.zadania);
-  assert.ok(withTasks.length > 300);
-  assert.equal(Object.keys(part.values).length, withTasks.length);
-  for (const b of withTasks) assert.equal(part.values[b.nr], b.zadania);
-  const cfa = raw('cfa'), cpart = lazyPart('cfa', cfa);
-  assert.deepEqual([cpart.plan, cpart.field, cpart.version], ['cfa', 'zadania', cfa.D.version]);
-  assert.equal(Object.keys(cpart.values).length, cfa.D.bloki.filter(b => b.zadania).length);
-  assert.equal(Object.keys(cpart.values).length, 451, 'plan CFA 2027: każdy blok ma zadania');
-  assert.deepEqual(await loadPlanTasks('mpw'), part.values);
-  assert.deepEqual(planTasks('mpw'), part.values);
-  assert.deepEqual(await loadPlanTasks('cfa'), cpart.values);
-  assert.deepEqual(planTasks('cfa'), cpart.values);
+test('U6, D-116, D-123: zadania bloków MPW i CFA (z wskazówką, kryterium, pytaniem kontrolnym i odsyłaczami) — osobne części, ten sam interfejs w Node i w przeglądarce', async () => {
+  for (const id of PLAN_IDS) {
+    const full = raw(id), part = lazyPart(id, full);
+    assert.deepEqual([part.plan, part.fields, part.version], [id, LAZY[id], full.D.version]);
+    assert.ok(LAZY[id].includes('zadania') && LAZY[id].includes('odsylacze_do_materialow'));
+    const withAny = full.D.bloki.filter(b => LAZY[id].some(f => b[f]));
+    assert.equal(Object.keys(part.values).length, withAny.length);
+    assert.equal(withAny.length, full.D.bloki.length, `${id}: każdy blok ma zadania`);
+    // D-123: odsyłacze ze słownikiem adresów („@n”) — po `unpackPart` (także po zapisie do JSON) wartości jak w pliku planu
+    const values = unpackPart(JSON.parse(JSON.stringify(part)));
+    for (const b of full.D.bloki) for (const f of LAZY[id]) assert.equal(values[b.nr][f], b[f] || undefined, `${id} nr ${b.nr} ${f}`);
+    assert.ok(part.files.length > 0 && Object.values(part.values).every(v => !v.odsylacze_do_materialow || !/ → (\.\/|https?:)/.test(v.odsylacze_do_materialow)), `${id}: adresy tylko w słowniku`);
+    assert.ok(JSON.stringify(part).length < JSON.stringify(values).length * 0.8, `${id}: słownik zmniejsza część osobną`);
+    // teksty wskazówek i kryteriów (kilkanaście wzorów na setki bloków) — tylko w słowniku `texts`, przy bloku numer
+    assert.ok(part.texts.length > 0 && Object.values(part.values).every(v => ['wskazowka', 'kryterium_ukonczenia', 'pytanie_kontrolne'].every(f => v[f] == null || Number.isInteger(v[f]))), `${id}: wspólne teksty w słowniku`);
+    assert.ok(JSON.stringify(part).length < JSON.stringify(values).length * 0.6, `${id}: słowniki zmniejszają część osobną`);
+    assert.deepEqual(await loadPlanTasks(id), values);
+    assert.deepEqual(planTasks(id), values);
+  }
   // wersja przeglądarkowa: identyczne nazwy eksportów
   const web = fs.readFileSync(path.join(ROOT, 'src/core/plan-tasks.web.js'), 'utf8');
   assert.match(web, /export const planTasks = /);
   assert.match(web, /export function loadPlanTasks\(/);
+});
+
+test('D-123: części „Zadań bloku” — kolejność stała, odsyłacze https jako odnośniki, pliki użytkownika jako etykiety', () => {
+  const parts = taskParts({ odsylacze_do_materialow: 'A → https://example.org/a.pdf | B / 18 → ./Kat%20X/plik%201.pdf#page=18 | C → javascript:alert(1)', zadania: 'Z', wskazowka: 'W' });
+  assert.deepEqual(parts.map(p => p.label), ['', 'Wskazówka', 'Materiały']);
+  assert.equal(parts[0].text, 'Z');
+  assert.deepEqual(parts[2].links, [{ label: 'A', href: 'https://example.org/a.pdf', title: 'https://example.org/a.pdf' },
+    { label: 'B / 18', href: null, title: 'Kat X/plik 1.pdf — s. PDF 18' }, { label: 'C', href: null, title: 'javascript:alert(1)' }]);
+  assert.deepEqual(taskParts('tekst'), [{ label: '', text: 'tekst' }]);
+  assert.deepEqual(taskParts(null), []);
 });

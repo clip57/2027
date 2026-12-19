@@ -4,13 +4,19 @@ import { addDays } from '../dates.js';
 
 const D = SRC.mpw.D;
 let SOURCES = null;
-// Źródła pierwszego przejścia (prawo i literatura) w kolejności pierwszego bloku: numery bloków i zakres dat
+// Lektura (prawo i literatura) — D-123: tryb LEKTURA; plany v8 i starsze: „… – FIRST PASS”
+export const isReading = b => b.tryb === 'LEKTURA' || b.tryb.endsWith('FIRST PASS');
+// Symulacja egzaminu — D-123: arkusz KNF (tryb ARKUSZ, 3 × 60 min); plany v8 i starsze: SYMULACJA
+export const isSim = b => b.tryb === 'ARKUSZ' || b.tryb === 'SYMULACJA';
+// Nazwa źródła bez nazwy pliku: „Sobczyk / Matematyka Finansowa-M.Sobczyk.pdf” → „Sobczyk”; akty prawne bez zmian
+export const sourceLabel = z => String(z || '').replace(/\s+\/\s+[^|]*\.pdf$/i, '');
+// Źródła lektury (prawo i literatura) w kolejności pierwszego bloku: numery bloków i zakres dat
 export function mpwSources() {
   if (SOURCES) return SOURCES;
   const m = new Map();
   for (const b of D.bloki) {
-    if (!b.tryb.endsWith('FIRST PASS')) continue;
-    const s = m.get(b.zrodlo) || m.set(b.zrodlo, { zrodlo: b.zrodlo, kategoria: b.kategoria, nrs: [], start: b.data, end: b.data }).get(b.zrodlo);
+    if (!isReading(b)) continue;
+    const s = m.get(b.zrodlo) || m.set(b.zrodlo, { zrodlo: b.zrodlo, label: sourceLabel(b.zrodlo), kategoria: b.kategoria, nrs: [], start: b.data, end: b.data }).get(b.zrodlo);
     s.nrs.push(b.nr); s.end = b.data;
   }
   return (SOURCES = [...m.values()]);
@@ -23,8 +29,8 @@ const mins = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const span = list => (list.length ? { n: list.length, from: list.map(b => b.godz.slice(0, 5)).sort()[0], to: list.map(b => b.godz.slice(-5)).sort().at(-1),
   min: list.reduce((a, b) => a + mins(b.godz.slice(-5)) - mins(b.godz.slice(0, 5)), 0) } : null);
 export function mpwDaySpan(blocks = []) {
-  const sim = blocks.filter(b => b.tryb === 'SYMULACJA');
-  return { all: span(blocks), sim: span(sim), rest: span(blocks.filter(b => b.tryb !== 'SYMULACJA')) };
+  const sim = blocks.filter(isSim);
+  return { all: span(blocks), sim: span(sim), rest: span(blocks.filter(b => !isSim(b))) };
 }
 
 // Dni wolne w okresie planu (bez bloków) jako przedziały [od, do]

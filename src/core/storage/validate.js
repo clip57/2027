@@ -11,10 +11,14 @@ export const CFA_BLOCKS = 451;
 // D-101: plan CFA V3 (od 13.10, 326 bloków) ma nową numerację, a dni sprzed 12.10 są wykreślone z kalendarza — odhaczenia sprzed V3 (znacznik < 14) nie liczą się.
 // D-103: plan CFA V44 (od 16.10, 313 bloków, SchweserNotes 2026) ma nową numerację bloków (1–313) — odhaczenia z V3 (znacznik 14) nie liczą się.
 // D-116: nowy plan CFA Level I 2027 (od 20.11.2026, 451 bloków) — nowa numeracja, odhaczenia z V44 (znacznik 15) nie liczą się.
+// D-123: nowy plan CFA Level I 2027 (od 19.12.2026, 396 bloków) — nowa numeracja, odhaczenia z planu D-116 (znacznik 16) nie liczą się.
 // Nowe zdarzenia `cfa.done` niosą `plan`; zdarzenia bez pola (v12 i starsze) zostają w bazie i eksporcie, ale nie liczą się w stanie.
-export const CFA_PLAN_VERSION = 16;
+export const CFA_PLAN_VERSION = 17;
 // Plan MPW (D-095): 354 bloki; limit z zapasem na aktualizacje planu (tak jak CFA — nie zmniejszamy). Test: plan z mpw.json mieści się w limicie.
 export const MPW_BLOCKS = 400;
+// D-123: wersja planu MPW w odhaczeniach `mpw.done` (jak `cfa.done` — D-098). Nowy plan MPW 2027 (od 20.12.2026, 394 bloki) ma inną treść pod tymi
+// samymi numerami — liczą się tylko odhaczenia z `plan` ≥ 2; dawne (bez pola, plan v8) zostają w bazie i eksporcie, ale nie liczą się w stanie.
+export const MPW_PLAN_VERSION = 2;
 // Meal Prep: górna granica klucza kroku w zdarzeniu `prep.step` — bez zmian od Etapu 4 (R3, audyt 23.10.2026: klucze kart mieszczą się w niej zawsze —
 // `prepKey` w mealprep.js; zmiana granicy rozjechałaby walidację między wersjami aplikacji)
 export const PREP_IDX_LIMIT = 200;
@@ -36,7 +40,7 @@ const PAYLOAD = {
   'cfa.err.put': d => isId(d.id) && isObj(d.data) && plain(d.data),
   'cfa.err.del': d => isId(d.id),
   // Plan MPW (D-095): postęp bloków i error log — ta sama postać co cfa.*, osobne typy
-  'mpw.done': d => Number.isInteger(d.block) && d.block >= 1 && d.block <= MPW_BLOCKS && typeof d.done === 'boolean',
+  'mpw.done': d => Number.isInteger(d.block) && d.block >= 1 && d.block <= MPW_BLOCKS && typeof d.done === 'boolean' && (d.plan == null || Number.isInteger(d.plan)),
   'mpw.err.put': d => isId(d.id) && isObj(d.data) && plain(d.data),
   'mpw.err.del': d => isId(d.id),
   'train.set': d => isValidDay(d.date) && isId(d.ex) && Number.isInteger(d.set) && d.set >= 1 && d.set <= 10 && typeof d.done === 'boolean' &&

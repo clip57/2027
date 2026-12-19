@@ -6,7 +6,7 @@ import { checkBtn } from '../ui/check.js';
 import { segmented, progressRing, section, timerChip, sheet } from '../ui/components.js';
 import { segRing } from '../ui/rings.js';
 import { completionDates, tempo } from '../core/calc/tempo.js';
-import { renderStudyFocus } from './study_focus.js';
+import { renderStudyFocus, taskDetails } from './study_focus.js';
 import { areaChart, heatmap } from '../ui/charts.js';
 import { cfaSourceLine, sourceText } from '../core/resolver.js';
 import { SRC } from '../core/data.js';
@@ -126,8 +126,9 @@ export function renderStudy(root, ctx, P) {
       // F-N2 (D-113): licznik bloku 53 min przy następnym bloku dnia (stan interfejsu, sygnał na koniec — bez zapisu w dzienniku)
       next && b.data === today && !done.has(b.nr) && h('p', { class: 'cf-timer' }, timerChip(`study|${P.id}|${b.nr}`, 53, `Blok ${b.blok}: ${b.temat}`, ctx.flash, { startLabel: 'Start 53 min' }),
         h('a', { class: 'btn cf-focus', href: `#/${P.id}?v=fokus&d=${b.data}` }, icon('focus', { size: 16 }), h('span', {}, 'Tryb skupienia'))),
-      // Zadania bloku (MPW: instrukcja wykonania z planu) — zwinięte, bez przerysowania przy odhaczaniu innych bloków; U6: tekst spoza pakietu (`taskOf`)
-      P.tasks && P.taskOf(b) && h('details', { class: 'cf-task' }, h('summary', {}, 'Zadania bloku'), h('p', {}, P.taskOf(b)))));
+      // Zadania bloku (instrukcja wykonania z planu; D-123: także wskazówka, kryterium, pytanie kontrolne, materiały) — zwinięte, bez przerysowania przy
+      // odhaczaniu innych bloków; U6: treść spoza pakietu (`taskOf`)
+      P.tasks && P.taskOf(b) && taskDetails('cf-task', P.taskOf(b))));
 
   // ---------------- Dzień
   if (view === 'dzien') {

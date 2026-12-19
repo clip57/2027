@@ -18,6 +18,7 @@ const deepFreeze = o => { Object.values(o).forEach(v => v && typeof v === 'objec
 
 // D-120: nowe daty i godziny bloków CFA i MPW (`week.studyMoves` — numer bloku → „data godzina” początku, długość bez zmian) stosowane przy wczytaniu;
 // pliki planów (cfa.json, mpw.json) bez zmian — godzina i data z planu w polach `godz_src` / `data_src`. Wszystkie widoki czytają już przesunięte bloki.
+// D-123: plany CFA i MPW 2027 mają godziny wprost z plików użytkownika — `week.json` nie ma już `studyMoves` ani `mpwShift` (mechanizm zostaje na przyszłość).
 const mm = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const hhmm = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 const DAY_PL = ['', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'];
@@ -29,8 +30,8 @@ const moveTo = (b, to) => {
 };
 // Plan MPW (D-095) z przesunięciem godzin wg decyzji (D-097: czwartki od 07.01.2027 — bloki A–C 30 min później; `week.mpwShift`).
 const shiftGodz = (g, min) => g.split('–').map(t => hhmm(mm(t) + min)).join('–');
-const MS = week.mpwShift;
-const shifted = b => MS && b.data >= MS.from && MS.weekdays.includes(weekday(b.data)) && !b.blok.startsWith('P');
+const MS = /** @type {any} */ (week).mpwShift;
+const shifted = b => MS && b.data >= MS.from && MS.weekdays.includes(weekday(b.data)) && !/^P\d+$/.test(b.blok);
 const cfaBloki = Object.freeze(cfa.D.bloki.map(b => (SM.cfa[b.nr] ? moveTo(b, SM.cfa[b.nr]) : b)));
 export const mpwBloki = Object.freeze(mpw.D.bloki.map(b => (SM.mpw[b.nr] ? moveTo(b, SM.mpw[b.nr])
   : shifted(b) ? Object.freeze({ ...b, godz: shiftGodz(b.godz, MS.minutes), godz_src: b.godz }) : b)));

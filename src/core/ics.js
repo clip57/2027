@@ -5,6 +5,7 @@
 import { resolveDay, cfaSourceLine } from './resolver.js';
 import { scheduleFor } from './calc/supplements.js';
 import { addDays } from './dates.js';
+import { isSim } from './calc/mpw.js';
 
 export const ICS_KINDS = [['supp', 'Suplementy (pory dawek)'], ['cfa', 'Bloki CFA i recall'], ['mpw', 'Bloki MPW'], ['train', 'Trening, basen i sauna'], ['shop', 'Zakupy w czwartek']];
 const TZ = ['BEGIN:VTIMEZONE', 'TZID:Europe/Warsaw',
@@ -58,10 +59,10 @@ export function planEvents(date, kinds, now = new Date()) {
     if (kinds.includes('shop') && s.shop)
       ev.push(event({ uid: `${date}-${s.id}`, date, from: s.from, to: s.to, now, alarm: '-PT15M', summary: 'Zakupy', desc: 'Lista „Do kupienia” w module Zapasy.' }));
   }
-  // MPW (D-095): bloki wg godzin z planu MPW; symulacja (3 bloki po 60 min) jako jedno wydarzenie; D-120: pozostałe bloki dnia osobno
+  // MPW (D-095): bloki wg godzin z planu MPW; symulacja (3 bloki po 60 min; D-123: arkusz KNF) jako jedno wydarzenie; D-120: pozostałe bloki dnia osobno
   // (np. P1–P7 i P7 o 22:00 obok symulacji), a gdy litera powtarza się w dniu (blok przeniesiony z soboty) — numer bloku w identyfikatorze
   if (kinds.includes('mpw') && r.mpw.blocks.length) {
-    const bl = r.mpw.blocks, sim = r.mpw.isSim ? bl.filter(b => b.tryb === 'SYMULACJA') : [];
+    const bl = r.mpw.blocks, sim = r.mpw.isSim ? bl.filter(isSim) : [];
     if (sim.length) ev.push(event({ uid: `${date}-mpw-sim`, date, from: sim.map(b => b.godz.slice(0, 5)).sort()[0], to: sim.map(b => b.godz.slice(-5)).sort().at(-1),
       now, alarm: '-PT15M', summary: 'Symulacja egzaminu MPW', desc: sim[0].temat }));
     for (const b of bl.filter(x => !sim.includes(x))) ev.push(event({ uid: `${date}-mpw-${b.blok}${bl.filter(x => x.blok === b.blok).length > 1 ? `-${b.nr}` : ''}`, date,

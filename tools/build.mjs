@@ -39,7 +39,12 @@ const res = await build({ entryPoints: [P('src/app.js')], bundle: true, format: 
   plugins: [plans, viewData], define: { __PLAN_FILES__: JSON.stringify(LAZY_FILES), __DATA_FILES__: JSON.stringify(DATA_FILES) } });
 const js = res.outputFiles[0].text;
 for (const id of PLAN_IDS) if (!js.includes(PLAN_SRC[id].D.bloki[0].temat)) throw new Error(`Plan ${id} nie trafił do pakietu`);
-for (const [id, t] of Object.entries(LAZY)) if (js.includes(JSON.parse(t).values[Object.keys(JSON.parse(t).values)[0]].slice(0, 60))) throw new Error(`Zadania planu ${id} trafiły do pakietu`);
+// D-123: wartość bloku w części doładowywanej to tekst (dawniej — same zadania) albo obiekt pól (zadania, wskazówka, kryterium, pytanie, odsyłacze) — kontrola każdego pola
+for (const [id, t] of Object.entries(LAZY)) {
+  const v = Object.values(JSON.parse(t).values)[0];
+  for (const s of (typeof v === 'string' ? [v] : Object.values(v)).filter(x => typeof x === 'string' && x.length >= 20))
+    if (js.includes(JSON.stringify(s).slice(1, 41))) throw new Error(`Zadania planu ${id} trafiły do pakietu`);
+}
 // T10: rdzeń danych widoków jest w pakiecie, pełna treść — nie (próbki tekstu spoza rdzenia)
 if (!js.includes(JSON.stringify(DATA_SRC.rekomp.sections[0].title).slice(1, -1))) throw new Error('Spis sekcji Rekompozycji nie trafił do pakietu');
 for (const [id, sample] of [['rekomp', DATA_SRC.rekomp.sections.flatMap(x => x.blocks || []).find(x => x.text?.length > 40)?.text], ['guide', DATA_SRC.guide.intro.find(x => x.text)?.text],

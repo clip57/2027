@@ -26,15 +26,15 @@ test('cfaPace: przed startem planu i po jego końcu', () => {
   assert.deepEqual([end.due, end.overdue.length, end.ahead], [6, 0, 0]);
 });
 
-test('cfaPace na prawdziwym harmonogramie (D-116): plan CFA 2027 od 23.11 (D-121) — 3 bloki (E–G); 17–18.12 i 24.12 nadrabianie rano; w dni robocze od 04.01 blok J; po planie MPW H, I, blok dodatkowy i J; po 12.05 wszystkie zaległe', () => {
+test('cfaPace na prawdziwym harmonogramie (D-123): plan CFA od 19.12 — 5 bloków (C–J), 20.12 po pracy dyplomowej 3, Wigilia rano 3, w styczniu wieczorem Y; po planie MPW N, Q, X, Y; arkusz LES 08.05; po 12.05 wszystkie zaległe', () => {
   const D = SRC.cfa.D, P = d => cfaPace(D.bloki, new Set(), d);
-  assert.deepEqual([P('2026-11-22').due, P('2026-11-22').today], [0, 0], 'D-121: dni przed 23.11 bez bloków CFA');
-  assert.deepEqual([P('2026-11-23').due, P('2026-11-23').today], [0, 3], '23.11 — E, F, G (materiał z 20.11)');
-  assert.deepEqual([P('2026-11-24').due, P('2026-11-24').today], [3, 3]);
-  assert.equal(P('2026-12-17').today, 6, '17.12 — 3 bloki nadrabiane rano + 3 zwykłe');
-  assert.equal(P('2026-12-24').today, 3, '24.12 — 3 bloki nadrabiane rano');
-  assert.equal(P('2027-01-04').today, 1, 'pierwszy dzień z blokiem J (sam J)');
-  assert.equal(P('2027-03-22').today, 4, 'po planie MPW: H, I, blok dodatkowy, J');
+  assert.deepEqual([P('2026-12-18').due, P('2026-12-18').today], [0, 0], 'D-123: dni przed 19.12 bez bloków CFA');
+  assert.deepEqual([P('2026-12-19').due, P('2026-12-19').today], [0, 5], '19.12 — C, D, E, G, J');
+  assert.deepEqual([P('2026-12-20').due, P('2026-12-20').today], [5, 3]);
+  assert.equal(P('2026-12-24').today, 3, '24.12 — B, C, D rano');
+  assert.equal(P('2027-01-04').today, 1, 'styczeń: MPW w dzień, CFA Y 22:00');
+  assert.equal(P('2027-03-22').today, 4, 'po planie MPW: N, Q, X, Y');
+  assert.equal(P('2027-05-08').today, 9, 'drugi arkusz LES i bloki do 16:40');
   assert.equal(P('2027-05-13').due, D.bloki.length, 'po planie: wszystkie bloki zaległe');
   assert.equal(P('2027-05-12').due + P('2027-05-12').today, D.bloki.length);
 });

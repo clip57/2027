@@ -14,7 +14,7 @@ DIST = ROOT / 'dist'
 LIMITS = {
     'js_kb': 1400, 'js_gzip_kb': 340, 'css_kb': 230, 'single_kb': 1900,          # pakiet (KB = 1000 B)
     'start_empty_ms': 1500, 'start_50k_ms': 4000,                                 # start: pusty dziennik / 50 tys. zdarzeń (≈ rok)
-    'dom_nodes': 3500, 'dom_nodes_list': 8500,                                    # widok zwykły / pełna lista (harmonogram MPW: 392 bloki)
+    'dom_nodes': 3500, 'dom_nodes_list': 8500,                                    # widok zwykły / pełna lista (harmonogram MPW: 394 bloki — D-123)
     'tap_ms': 250,                                                                # dotknięcie → zmiana na ekranie (mediana)
 }
 ROUTES = ['#/dzis', '#/zapasy', '#/trening', '#/suplementy', '#/dieta', '#/kalendarz', '#/dane', '#/mpw']
