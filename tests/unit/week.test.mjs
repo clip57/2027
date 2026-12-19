@@ -16,11 +16,11 @@ test('Tydzień = 7 dni od poniedziałku, każdy dzień zgodny z resolveDay (58 t
       assert.equal(x.date, r.date);
       assert.deepEqual([x.training, x.diet, x.kcal, x.cfa, x.recall, x.mock, x.outside], [r.sessionLabel, r.dietVariant, r.kcal, r.cfa.blocks.length, r.cfa.recall, r.cfa.isMock, r.outside], x.date);
       // D-097: zakupy w czwartki (19:05 do 06.01, 15:30 07.01–18.03, od 25.03 znów 19:05 — D-116); bez zakupów poza planem; soboty bez zakupów
-      const exp = r.weekday !== 4 || r.outside || r.cfa.isMock || ['2026-12-24', '2026-12-31'].includes(x.date) ? null : x.date >= '2027-01-07' && x.date <= '2027-03-18' ? '15:30' : '19:05';   // D-121: 24.12 bez treningu i sauny; D-109: 31.12 bez zakupów
+      const exp = r.weekday !== 4 || r.outside || r.cfa.isMock || ['2026-12-24', '2026-12-31'].includes(x.date) ? null : (x.date >= '2027-01-07' && x.date <= '2027-03-18') || r.thesis ? '15:30' : '19:05';   // D-123: czwartki pracy dyplomowej — zakupy 15:30   // D-121: 24.12 bez treningu i sauny; D-109: 31.12 bez zakupów
       assert.equal(x.shopping, exp, `${x.date}: zakupy w czwartek (D-097)`);
       assert.equal(x.zero, x.date === '2026-11-23', `${x.date}: Dzień zero tylko 23.11.2026 (D-121)`);
       assert.equal(!!x.noDiet, !!r.noDiet, x.date);
-      assert.equal(x.blocks, r.blocks?.short || null, `${x.date}: weekendowe bloki (D-096)`);
+      assert.equal(x.blocks, [r.blocks?.short, r.thesis?.short].filter(Boolean).join(' · ') || null, `${x.date}: weekendowe bloki (D-096), praca dyplomowa w dni robocze (D-123)`);
     });
   }
   const first = weekSummary('2026-11-25');

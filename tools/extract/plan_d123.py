@@ -18,10 +18,14 @@ Pliki źródłowe użytkownika (poza repozytorium): SOURCES_DIR/MASTER_SCHEDULE_
    • notatki świąt z godzinami bloków z nowych planów (24–27.12, 01.01);
    • nowe terminy pracy dyplomowej (decyzja użytkownika 19.12.2026): przed egzaminem CFA 10.04, 11.04, 17.04, 18.04.2027 08:00–11:03
      (bez 02.05); po egzaminie — każdy weekend bez studiów do końca czerwca 08:00–15:23 (jak zjazd): 15–16.05, 22–23.05, 12–13.06,
-     19–20.06, 26–27.06.2027 (weekendy 29–30.05 i 05–06.06 — studia). 20.03 (egzamin MPW) — trening bez zmian.
+     19–20.06, 26–27.06.2027 (weekendy 29–30.05 i 05–06.06 — studia). 20.03 (egzamin MPW) — trening bez zmian;
+   • praca dyplomowa w dni robocze po egzaminie CFA (decyzja użytkownika 19.12.2026): 14.05–15.07.2027 (bez święta 27.05), 3 bloki dziennie
+     w godzinach bloków nauki dni roboczych od 01.02 bez bloku o 22:00 — pn–śr i pt 15:30, 16:40, 21:00; czwartek 16:00, 17:00, 18:00
+     (wariant `czwartek_st`, jak w czwartki z blokami MPW) — `week.thesis`.
 Skrypt jest idempotentny.
 """
 import csv
+import datetime as dt
 import json
 import os
 import pathlib
@@ -42,6 +46,11 @@ THESIS_MORNING = ["2027-04-10", "2027-04-11", "2027-04-17", "2027-04-18"]   # 08
 THESIS_FULL = ["2027-05-15", "2027-05-16", "2027-05-22", "2027-05-23", "2027-06-12", "2027-06-13", "2027-06-19", "2027-06-20",
                "2027-06-26", "2027-06-27"]   # po egzaminie CFA: weekendy bez studiów do 30.06 — 08:00–15:23 (sloty A–G, jak zjazd)
 THESIS_GONE = ["2026-12-19", "2027-01-02", "2027-01-03", "2027-01-16", "2027-01-17", "2027-01-23", "2027-01-24", "2027-01-30", "2027-01-31"]
+# Dni robocze po egzaminie CFA (13.05.2027) do 15.07.2027 — 3 bloki dziennie jak dni robocze od 01.02 (bez bloku wieczornego 22:00)
+THESIS_WD_FROM, THESIS_WD_TO = "2027-05-14", "2027-07-15"
+THESIS_TIMES = {"1": ["15:30–16:23", "16:40–17:33", "21:00–21:53"], "2": ["15:30–16:23", "16:40–17:33", "21:00–21:53"],
+                "3": ["15:30–16:23", "16:40–17:33", "21:00–21:53"], "4": ["16:00–16:53", "17:00–17:53", "18:00–18:53"],
+                "5": ["15:30–16:23", "16:40–17:33", "21:00–21:53"]}
 WORK_FROM = "2027-02-01"
 LEAVE = ["2027-03-19", "2027-05-10", "2027-05-11", "2027-05-12"]
 FREE = {"dayType": "free", "session": None, "sessionName": "Bez treningu", "sauna": 0, "diet": "NT"}
@@ -243,10 +252,25 @@ def week(cfa_bl, mpw_bl):
                         "note": f"Zjazd V i bloki CFA 16:40–19:40 — bez treningu (dieta NT, {DEC})"}
     ex["2027-03-19"] = {"decision": DEC, **FREE, "variant": "d123_1903",
                         "note": f"Dzień przed egzaminem MPW — wolne od pracy, bez treningu (dieta NT, {DEC})"}
+    # praca dyplomowa w dni robocze po egzaminie CFA (święta z `work.holidays` — bez bloków)
+    day, end, days = dt.date.fromisoformat(THESIS_WD_FROM), dt.date.fromisoformat(THESIS_WD_TO), []
+    busy = {b["data"] for b in cfa_bl} | {b["data"] for b in mpw_bl}
+    while day <= end:
+        d = day.isoformat()
+        if day.isoweekday() <= 5 and d not in work["holidays"] and d not in LEAVE:
+            assert d not in busy, f"{d}: bloki nauki w dniu pracy dyplomowej"
+            days.append(d)
+            if day.isoweekday() == 4:   # czwartek: zakupy 15:30, bloki 16:00 / 17:00 / 18:00, sauna 19:05 (jak czwartki z blokami MPW)
+                assert ex.get(d, {}).get("variant", "czwartek_st") == "czwartek_st", f"{d}: inny wariant dnia"
+                ex[d] = {**ex.get(d, {}), "variant": "czwartek_st", "decision": DEC}
+        day += dt.timedelta(days=1)
+    w["thesis"] = {"decision": ("D-123: praca dyplomowa w dni robocze po egzaminie CFA (14.05–15.07.2027, bez świąt) — 3 bloki dziennie "
+                                "w godzinach bloków nauki dni roboczych od 01.02, bez bloku 22:00"),
+                   "title": "Pisanie pracy dyplomowej", "short": "Praca dyplomowa · 3 bloki", "times": THESIS_TIMES, "days": days}
     w["exceptions"] = dict(sorted(ex.items()))
     dump("week.json", w)
     print(f"week.json: praca dyplomowa {sum(1 for v in w['blocks'].values() if v['kind'] == 'praca')} dni, egzamin MPW {MPW_EXAM}, "
-          f"wyjątki 20.02 i 19.03, praca od {WORK_FROM}, wolne {LEAVE}")
+          f"wyjątki 20.02 i 19.03, praca od {WORK_FROM}, wolne {LEAVE}; praca dyplomowa w dni robocze: {len(w['thesis']['days'])} dni")
 
 
 if __name__ == "__main__":

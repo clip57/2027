@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveDay, phaseFor, templateFor, dayPlan, mTrainDay, block21 } from '../../src/core/resolver.js';
+import { resolveDay, phaseFor, templateFor, dayPlan, mTrainDay, block21, thesisBlocks } from '../../src/core/resolver.js';
 import { SRC, mpwByDay } from '../../src/core/data.js';
 import { range } from '../../src/core/dates.js';
 
@@ -272,7 +272,7 @@ test('D-121, D-123: pierwszy tydzień planu 23–29.11.2026 — Dzień zero 23.1
 
 // Dodatkowe sloty bloków wypełniają „dziury” w szablonie: slot może kończyć się tam, gdzie zaczyna się następny, albo tuż przed blokami, które ten odstęp zajmują (D-099, D-116)
 // D-120: luki szablonu wypełniają bloki CFA i MPW o godzinach spoza szablonu (21:00, 22:00 …)
-const extraBlocks = d => [...SRC.cfa.D.bloki.filter(b => b.data === d), ...(mpwByDay[d] || [])].map(b => b.godz.split('–'));
+const extraBlocks = d => [...SRC.cfa.D.bloki.filter(b => b.data === d), ...(mpwByDay[d] || []), ...thesisBlocks(d)].map(b => b.godz.split('–'));   // D-123: praca dyplomowa 21:00
 const filled = (d, from, to) => { const ex = extraBlocks(d); let at = from; for (let moved = true; moved && at < to;) { moved = false; for (const [f, e] of ex) if (f <= at && e > at) { at = e; moved = true; } } return at >= to; };
 
 test('D-099, D-120, D-123: bloki 21:00 i 22:00 (X, Y) — dodatkowe sloty; wieczór w dni z blokiem 21:00: kolacja 20:50–21:00 (z chondroityną), przygotowanie 21:53–22:00; bez bloku — wieczór jak dotąd', () => {
@@ -299,7 +299,7 @@ test('D-099, D-120, D-123: bloki 21:00 i 22:00 (X, Y) — dodatkowe sloty; wiecz
     if (!r.zero && d <= '2027-04-30') assert.equal(r.doses.some(x => x.supp === 'chondroityna' && x.time === (block21(d) ? '20:50' : '21:00')), true, `${d}: chondroityna z kolacją`);
   }
   // dni bez bloku o 21:00 i 22:00 — wieczór jak dotąd (21:00–21:45 kolacja, 21:45–22:00 przygotowanie)
-  for (const d of ['2026-10-15', '2026-10-25', '2026-11-12', '2026-11-20', '2026-12-24', '2027-06-30', '2027-12-31']) {
+  for (const d of ['2026-10-15', '2026-10-25', '2026-11-12', '2026-11-20', '2026-12-24', '2027-07-20', '2027-12-31']) {   // D-123: 30.06 — praca dyplomowa 21:00
     const r = resolveDay(d);
     assert.equal(r.slots.some(s => /^slot\.(cfa|mpw)\./.test(s.id)), false, d);
     assert.deepEqual([r.slots.find(s => s.id === 'slot.2100').from, r.slots.find(s => s.id === 'slot.2100').to, r.slots.find(s => s.id === 'slot.2145').from], ['21:00', '21:45', '21:45'], d);

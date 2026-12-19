@@ -56,17 +56,23 @@ X 21:00, Y 22:00; w czwartki P/S/V 16:00/17:00/18:00; arkusze po 60 min). Godzin
 - **Przed egzaminem CFA:** 10.04, 11.04, 17.04, 18.04.2027 08:00–11:03 (02.05 — bez pracy dyplomowej; alternatywy 21.03 i 27–28.03 niedodane).
 - **Po egzaminie CFA:** każdy weekend bez studiów do końca czerwca, 08:00–15:23 (sloty A–G, jak zjazd): 15–16.05, 22–23.05, 12–13.06, 19–20.06,
   26–27.06. Weekendy 29–30.05 (zjazd X) i 05–06.06 (egzamin końcowy 05.06) — studia, bez pracy dyplomowej.
-- Bez kolizji z blokami nauki i studiami (sprawdzone w teście `plan-cfa.test.mjs`); trening weekendowy (LOWER 2 + sauna, basen) bez zmian.
+- **Dni robocze po egzaminie CFA (decyzja użytkownika 19.12.2026):** 14.05–15.07.2027, 44 dni (bez dnia egzaminu 13.05 i Bożego Ciała 27.05),
+  3 bloki dziennie w godzinach bloków nauki dni roboczych od 01.02, bez bloku 22:00: pn–śr i pt 15:30–16:23, 16:40–17:33, 21:00–21:53
+  (kolacja 20:50 jak w dni z blokiem 21:00); czwartek 16:00–16:53, 17:00–17:53, 18:00–18:53 (wariant `czwartek_st`: zakupy 15:30, sauna 19:05).
+  Dane: `week.thesis` (dni i godziny wg dnia tygodnia); resolver — `thesisBlocks(date)`, sloty `thesis: true`, `block: 'praca'`, blok 21:00 w slocie
+  `slot.thesis.2100`; bez odhaczeń. 21–22.06 (obrony — studia 08:00–15:23) — bloki po południu i wieczorem zostają. Rano praca (08:00–15:23).
+- Bez kolizji z blokami nauki i studiami (sprawdzone w teście `plan-cfa.test.mjs` i `day_check.mjs`); trening bez zmian.
 
-**Czas na pracę dyplomową od 19.12.2026** (19 dni):
+**Czas na pracę dyplomową od 19.12.2026** (63 dni):
 
 | Okres | Dni | Netto (sloty 53 min) | Okno z przerwami |
 |---|---|---|---|
 | 08:00–11:03: 20.12, 13–14.02, 27–28.02, 10–11.04, 17–18.04 | 9 | 9 × 2 h 39 min = 23 h 51 min | 9 × 3 h 03 min = 27 h 27 min |
 | 08:00–15:23: 15–16.05, 22–23.05, 12–13.06, 19–20.06, 26–27.06 | 10 | 10 × 6 h 11 min = 61 h 50 min | 10 × 7 h 23 min = 73 h 50 min |
-| **Razem** | **19** | **85 h 41 min** | **101 h 17 min** |
+| Dni robocze 14.05–15.07 (3 bloki) | 44 | 44 × 2 h 39 min = 116 h 36 min | — |
+| **Razem** | **63** | **202 h 17 min** | — |
 
-Okno z przerwami obejmuje śniadanie, przerwy kognitywne i lunch (po egzaminie).
+Okno z przerwami obejmuje śniadanie, przerwy kognitywne i lunch (po egzaminie). W dni robocze bloki nie leżą w jednym oknie (trening między blokami).
 
 ## 5. Otwarte
 

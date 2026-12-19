@@ -375,7 +375,8 @@ export function renderDzis(root, ctx) {
           h('span', { class: 'chip' }, r.noDiet ? 'bez diety' : `${r.kcal} kcal (${r.dietVariant})`),
           r.cfa.isMock && h('span', { class: 'chip' }, 'Mock CFA'),
           r.mpw.isSim && h('span', { class: 'chip' }, 'Symulacja MPW'),
-          r.blocks && h('span', { class: 'chip' }, r.blocks.short))),
+          r.blocks && h('span', { class: 'chip' }, r.blocks.short),
+          r.thesis && h('span', { class: 'chip' }, r.thesis.short))),   // D-123: praca dyplomowa w dni robocze
       h('div', { class: 'row daynav' }, date > PLAN_START && nav(-1, 'Poprzedni dzień', 'chevron-left'),
         date !== ctx.today && h('a', { class: 'btn dz-nav', href: '#/dzis' }, 'Dziś'), nav(1, 'Następny dzień', 'chevron-right'))),
     r.preStart && h('p', { class: 'panel dz-prestart', role: 'note' }, `Przed startem planu — realny początek planu: ${longDate(PLAN_REAL_START)} (dieta od ${longDate(DIET_START)}, trening od ${longDate(TRAIN_START)}).`),

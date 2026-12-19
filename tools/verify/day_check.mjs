@@ -1,7 +1,7 @@
 // D-120: kontrola planu dnia po decyzjach o godzinach nauki — każdy dzień planu (resolveDay): ciągłość doby 07:00–23:00 (bez dziur i nakładek),
 // każdy blok CFA i MPW w dokładnie jednym slocie o swojej godzinie, karta „Teraz” w każdej minucie bloku wskazuje blok, kolacja nie w trakcie bloku,
 // każda dawka w jakimś slocie. Użycie: node tools/verify/day_check.mjs [od] [do] — kod wyjścia 1 przy błędzie.
-import { resolveDay, PLAN_START, PLAN_END } from '../../src/core/resolver.js';
+import { resolveDay, thesisBlocks, PLAN_START, PLAN_END } from '../../src/core/resolver.js';
 import { cfaByDay, mpwByDay } from '../../src/core/data.js';
 import { addDays } from '../../src/core/dates.js';
 
@@ -28,6 +28,13 @@ for (let d = from < PLAN_START ? PLAN_START : from; d <= to; d = addDays(d, 1)) 
     if (!c.length) { if (!r.slots.some(s => s.block && (s.desc || '').includes(`blok ${b.blok} ${b.godz}`))) add(errs, `${P} ${b.blok} ${b.godz} bez slotu`, d); else add(info, `${P} ${b.blok} w godzinach zjazdu (pierwszeństwo zjazdu, bez zmian)`, d); continue; }
     for (let t = m(b.godz.slice(0, 5)); t < m(b.godz.slice(6)); t++) if (!c.includes(now(hm(t)))) { add(errs, `„Teraz” o ${hm(t)} pokazuje „${now(hm(t))?.title}” zamiast ${P} ${b.blok}`, d); break; }
   }
+  // D-123: praca dyplomowa w dni robocze — każdy blok w dokładnie jednym slocie o swojej godzinie, „Teraz” przez cały blok
+  for (const b of thesisBlocks(d)) {
+    const c = r.slots.filter(s => s.thesis && `${s.from}–${s.to}` === b.godz);
+    if (c.length !== 1) { add(errs, `praca dyplomowa ${b.godz} w ${c.length} slotach`, d); continue; }
+    for (let t = m(b.godz.slice(0, 5)); t < m(b.godz.slice(6)); t++) if (now(hm(t)) !== c[0]) { add(errs, `„Teraz” o ${hm(t)} pokazuje „${now(hm(t))?.title}” zamiast pracy dyplomowej`, d); break; }
+  }
+  if (thesisBlocks(d).length) add(info, `praca dyplomowa w dni robocze (${thesisBlocks(d).map(b => b.godz.slice(0, 5)).join(', ')})`, d);
   // kolacja
   const sup = r.slots.filter(s => s.meal === 'supper');
   if (sup.length !== 1) add(errs, `kolacja w ${sup.length} slotach`, d);

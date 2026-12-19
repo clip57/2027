@@ -16,7 +16,7 @@ export function weekSummary(date) {
       diet: r.dietVariant, kcal: r.kcal, noDiet: r.noDiet,   // D-100: dni przed startem diety
       cfa: r.cfa.blocks.length, mock: r.cfa.isMock, recall: r.cfa.recall,
       mpw: r.mpw.blocks.length, mpwSim: r.mpw.isSim, mpwSpan: mpwDaySpan(r.mpw.blocks),   // plan MPW (D-095); godziny z bloków (B6)
-      blocks: r.blocks?.short || null,                  // weekendy 8:00–15:23 (D-096)
+      blocks: [r.blocks?.short, r.thesis?.short].filter(Boolean).join(' · ') || null,   // weekendy 8:00–15:23 (D-096), praca dyplomowa w dni robocze (D-123)
       shopping: r.slots.find(s => s.shop)?.from || null,   // godzina zakupów (D-097: czwartki)
       note: r.note, exception: r.exception && r.exception !== 'D-088' ? r.exception : null,
     };

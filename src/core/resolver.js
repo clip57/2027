@@ -37,6 +37,12 @@ export const PLAN_REAL_START = SRC.phases.realStart || PLAN_START;
 export const DIET_START = SRC.phases.dietStart || PLAN_START;
 export const TRAIN_START = SRC.phases.trainStart || PLAN_START;
 export const inPlan = date => date >= PLAN_START && date <= PLAN_END;
+// D-123: praca dyplomowa w dni robocze po egzaminie CFA (`week.thesis`: dni i godziny bloków wg dnia tygodnia — jak bloki nauki dni roboczych od 01.02,
+// bez bloku 22:00). Sloty nauki o godzinie bloku dostają tytuł pracy dyplomowej, blok bez slotu (21:00) — własny slot jak blok MPW; bez odhaczeń.
+const THESIS = /** @type {any} */ (SRC.week).thesis || null;
+const THESIS_DAYS = new Set(THESIS?.days || []);
+/** @param {string} date @returns {{ godz: string }[]} */
+export const thesisBlocks = date => (THESIS_DAYS.has(date) && inPlan(date) ? (THESIS.times[String(weekday(date))] || []).map(godz => ({ godz })) : []);
 export const isZero = date => date === DAY_ZERO;
 
 export function phaseFor(date) {
@@ -48,7 +54,7 @@ export function phaseFor(date) {
 // Dzień z blokiem J (plan CFA v14, D-099: 21:00–21:53 w dni poza pt i sob) — wieczór układany inaczej (kolacja przed blokiem).
 export const hasJ = date => (cfaByDay[date] || []).some(b => b.blok === 'J');   // litera J planów sprzed D-123 (21:00); w aplikacji wieczór wg godziny — `block21`
 // D-120: wieczór układany wg godziny bloku nauki (CFA albo MPW): blok o 21:00 → kolacja 20:50–21:00 (dawniej: dzień z blokiem J)
-const startsAt = (date, t) => [...(cfaByDay[date] || []), ...(mpwByDay[date] || [])].some(b => b.godz.startsWith(t));
+const startsAt = (date, t) => [...(cfaByDay[date] || []), ...(mpwByDay[date] || []), ...thesisBlocks(date)].some(b => b.godz.startsWith(t));
 export const block21 = date => startsAt(date, '21:00');
 // D-123: bloki układów D-101/D-103 rozpoznawane po godzinie, nie po literze (litery planów się zmieniają — w planie D-123 „L” to 14:30, „J” 13:30):
 // „M” = blok CFA 19:40, „K” / „L” = bloki CFA 17:40 / 18:40 (L kończy się 19:33)
@@ -262,7 +268,8 @@ export function resolveDay(date) {
   const blocks = cfaByDay[date] || [];
   const isMock = MOCKS.has(date);
   const doses = dosesFor(date);
-  const wb = dayBlocks(date), mpwAll = mpwByDay[date] || [], mpwP = mpwSlotBlocks(date);
+  const wb = dayBlocks(date), mpwAll = mpwByDay[date] || [], mpwP = mpwSlotBlocks(date), thesis = thesisBlocks(date);
+  const thesisSlot = godz => ({ title: THESIS.title, desc: `Blok ${godz}`, cfa: [], block: 'praca', thesis: true });
   const exercises = w.session && SRC.training.days[w.session]; // basen (nd) nie ma listy ćwiczeń w TRENING
   const session = exercises ? exercises.map(e => ({ ...e, seriesToday: e.series[String(effPhase)] })) : null;
 
@@ -299,6 +306,7 @@ export function resolveDay(date) {
       }
       else if (bl.length) Object.assign(out, { title: cfaTitle(bl[0].blok), cfa: bl });
       else if (pb) Object.assign(out, { title: `MPW blok ${pb.blok}`, desc: pb.temat, cfa: [], mpw: pb });   // D-096: P1–P7 w slotach A–G; D-097: czwartek
+      else if (thesis.some(b => b.godz.startsWith(s.from))) Object.assign(out, thesisSlot(thesis.find(b => b.godz.startsWith(s.from)).godz));   // D-123
       else if (s.mpwSlot) Object.assign(out, ownTime(s, mpwAll, date));
       else if (inBlock) Object.assign(out, { title: wb.title, desc: wb.desc, cfa: [], block: wb.kind });
       else if (isMock) Object.assign(out, { title: 'Wolne', desc: 'Dzień mocka — brak bloku w planie (D-036)', cfa: [] });
@@ -341,13 +349,21 @@ export function resolveDay(date) {
       : { ...base, id: `slot.mpw.${letter}.${from.replace(":", "")}`, title: 'Nauka MPW', desc: `Blok ${letter} ${b.godz} — w karcie „Nauka MPW”`, cfa: [], mpw: b };
     slots.splice(at < 0 ? slots.length : at, 0, add);
   }
+  // D-123: blok pracy dyplomowej bez slotu nauki w swoich godzinach (21:00) — własny slot przed pierwszym slotem od godziny bloku
+  for (const b of thesis.filter(b => !slots.some(x => x.thesis && x.from === b.godz.slice(0, 5)))) {
+    const [from, to] = b.godz.split('–');
+    const at = slots.findIndex(x => x.to > x.from && x.from >= from);
+    slots.splice(at < 0 ? slots.length : at, 0, { id: `slot.thesis.${from.replace(':', '')}`, key: null, from, to, domain, role: 'cfa', items: [], shop: false,
+      doses: doses.filter(d => d.time >= from && d.time < to), extra: true, decision: 'D-123', ...thesisSlot(b.godz) });
+  }
 
   return {
     date, weekday: wd, dayName: dayName(date), phase, outside: !!w.outside, zero: !!w.zero, after: !!w.after, dayType: w.dayType, session: w.session, sessionName: w.sessionName, sessionLabel,
     note, exception: w.decision || null,
     sauna, dietVariant: w.diet, noDiet, preStart: date < PLAN_REAL_START, kcal: noDiet ? null : p.total.kcal, meals: noDiet ? [] : mealsFor(w.diet, effPhase),
     doses, training: session, cfa: { inPlan: inCfa, blocks, isMock, recall: inCfa && w.recall },
-    mpw: { inPlan: date >= MPW_FIRST && date <= MPW_LAST, blocks: mpwByDay[date] || [], isSim: SIMS.has(date) }, blocks: wb, slots,
+    mpw: { inPlan: date >= MPW_FIRST && date <= MPW_LAST, blocks: mpwByDay[date] || [], isSim: SIMS.has(date) }, blocks: wb,
+    thesis: thesis.length ? { short: THESIS.short, blocks: thesis } : null, slots,
   };
 }
 

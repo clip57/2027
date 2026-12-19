@@ -12,7 +12,7 @@ import { CFA_BLOCKS, CFA_PLAN_VERSION } from '../../src/core/storage/validate.js
 import { cfaProgressEvents } from '../../src/core/migrate/cfa.js';
 import { Store } from '../../src/core/storage/store.js';
 import { MemoryAdapter } from '../../src/core/storage/adapter-memory.js';
-import { resolveDay, templateFor, dayPlan, block21, phaseFor, mTrainDay } from '../../src/core/resolver.js';
+import { resolveDay, templateFor, dayPlan, block21, phaseFor, mTrainDay, thesisBlocks } from '../../src/core/resolver.js';
 import { consumptionForDay } from '../../src/core/calc/consumption.js';
 import cfaJson from '../../src/data/cfa.json' with { type: 'json' };
 
@@ -243,12 +243,12 @@ test('Dzień mocka: sesje zastępują sloty A–E (E = kontynuacja sesji 2 do 13
 
 // Dodatkowe sloty bloków (J, K, L, M…) wypełniają „dziury” w szablonie dnia: slot może kończyć się tam, gdzie zaczyna się następny, albo tuż przed blokami, które ten odstęp zajmują
 // D-120: luki wypełniają bloki CFA i MPW o godzinach spoza szablonu (21:00, 22:00, 17:40 …)
-const extraBlocks = d => [...(byDay[d] || []), ...(mpwByDay[d] || [])].map(b => b.godz.split('–'));
+const extraBlocks = d => [...(byDay[d] || []), ...(mpwByDay[d] || []), ...thesisBlocks(d)].map(b => b.godz.split('–'));   // D-123: praca dyplomowa 21:00
 const filled = (d, from, to) => { const ex = extraBlocks(d); let at = from; for (let moved = true; moved && at < to;) { moved = false; for (const [f, e] of ex) if (f <= at && e > at) { at = e; moved = true; } } return at >= to; };
 const continuous = (d, t) => t.forEach((s, i) => { const next = t[(i + 1) % t.length].from; assert.ok(s.to === next || filled(d, s.to, next), `${d} ${s.id}: ${s.to} → ${next}`); });
 
 
-test('Soboty bez zakupów (D-097): zwykły szablon; zakupy w czwartki — do 06.01 19:05 po saunie (24.12 i 31.12 bez zakupów — D-121, D-109), 07.01–18.03 15:30–16:00 (czwartek_st), od 25.03 znów 19:05 po saunie (D-116)', () => {
+test('Soboty bez zakupów (D-097): zwykły szablon; zakupy w czwartki — do 06.01 19:05 po saunie (24.12 i 31.12 bez zakupów — D-121, D-109), 07.01–18.03 15:30–16:00 (czwartek_st), od 25.03 znów 19:05 po saunie (D-116); czwartki pracy dyplomowej 20.05–15.07 — czwartek_st (D-123)', () => {
   assert.equal(SRC.dayTemplate.variants.zakupy, undefined);
   assert.equal(SRC.week.days['6'].variant, undefined);
   assert.equal(SRC.week.days['4'].variant, 'czwartek');
@@ -262,7 +262,7 @@ test('Soboty bez zakupów (D-097): zwykły szablon; zakupy w czwartki — do 06.
     if (ZL.includes(d)) {
       assert.equal(dayPlan(d).variant, 'czwartek_zl', d);
       assert.deepEqual(shop.map(s => `${s.from}–${s.to}`), ['17:45–18:40'], d);
-    } else if (d < '2027-01-07' || d > '2027-03-18') {
+    } else if ((d < '2027-01-07' || d > '2027-03-18') && !SRC.week.thesis.days.includes(d)) {
       assert.equal(dayPlan(d).variant, 'czwartek', d);
       assert.deepEqual(shop.map(s => `${s.from}–${s.to}`), [block21(d) ? '19:05–20:25' : '19:05–20:35'], d);
       assert.deepEqual(t.filter(s => s.from >= '17:45' && s.from < '20:20').map(s => `${s.from} ${s.title_src}`), ['17:45 Transport na siłownię', '17:55 Sauna', '19:05 Zakupy'], d);
@@ -278,7 +278,7 @@ test('Soboty bez zakupów (D-097): zwykły szablon; zakupy w czwartki — do 06.
   assert.ok(!resolveDay('2026-12-24').slots.some(s => s.shop || s.title === 'Zakupy' || /sauny/.test(s.title)));
 });
 
-test('Wyjątki dat (D-096…D-109, D-116, D-123): dni bez treningu z dietą NT, święta z blokami nauki, 31.12 bez zakupów, 01.01 bez treningu, czwartki 07.01–18.03, 20.02 i 19.03; po 28.03 bez wyjątków (tydzień bazowy)', () => {
+test('Wyjątki dat (D-096…D-109, D-116, D-123): dni bez treningu z dietą NT, święta z blokami nauki, 31.12 bez zakupów, 01.01 bez treningu, czwartki 07.01–18.03, 20.02 i 19.03; po 28.03 tylko czwartki pracy dyplomowej (D-123, czwartek_st)', () => {
   const row = d => { const r = resolveDay(d); return [r.dayType, r.sessionLabel, r.dietVariant, r.sauna, r.training ? r.training.length > 0 : null]; };
   assert.deepEqual(row('2026-11-29'), ['swim', 'Basen', 'T', 0, null]);
   for (const d of ['2026-12-12', '2026-12-24']) assert.deepEqual(row(d), ['free', 'Bez treningu', 'NT', 0, null], `${d} (D-121)`);
@@ -306,9 +306,11 @@ test('Wyjątki dat (D-096…D-109, D-116, D-123): dni bez treningu z dietą NT, 
   const thu = [...range('2027-01-07', '2027-03-18')].filter(d => weekday(d) === 4);
   const dates = ['2026-12-12', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-31', '2027-01-01'];   // D-121: wyjątki sprzed 23.11 usunięte
   const d120 = ['2027-02-20', '2027-02-21', '2027-02-27', '2027-03-06', '2027-03-13', '2027-03-17', '2027-03-19'];   // D-120, D-123: symulacje MPW i dni bez treningu (20.03 — egzamin MPW, zwykła sobota)
-  assert.deepEqual(Object.keys(SRC.week.exceptions).sort(), [...dates, ...thu, ...d120, '2027-03-27', '2027-03-28'].sort());
-  for (const d of thu) assert.equal(dayPlan(d).variant, 'czwartek_st', d);
-  assert.ok([...range('2027-03-29', PLAN_END)].every(d => !SRC.week.exceptions[d]), 'od 29.03 tydzień bazowy');
+  const thesisThu = SRC.week.thesis.days.filter(d => weekday(d) === 4);   // D-123: czwartki pracy dyplomowej (bez 27.05 — Boże Ciało)
+  assert.equal(thesisThu.length, 8);
+  assert.deepEqual(Object.keys(SRC.week.exceptions).sort(), [...dates, ...thu, ...d120, '2027-03-27', '2027-03-28', ...thesisThu].sort());
+  for (const d of [...thu, ...thesisThu]) assert.equal(dayPlan(d).variant, 'czwartek_st', d);
+  assert.ok([...range('2027-03-29', PLAN_END)].every(d => !SRC.week.exceptions[d] || thesisThu.includes(d)), 'od 29.03 tydzień bazowy (poza czwartkami pracy dyplomowej)');
 });
 
 test('D-116, D-117, D-123: studia podyplomowe — zjazdy II–V, VII, VIII i X wg harmonogramu (D-121: zjazd I sprzed startu planu ukryty) (8:00–15:23), bez zjazdu VI (20–21.03), IX (08–09.05 — bloki CFA) i dawnego 05–06.12; egzamin 05.06, obrony 21–22.06; egzamin MPW 20.03', () => {
@@ -343,6 +345,38 @@ test('D-116, D-117, D-123: studia podyplomowe — zjazdy II–V, VII, VIII i X w
   assert.deepEqual(w.slots.filter(s => s.role === 'cfa' && s.from < '15:23').map(s => s.title),
     ['Pisanie pracy dyplomowej', 'Pisanie pracy dyplomowej', 'Pisanie pracy dyplomowej', 'CFA blok E', 'CFA blok G', 'CFA blok J', 'Nauka MPW']);
   assert.equal(w.blocks.short, 'Praca dyplomowa 8:00–11:03');
+});
+
+test('D-123: praca dyplomowa w dni robocze po egzaminie CFA (14.05–15.07.2027, bez 27.05) — 3 bloki jak dni robocze od 01.02, bez bloku 22:00; czwartek 16:00 / 17:00 / 18:00 (wariant czwartek_st)', () => {
+  const t = SRC.week.thesis, days = t.days;
+  const wd = [...range('2027-05-14', '2027-07-15')].filter(d => weekday(d) <= 5 && !SRC.week.work.holidays.includes(d));
+  assert.deepEqual(days, wd);
+  assert.equal(days.length, 44);
+  assert.ok(!days.includes('2027-05-13') && !days.includes('2027-05-27') && !days.includes('2027-07-16'), 'bez dnia egzaminu CFA, Bożego Ciała i po 15.07');
+  const m = x => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
+  let net = 0;
+  for (const d of days) {
+    const r = resolveDay(d), th = r.slots.filter(s => s.thesis);
+    assert.deepEqual(th.map(s => `${s.from}–${s.to}`), t.times[String(weekday(d))], `${d}: godziny bloków`);
+    assert.ok(th.every(s => s.title === 'Pisanie pracy dyplomowej' && s.block === 'praca'), `${d}: tytuł`);
+    assert.ok(!r.slots.some(s => s.from === '22:00' && s.thesis), `${d}: bez bloku 22:00`);
+    assert.equal(r.slots.find(s => s.from <= '08:00' && s.to > '08:00' && s.role === 'cfa').title, SRC.week.blocks[d]?.kind === 'studia' ? SRC.week.blocks[d].title : 'Praca', `${d}: rano praca`);
+    assert.equal(r.thesis.short, 'Praca dyplomowa · 3 bloki');
+    net += th.reduce((n, s) => n + m(s.to) - m(s.from), 0);
+  }
+  assert.equal(net, 44 * 159, '116 h 36 min netto');
+  // pn: jak 01.02 — kolacja 20:50, blok 21:00–21:53 w osobnym slocie; czwartek — zakupy 15:30, bloki 16:00–18:53, sauna 19:05 (jak 04.02)
+  const mon = resolveDay('2027-05-17'), feb = resolveDay('2027-02-01');
+  assert.deepEqual(mon.slots.map(s => `${s.from}–${s.to}`), feb.slots.map(s => `${s.from}–${s.to}`));
+  assert.equal(mon.slots.find(s => s.from === '21:00').id, 'slot.thesis.2100');
+  assert.equal(mon.slots.find(s => s.meal === 'supper').from, '20:50');
+  const thu = resolveDay('2027-05-20'), febThu = resolveDay('2027-02-04'), upTo21 = r => r.slots.filter(s => s.from < '21:00').map(s => `${s.from}–${s.to}`);
+  assert.deepEqual(upTo21(thu), upTo21(febThu), 'czwartek do 21:00 jak 04.02');
+  assert.equal(thu.slots.find(s => s.from === '22:00').title, 'Wieczór wolny', 'czwartek bez bloku 22:00');
+  assert.equal(dayPlan('2027-05-20').variant, 'czwartek_st');
+  assert.equal(dayPlan('2027-05-27').variant, 'czwartek', 'Boże Ciało — zwykły czwartek');
+  assert.equal(resolveDay('2027-05-27').thesis, null);
+  assert.equal(resolveDay('2027-05-15').thesis, null, 'weekend — praca dyplomowa jako blok weekendu');
 });
 
 test('D-099, D-120, D-123: bloki 21:00 (X) i 22:00 (Y) — kolacja 20:50–21:00, blok X, przygotowanie posiłków 21:53–22:00, blok Y zamiast „Wieczoru wolnego” (dodatkowe sloty); w dni bez treningu okno „Wolne” przycięte wokół bloków', () => {
