@@ -71,7 +71,7 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 ## 3f. Nowe plany CFA i MPW 2027 (D-123, 19.12.2026)
 - Plany z plików użytkownika `MASTER_SCHEDULE_CFA_2027_FINAL.csv` i `MASTER_SCHEDULE_MPW_2027_FINAL.csv` (poza repozytorium) → `python3 tools/extract/plan_d123.py <MPW.csv> <CFA.csv>`.
 - CFA 19.12.2026–12.05.2027 (396 bloków), MPW 20.12.2026–19.03.2027 (394 bloki), egzamin MPW 20.03.2027 11:00. Praca od 01.02.2027. Odhaczenia starych planów w dzienniku zostają, ale nie liczą się (wersje planów).
-- Praca dyplomowa (decyzja 19.12.2026): 10, 11, 17, 18.04 08:00–11:03, po egzaminie CFA weekendy bez studiów do 30.06 08:00–15:23 i dni robocze 14.05–15.07 po 3 bloki (`week.thesis`). 20.03 — trening bez zmian (decyzja użytkownika).
+- Praca dyplomowa (decyzja 19.12.2026): 10, 11, 17, 18.04 08:00–11:03, po egzaminie CFA weekendy bez studiów do 15.07 08:00–15:23 (bez 20.12) i dni robocze 14.05–15.07 po 3 bloki (`week.thesis`). 20.03 — trening bez zmian (decyzja użytkownika).
 - Po zmianie planów: pakiet prywatny (`private_pack_lib.py`, `UPGRADE`) — bez zmian (plany nauki nie są w pakiecie).
 
 ## 4. Otwarte sprawy — stan 1.11.2026 (po D-113)

@@ -1246,9 +1246,9 @@ async def run_mpw(pw, name, url, mobile):
     await pg.goto(url + '#/dzis?d=2026-11-28'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     ok('Wycena przedsiębiorstwa i modelowanie finansowe - studia' in await pg.inner_text('#slot\\.1220') and await pg.locator('#slot\\.1213z').count() == 0
        and 'Studia 8:00–15:23' in await pg.inner_text('.dz-head'), f'{tag} Dziś: sobota zjazdu — studia w slotach A–G, bez zakupów')
-    await pg.goto(url + '#/dzis?d=2026-12-20'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
+    await pg.goto(url + '#/dzis?d=2027-02-14'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     ok('Pisanie pracy dyplomowej' in await pg.inner_text('#slot\\.0800') and 'CFA blok E' in await pg.inner_text('#slot\\.1120') and await pg.locator('#slot\\.1213z').count() == 0,
-       f'{tag} Dziś: niedziela z pracą dyplomową 08:00–11:03 (D-120, D-123), CFA od 11:20, bez zakupów (D-097)')
+       f'{tag} Dziś: niedziela z pracą dyplomową 08:00–11:03 (D-120, D-123 — 14.02), CFA od 11:20, bez zakupów (D-097)')
     await pg.goto(url + '#/dzis?d=2026-12-26'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     ok('Boże Narodzenie' in await pg.inner_text('.dz-head') and 'CFA blok B' in await pg.inner_text('#slot\\.0800') and 'Bez treningu' in await pg.inner_text('.dz-head') and 'NT' in await pg.inner_text('.dz-head')
        and await pg.locator('.dz-mpw .cfa-row').count() == 3, f'{tag} Dziś: święta bez treningu, rano CFA, po południu bloki MPW (D-096, D-123)')

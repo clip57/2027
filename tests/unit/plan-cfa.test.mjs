@@ -331,17 +331,18 @@ test('D-116, D-117, D-123: studia podyplomowe — zjazdy II–V, VII, VIII i X w
   // zjazd ma pierwszeństwo przed blokiem CFA (opis kolizji) — mechanizm sprawdzony na zjeździe VII (03.04: bez bloków CFA w godzinach zjazdu)
   assert.ok(resolveDay('2027-04-03').slots.filter(s => s.block === 'studia').length === 7);
   // D-123: praca dyplomowa 08:00–11:03 w weekendowych dniach bez kolizji z planem nauki (do egzaminu CFA; bez 02.05), po egzaminie — weekendy
-  // bez studiów do 30.06 08:00–15:23 (jak zjazd); potem bloki wg planu (20.12: CFA E, G, J od 11:20, MPW od 14:30)
+  // bez studiów do 15.07 08:00–15:23 (jak zjazd); potem bloki wg planu (14.02: CFA E, G, J od 11:20, MPW od 14:30); 20.12 — bez pracy dyplomowej (decyzja 20.12)
   const praca = Object.entries(SRC.week.blocks).filter(([, b]) => b.kind === 'praca');
-  assert.deepEqual(praca.filter(([, b]) => b.until === '11:03').map(([d]) => d), ['2026-12-12', '2026-12-13', '2026-12-20', '2027-02-13', '2027-02-14', '2027-02-27', '2027-02-28',
+  assert.deepEqual(praca.filter(([, b]) => b.until === '11:03').map(([d]) => d), ['2026-12-12', '2026-12-13', '2027-02-13', '2027-02-14', '2027-02-27', '2027-02-28',
     '2027-04-10', '2027-04-11', '2027-04-17', '2027-04-18']);
   assert.deepEqual(praca.filter(([, b]) => !b.until).map(([d]) => d), ['2027-05-15', '2027-05-16', '2027-05-22', '2027-05-23', '2027-06-12', '2027-06-13',
-    '2027-06-19', '2027-06-20', '2027-06-26', '2027-06-27']);
+    '2027-06-19', '2027-06-20', '2027-06-26', '2027-06-27', '2027-07-03', '2027-07-04', '2027-07-10', '2027-07-11']);
   for (const [d] of praca) assert.ok(!resolveDay(d).slots.some(s => /CFA blok|MPW/.test(s.title) && s.from < (SRC.week.blocks[d].until || '15:23')), `${d}: bez kolizji z nauką`);
   const full = resolveDay('2027-05-15');
   assert.equal(full.slots.filter(s => s.title === 'Pisanie pracy dyplomowej').length, 7, 'po egzaminie — sloty A–G jak zjazd');
   assert.equal(SRC.week.blocks['2027-05-02'], undefined, '02.05 bez pracy dyplomowej');
-  const w = resolveDay('2026-12-20');
+  assert.equal(SRC.week.blocks['2026-12-20'], undefined, '20.12 bez pracy dyplomowej');
+  const w = resolveDay('2027-02-14');
   assert.deepEqual(w.slots.filter(s => s.role === 'cfa' && s.from < '15:23').map(s => s.title),
     ['Pisanie pracy dyplomowej', 'Pisanie pracy dyplomowej', 'Pisanie pracy dyplomowej', 'CFA blok E', 'CFA blok G', 'CFA blok J', 'Nauka MPW']);
   assert.equal(w.blocks.short, 'Praca dyplomowa 8:00–11:03');

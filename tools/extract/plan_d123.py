@@ -18,7 +18,8 @@ Pliki źródłowe użytkownika (poza repozytorium): SOURCES_DIR/MASTER_SCHEDULE_
    • notatki świąt z godzinami bloków z nowych planów (24–27.12, 01.01);
    • nowe terminy pracy dyplomowej (decyzja użytkownika 19.12.2026): przed egzaminem CFA 10.04, 11.04, 17.04, 18.04.2027 08:00–11:03
      (bez 02.05); po egzaminie — każdy weekend bez studiów do końca czerwca 08:00–15:23 (jak zjazd): 15–16.05, 22–23.05, 12–13.06,
-     19–20.06, 26–27.06.2027 (weekendy 29–30.05 i 05–06.06 — studia). 20.03 (egzamin MPW) — trening bez zmian;
+     19–20.06, 26–27.06, 03–04.07, 10–11.07.2027 (weekendy 29–30.05 i 05–06.06 — studia); poranek 20.12.2026 usunięty (decyzja 20.12.2026).
+     20.03 (egzamin MPW) — trening bez zmian;
    • praca dyplomowa w dni robocze po egzaminie CFA (decyzja użytkownika 19.12.2026): 14.05–15.07.2027 (bez święta 27.05), 3 bloki dziennie
      w godzinach bloków nauki dni roboczych od 01.02 bez bloku o 22:00 — pn–śr i pt 15:30, 16:40, 21:00; czwartek 16:00, 17:00, 18:00
      (wariant `czwartek_st`, jak w czwartki z blokami MPW) — `week.thesis`.
@@ -44,8 +45,8 @@ MPW_VERSION = "MPW_2027_394_20261220"
 MPW_EXAM, MPW_EXAM_TIME, OLD_EXAM = "2027-03-20", "11:00", "2027-03-21"
 THESIS_MORNING = ["2027-04-10", "2027-04-11", "2027-04-17", "2027-04-18"]   # 08:00–11:03, jak dotychczasowe dni pracy dyplomowej
 THESIS_FULL = ["2027-05-15", "2027-05-16", "2027-05-22", "2027-05-23", "2027-06-12", "2027-06-13", "2027-06-19", "2027-06-20",
-               "2027-06-26", "2027-06-27"]   # po egzaminie CFA: weekendy bez studiów do 30.06 — 08:00–15:23 (sloty A–G, jak zjazd)
-THESIS_GONE = ["2026-12-19", "2027-01-02", "2027-01-03", "2027-01-16", "2027-01-17", "2027-01-23", "2027-01-24", "2027-01-30", "2027-01-31"]
+               "2027-06-26", "2027-06-27", "2027-07-03", "2027-07-04", "2027-07-10", "2027-07-11"]   # po egzaminie CFA: weekendy bez studiów do 15.07 — 08:00–15:23 (sloty A–G, jak zjazd)
+THESIS_GONE = ["2026-12-19", "2026-12-20", "2027-01-02", "2027-01-03", "2027-01-16", "2027-01-17", "2027-01-23", "2027-01-24", "2027-01-30", "2027-01-31"]
 # Dni robocze po egzaminie CFA (13.05.2027) do 15.07.2027 — 3 bloki dziennie jak dni robocze od 01.02 (bez bloku wieczornego 22:00)
 THESIS_WD_FROM, THESIS_WD_TO = "2027-05-14", "2027-07-15"
 THESIS_TIMES = {"1": ["15:30–16:23", "16:40–17:33", "21:00–21:53"], "2": ["15:30–16:23", "16:40–17:33", "21:00–21:53"],
@@ -233,11 +234,13 @@ def week(cfa_bl, mpw_bl):
                  "decision": DEC, **({"until": "11:03"} if d in THESIS_MORNING else {})}
     w["blocks"] = dict(sorted(bl.items()))
     if "praca dyplomowa 10–18.04" not in w["blocks_decision"]:
-        w["blocks_decision"] += ("; D-123: praca dyplomowa 10–18.04.2027 08:00–11:03 oraz po egzaminie CFA w weekendy bez studiów do 30.06.2027 "
+        w["blocks_decision"] += ("; D-123: praca dyplomowa 10–18.04.2027 08:00–11:03 oraz po egzaminie CFA w weekendy bez studiów do 15.07.2027 "
                                  "08:00–15:23")
     if "D-123" not in w["blocks_decision"]:
         w["blocks_decision"] += ("; D-123: praca dyplomowa bez 19.12.2026 i weekendów stycznia (kolizja z blokami 08:00–11:03), "
                                  "egzamin MPW 20.03.2027 11:00")
+    w["blocks_decision"] = (w["blocks_decision"].replace("bez studiów do 30.06.2027", "bez studiów do 15.07.2027")
+                            .replace("praca dyplomowa bez 19.12.2026 i", "praca dyplomowa bez 19–20.12.2026 i"))
     work = w["work"]
     work["from"], work["leave"] = WORK_FROM, LEAVE
     work["decision"] = ("D-120: „Czas własny” 08:00–15:23 w dni robocze 2027 (poza świętami) → „Praca”; D-123: od 01.02.2027 (styczeń bez pracy), "

@@ -21,7 +21,7 @@ X 21:00, Y 22:00; w czwartki P/S/V 16:00/17:00/18:00; arkusze po 60 min). Godzin
 ## 2. Rozstrzygnięcia użytkownika
 
 1. **Styczeń bez pracy** — „Praca” 08:00–15:23 od 01.02.2027 (`work.from`).
-2. **Praca dyplomowa** — usunięta z dni kolidujących z nowym planem; zostają 12–13.12, 20.12, 13–14.02, 27–28.02. Nowe terminy — §4 (propozycja).
+2. **Praca dyplomowa** — usunięta z dni kolidujących z nowym planem; zostają 12–13.12, 13–14.02, 27–28.02 (20.12 usunięty decyzją 20.12.2026). Nowe terminy — §4.
 3. **19.03 wolne od pracy** (`work.leave`, także 10–12.05 przed egzaminem CFA).
 4. **19.03** — bez treningu, dieta NT, wariant „dzień przed egzaminem” (`d123_1903`).
 5. **Egzamin MPW 20.03.2027 o 11:00.**
@@ -54,8 +54,9 @@ X 21:00, Y 22:00; w czwartki P/S/V 16:00/17:00/18:00; arkusze po 60 min). Godzin
 ## 4. Praca dyplomowa (decyzja użytkownika 19.12.2026)
 
 - **Przed egzaminem CFA:** 10.04, 11.04, 17.04, 18.04.2027 08:00–11:03 (02.05 — bez pracy dyplomowej; alternatywy 21.03 i 27–28.03 niedodane).
-- **Po egzaminie CFA:** każdy weekend bez studiów do końca czerwca, 08:00–15:23 (sloty A–G, jak zjazd): 15–16.05, 22–23.05, 12–13.06, 19–20.06,
-  26–27.06. Weekendy 29–30.05 (zjazd X) i 05–06.06 (egzamin końcowy 05.06) — studia, bez pracy dyplomowej.
+- **Po egzaminie CFA:** każdy weekend bez studiów do 15.07, 08:00–15:23 (sloty A–G, jak zjazd): 15–16.05, 22–23.05, 12–13.06, 19–20.06,
+  26–27.06, 03–04.07, 10–11.07 (weekendy lipca — decyzja 20.12.2026). Weekendy 29–30.05 (zjazd X) i 05–06.06 (egzamin końcowy 05.06) — studia.
+- **20.12.2026** — poranek bez pracy dyplomowej (decyzja 20.12.2026; sloty 08:00–11:03 to „Czas własny”).
 - **Dni robocze po egzaminie CFA (decyzja użytkownika 19.12.2026):** 14.05–15.07.2027, 44 dni (bez dnia egzaminu 13.05 i Bożego Ciała 27.05),
   3 bloki dziennie w godzinach bloków nauki dni roboczych od 01.02, bez bloku 22:00: pn–śr i pt 15:30–16:23, 16:40–17:33, 21:00–21:53
   (kolacja 20:50 jak w dni z blokiem 21:00); czwartek 16:00–16:53, 17:00–17:53, 18:00–18:53 (wariant `czwartek_st`: zakupy 15:30, sauna 19:05).
@@ -63,20 +64,23 @@ X 21:00, Y 22:00; w czwartki P/S/V 16:00/17:00/18:00; arkusze po 60 min). Godzin
   `slot.thesis.2100`; bez odhaczeń. 21–22.06 (obrony — studia 08:00–15:23) — bloki po południu i wieczorem zostają. Rano praca (08:00–15:23).
 - Bez kolizji z blokami nauki i studiami (sprawdzone w teście `plan-cfa.test.mjs` i `day_check.mjs`); trening bez zmian.
 
-**Czas na pracę dyplomową od 19.12.2026** (63 dni):
+**Czas na pracę dyplomową od 20.12.2026** (66 dni):
 
-| Okres | Dni | Netto (sloty 53 min) | Okno z przerwami |
-|---|---|---|---|
-| 08:00–11:03: 20.12, 13–14.02, 27–28.02, 10–11.04, 17–18.04 | 9 | 9 × 2 h 39 min = 23 h 51 min | 9 × 3 h 03 min = 27 h 27 min |
-| 08:00–15:23: 15–16.05, 22–23.05, 12–13.06, 19–20.06, 26–27.06 | 10 | 10 × 6 h 11 min = 61 h 50 min | 10 × 7 h 23 min = 73 h 50 min |
-| Dni robocze 14.05–15.07 (3 bloki) | 44 | 44 × 2 h 39 min = 116 h 36 min | — |
-| **Razem** | **63** | **202 h 17 min** | — |
+| Okres | Dni | Netto (sloty 53 min) |
+|---|---|---|
+| 08:00–11:03: 13–14.02, 27–28.02, 10–11.04, 17–18.04 | 8 | 8 × 2 h 39 min = 21 h 12 min |
+| 08:00–15:23: 15–16.05, 22–23.05, 12–13.06, 19–20.06, 26–27.06, 03–04.07, 10–11.07 | 14 | 14 × 6 h 11 min = 86 h 34 min |
+| Dni robocze 14.05–15.07 (3 bloki) | 44 | 44 × 2 h 39 min = 116 h 36 min |
+| **Razem** | **66** | **224 h 22 min** |
 
 Okno z przerwami obejmuje śniadanie, przerwy kognitywne i lunch (po egzaminie). W dni robocze bloki nie leżą w jednym oknie (trening między blokami).
 
 ## 5. Otwarte
 
-- 20.03 (egzamin MPW) — trening bez zmian (decyzja użytkownika). Brak otwartych decyzji D-123.
+- 20.03 (egzamin MPW) — trening bez zmian (decyzja użytkownika).
+- **Wolne poranki 21.12.2026–14.05.2027 bez pracy dyplomowej (do decyzji, 20.12.2026):** 08:00–11:03 wolne (bez nauki, pracy i studiów) —
+  21, 22, 23.12 i 31.12, 01.01 (wolne do 12:13), 21.03 (dzień po egzaminie MPW, wolne do 14:23), 27–29.03 (Wielkanoc), 01.05, 03.05
+  (02.05 — wykluczony decyzją 19.12.2026). Poza porankami: dni robocze stycznia (04–29.01 bez 06.01) — wolne 11:20–15:23.
 
 ## 6. Testy
 

@@ -37,9 +37,10 @@ test('D-120, D-123: dni robocze od 01.02.2027 — „Praca” do 15:23, MPW N 15
 });
 
 test('D-120, D-123: weekendy — praca dyplomowa 08:00–11:03, potem bloki wg planu; zjazd: bloki po 15:23 (20.02 — CFA R, U, W po 60 min); niedziela zjazdowa z blokiem 21:00 — wieczór przesunięty', () => {
-  assert.deepEqual([...times('2026-12-20', cfaByDay), ...times('2026-12-20')].slice(0, 3), ['E 11:20–12:13', 'G 12:20–13:13', 'J 13:30–14:23']);
-  assert.deepEqual(resolveDay('2026-12-20').slots.filter(s => s.block === 'praca').map(s => s.from), ['08:00', '09:10', '10:10']);
-  assert.equal(resolveDay('2026-12-20').blocks.title, 'Pisanie pracy dyplomowej');
+  assert.deepEqual([...times('2027-02-14', cfaByDay), ...times('2027-02-14')].slice(0, 3),   // D-123: poranek 20.12 usunięty — przykład 14.02
+ ['E 11:20–12:13', 'G 12:20–13:13', 'J 13:30–14:23']);
+  assert.deepEqual(resolveDay('2027-02-14').slots.filter(s => s.block === 'praca').map(s => s.from), ['08:00', '09:10', '10:10']);
+  assert.equal(resolveDay('2027-02-14').blocks.title, 'Pisanie pracy dyplomowej');
   assert.deepEqual(times('2027-02-20', cfaByDay), ['R 16:40–17:40', 'U 17:40–18:40', 'W 18:40–19:40']);
   assert.equal(resolveDay('2027-02-20').slots.filter(s => s.block === 'studia').length, 7);
   assert.deepEqual(line('2027-02-20').filter(l => l >= '19:40' && l < '20:45'), ['19:40–19:52 Zmywanie popołudniowe', '19:52–20:15 Relaks · białko (dieta NT)', '20:15–20:45 Prysznic całego ciała']);
