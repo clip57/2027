@@ -299,7 +299,7 @@ test('D-099, D-120, D-123: bloki 21:00 i 22:00 (X, Y) — dodatkowe sloty; wiecz
     if (!r.zero && d <= '2027-04-30') assert.equal(r.doses.some(x => x.supp === 'chondroityna' && x.time === (block21(d) ? '20:50' : '21:00')), true, `${d}: chondroityna z kolacją`);
   }
   // dni bez bloku o 21:00 i 22:00 — wieczór jak dotąd (21:00–21:45 kolacja, 21:45–22:00 przygotowanie)
-  for (const d of ['2026-10-15', '2026-10-25', '2026-11-12', '2026-11-20', '2026-12-24', '2027-07-20', '2027-12-31']) {   // D-123: 30.06 — praca dyplomowa 21:00
+  for (const d of ['2026-10-15', '2026-10-25', '2026-11-12', '2026-11-20', '2026-12-24', '2027-08-17', '2027-12-31']) {   // D-123: 30.06 i 20.07 — praca dyplomowa 21:00
     const r = resolveDay(d);
     assert.equal(r.slots.some(s => /^slot\.(cfa|mpw)\./.test(s.id)), false, d);
     assert.deepEqual([r.slots.find(s => s.id === 'slot.2100').from, r.slots.find(s => s.id === 'slot.2100').to, r.slots.find(s => s.id === 'slot.2145').from], ['21:00', '21:45', '21:45'], d);

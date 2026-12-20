@@ -41,8 +41,10 @@ export const inPlan = date => date >= PLAN_START && date <= PLAN_END;
 // bez bloku 22:00). Sloty nauki o godzinie bloku dostają tytuł pracy dyplomowej, blok bez slotu (21:00) — własny slot jak blok MPW; bez odhaczeń.
 const THESIS = /** @type {any} */ (SRC.week).thesis || null;
 const THESIS_DAYS = new Set(THESIS?.days || []);
+// `dateTimes` — godziny dla konkretnej daty (05.06.2027: poranek przed egzaminem końcowym studiów), w pozostałe dni — wg dnia tygodnia (`times`)
 /** @param {string} date @returns {{ godz: string }[]} */
-export const thesisBlocks = date => (THESIS_DAYS.has(date) && inPlan(date) ? (THESIS.times[String(weekday(date))] || []).map(godz => ({ godz })) : []);
+export const thesisBlocks = date => (THESIS_DAYS.has(date) && inPlan(date)
+  ? (THESIS.dateTimes?.[date] || THESIS.times[String(weekday(date))] || []).map(/** @param {string} godz */ godz => ({ godz })) : []);
 export const isZero = date => date === DAY_ZERO;
 
 export function phaseFor(date) {
@@ -296,7 +298,9 @@ export function resolveDay(date) {
       // D-120: blok CFA w slocie wg godziny początku (godziny bloków przesunięte decyzją — litera nie wskazuje już slotu); dni mocka z sesjami S1/S2 — wg litery
       const bl = !inCfa ? [] : isMock ? blocks.filter(b => b.blok === letter) : blocks.filter(b => b.godz.startsWith(s.from));
       const pb = (s.mpwSlot ? mpwAll : mpwP).find(b => b.godz.startsWith(s.from));
-      const inBlock = wb && (wb.kind === 'wolne' ? !mpwAll.some(b => !isRev(b) && overlaps(b.godz, s.from, s.to)) : s.to <= (wb.until || BLOCKS_END));   // D-120: praca dyplomowa do 11:03
+      // D-120: praca dyplomowa do 11:03 (`until`); D-123: blok weekendu od godziny (`from` — egzamin końcowy studiów 05.06 od 11:20, rano praca dyplomowa)
+      const inBlock = wb && s.from >= (wb.from || '00:00')
+        && (wb.kind === 'wolne' ? !mpwAll.some(b => !isRev(b) && overlaps(b.godz, s.from, s.to)) : s.to <= (wb.until || BLOCKS_END));
       if (inBlock && FIXED.has(wb.kind)) Object.assign(out, { title: wb.title, cfa: [], block: wb.kind,
         desc: bl.length ? `${wb.desc} · kolizja z planem CFA: ${bl.map(b => `blok ${b.blok} ${b.godz} — ${b.temat}`).join('; ')}` : wb.desc });
       else if (bl.length && isMock && letter.startsWith('S')) {

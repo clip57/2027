@@ -34,7 +34,11 @@ for (let d = from < PLAN_START ? PLAN_START : from; d <= to; d = addDays(d, 1)) 
     if (c.length !== 1) { add(errs, `praca dyplomowa ${b.godz} w ${c.length} slotach`, d); continue; }
     for (let t = m(b.godz.slice(0, 5)); t < m(b.godz.slice(6)); t++) if (now(hm(t)) !== c[0]) { add(errs, `„Teraz” o ${hm(t)} pokazuje „${now(hm(t))?.title}” zamiast pracy dyplomowej`, d); break; }
   }
-  if (thesisBlocks(d).length) add(info, `praca dyplomowa w dni robocze (${thesisBlocks(d).map(b => b.godz.slice(0, 5)).join(', ')})`, d);
+  if (thesisBlocks(d).length) add(info, `praca dyplomowa — bloki dnia z week.thesis (${thesisBlocks(d).map(b => b.godz.slice(0, 5)).join(', ')})`, d);
+  // D-123: żaden slot pracy dyplomowej (weekend i dni robocze) nie nakłada się na blok nauki CFA/MPW
+  for (const s of r.slots.filter(x => x.block === 'praca'))
+    for (const b of [...(cfaByDay[d] || []), ...(mpwByDay[d] || [])])
+      if (m(b.godz.slice(0, 5)) < m(s.to) && m(s.from) < m(b.godz.slice(6))) add(errs, `praca dyplomowa ${s.from}–${s.to} w czasie bloku ${b.blok} ${b.godz}`, d);
   // kolacja
   const sup = r.slots.filter(s => s.meal === 'supper');
   if (sup.length !== 1) add(errs, `kolacja w ${sup.length} slotach`, d);

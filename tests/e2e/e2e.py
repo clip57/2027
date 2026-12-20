@@ -1349,11 +1349,11 @@ async def run_d107(pw, name, url, mobile):
     await pg.goto(url + '#/wiecej'); await pg.wait_for_selector('main .theme-switch')
     lines = await pg.eval_on_selector_all('main button[aria-label="Motyw: Systemowy"] svg line', 'e => e.map(x => x.getAttribute("x1"))')
     ok(len(lines) == 2 and all(lines), f'{tag} B7: ikona „monitor” z liniami ({lines})')
-    # B9: lista slotów w Pielęgnacji — bez „(sobota)”, każdy raz, sloty czwartkowe z dniami z kalendarza (D-123: czwartek_st także w czwartki pracy dyplomowej do 15.07)
+    # B9: lista slotów w Pielęgnacji — bez „(sobota)”, każdy raz, sloty czwartkowe z dniami z kalendarza (D-123: czwartek_st także w czwartki pracy dyplomowej do 12.08)
     await pg.goto(url + '#/pielegnacja?v=plan'); await pg.wait_for_selector('.pg-tools')
     await pg.get_by_role('button', name='Dodaj krok').click(); await pg.wait_for_selector('dialog[open]')
     opts = await pg.eval_on_selector_all('dialog select', 'e => [...e[e.length - 1].options].map(o => [o.value, o.textContent])')
-    ok(not any('sobota' in t for _, t in opts) and len({v for v, _ in opts}) == len(opts) and any(t == '15:30 · Zakupy (czw, 07.01–15.07)' for _, t in opts) and not any('22.10' in t for _, t in opts),
+    ok(not any('sobota' in t for _, t in opts) and len({v for v, _ in opts}) == len(opts) and any(t == '15:30 · Zakupy (czw, 07.01–12.08)' for _, t in opts) and not any('22.10' in t for _, t in opts),
        f'{tag} B9: sloty do przypięcia kroku ({len(opts)} pozycji)')
     await pg.keyboard.press('Escape')
     ok(not errs, f'{tag} brak błędów konsoli ({errs[:2]})')

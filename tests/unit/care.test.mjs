@@ -108,7 +108,7 @@ test('B9 (audyt 23.10.2026): sloty do przypięcia kroku — każdy raz, dni z ka
   for (const s of SRC.dayTemplate.slots) assert.ok(label(s.id), `slot szablonu ${s.id} na liście`);
   assert.equal(label('slot.0700'), '07:00 · Pobudka', 'slot codzienny bez opisu dni');
   assert.equal(label('slot.1745z'), undefined, 'D-121: zakupy 17:45 (22.10 i 29.10) sprzed startu planu — poza listą');
-  assert.match(label('slot.1530j'), /\(czw, 07\.01–15\.07\)$/, 'D-116: wariant czwartek_st do ostatniego czwartku planu MPW; D-123: i w czwartki pracy dyplomowej do 15.07');
+  assert.match(label('slot.1530j'), /\(czw, 07\.01–12\.08\)$/, 'D-116: wariant czwartek_st do ostatniego czwartku planu MPW; D-123: i w czwartki pracy dyplomowej do 12.08');
   assert.match(label('slot.2015n'), /\(nd, /);
   assert.match(label('slot.1905b'), /\(czw, 31\.12\)$/, 'dni wariantu z kalendarza: 31.12 bez zakupów (D-109; 24.12 — dzień bez treningu i sauny, D-121)');
   assert.equal(label('slot.1940c'), undefined, 'slot nieużywany w planie (wariant czwartek_k) — poza listą wyboru');

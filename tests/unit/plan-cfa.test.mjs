@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { SRC, mpwByDay } from '../../src/core/data.js';
+import { SRC, cfaByDay, mpwByDay } from '../../src/core/data.js';
 import { weekday, dayName, range } from '../../src/core/dates.js';
 import { CFA_BLOCKS, CFA_PLAN_VERSION } from '../../src/core/storage/validate.js';
 import { cfaProgressEvents } from '../../src/core/migrate/cfa.js';
@@ -248,7 +248,7 @@ const filled = (d, from, to) => { const ex = extraBlocks(d); let at = from; for 
 const continuous = (d, t) => t.forEach((s, i) => { const next = t[(i + 1) % t.length].from; assert.ok(s.to === next || filled(d, s.to, next), `${d} ${s.id}: ${s.to} → ${next}`); });
 
 
-test('Soboty bez zakupów (D-097): zwykły szablon; zakupy w czwartki — do 06.01 19:05 po saunie (24.12 i 31.12 bez zakupów — D-121, D-109), 07.01–18.03 15:30–16:00 (czwartek_st), od 25.03 znów 19:05 po saunie (D-116); czwartki pracy dyplomowej 20.05–15.07 — czwartek_st (D-123)', () => {
+test('Soboty bez zakupów (D-097): zwykły szablon; zakupy w czwartki — do 06.01 19:05 po saunie (24.12 i 31.12 bez zakupów — D-121, D-109), 07.01–18.03 15:30–16:00 (czwartek_st), od 25.03 znów 19:05 po saunie (D-116); czwartki pracy dyplomowej 20.05–12.08 — czwartek_st (D-123)', () => {
   assert.equal(SRC.dayTemplate.variants.zakupy, undefined);
   assert.equal(SRC.week.days['6'].variant, undefined);
   assert.equal(SRC.week.days['4'].variant, 'czwartek');
@@ -307,22 +307,25 @@ test('Wyjątki dat (D-096…D-109, D-116, D-123): dni bez treningu z dietą NT, 
   const dates = ['2026-12-12', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-31', '2027-01-01'];   // D-121: wyjątki sprzed 23.11 usunięte
   const d120 = ['2027-02-20', '2027-02-21', '2027-02-27', '2027-03-06', '2027-03-13', '2027-03-17', '2027-03-19'];   // D-120, D-123: symulacje MPW i dni bez treningu (20.03 — egzamin MPW, zwykła sobota)
   const thesisThu = SRC.week.thesis.days.filter(d => weekday(d) === 4);   // D-123: czwartki pracy dyplomowej (bez 27.05 — Boże Ciało)
-  assert.equal(thesisThu.length, 8);
+  assert.equal(thesisThu.length, 12);
   assert.deepEqual(Object.keys(SRC.week.exceptions).sort(), [...dates, ...thu, ...d120, '2027-03-27', '2027-03-28', ...thesisThu].sort());
   for (const d of [...thu, ...thesisThu]) assert.equal(dayPlan(d).variant, 'czwartek_st', d);
   assert.ok([...range('2027-03-29', PLAN_END)].every(d => !SRC.week.exceptions[d] || thesisThu.includes(d)), 'od 29.03 tydzień bazowy (poza czwartkami pracy dyplomowej)');
 });
 
-test('D-116, D-117, D-123: studia podyplomowe — zjazdy II–V, VII, VIII i X wg harmonogramu (D-121: zjazd I sprzed startu planu ukryty) (8:00–15:23), bez zjazdu VI (20–21.03), IX (08–09.05 — bloki CFA) i dawnego 05–06.12; egzamin 05.06, obrony 21–22.06; egzamin MPW 20.03', () => {
+test('D-116, D-117, D-123: studia podyplomowe — zjazdy II–V, VII, VIII i X wg harmonogramu (D-121: zjazd I sprzed startu planu ukryty) (8:00–15:23), bez zjazdu VI (20–21.03), IX (08–09.05 — bloki CFA) i dawnego 05–06.12; egzamin 05.06 (od 11:20 — D-123), obrona pracy dyplomowej 21.06 (22.06 bez obron — D-123); egzamin MPW 20.03', () => {
   const st = Object.entries(SRC.week.blocks).filter(([, b]) => b.kind === 'studia').map(([d, b]) => [d, b.desc.replace('Studia podyplomowe — ', '')]);
   assert.deepEqual(st, [['2026-11-28', 'zjazd II (online)'], ['2026-11-29', 'zjazd II (online)'],
     ['2027-01-09', 'zjazd III (online)'], ['2027-01-10', 'zjazd III (online)'], ['2027-02-06', 'zjazd IV'], ['2027-02-07', 'zjazd IV'], ['2027-02-20', 'zjazd V'], ['2027-02-21', 'zjazd V'],
     ['2027-04-03', 'zjazd VII'], ['2027-04-04', 'zjazd VII'], ['2027-04-24', 'zjazd VIII (online)'], ['2027-04-25', 'zjazd VIII (online)'],
-    ['2027-05-29', 'zjazd X'], ['2027-05-30', 'zjazd X'], ['2027-06-05', 'egzamin końcowy (online)'], ['2027-06-21', 'obrony prac (online, 21 lub 22.06 wg przydziału)'], ['2027-06-22', 'obrony prac (online, 21 lub 22.06 wg przydziału)']]);
+    ['2027-05-29', 'zjazd X'], ['2027-05-30', 'zjazd X'], ['2027-06-05', 'egzamin końcowy (online), w planie od 11:20 — rano praca dyplomowa']]);
+  // D-123 (decyzja 20.12.2026): obrona pracy dyplomowej (studia podyplomowe) 21.06 — blok egzaminu 08:00–15:23; 22.06 — zwykły dzień roboczy
+  assert.deepEqual([SRC.week.blocks['2027-06-21'].kind, SRC.week.blocks['2027-06-21'].title, SRC.week.blocks['2027-06-22']], ['egzamin', 'Obrona pracy dyplomowej (studia podyplomowe)', undefined]);
+  assert.equal(SRC.week.blocks['2027-06-05'].from, '11:20');
   assert.ok(Object.values(SRC.week.blocks).filter(b => b.kind === 'studia').every(b => b.title === 'Wycena przedsiębiorstwa i modelowanie finansowe - studia'));
   assert.equal(SRC.week.blocks['2026-12-05'], undefined);
   assert.deepEqual([SRC.week.blocks['2027-03-20'].kind, SRC.week.blocks['2027-03-20'].short], ['egzamin', 'Egzamin MPW 11:00'], 'D-123: egzamin MPW 20.03 o 11:00 (bez zjazdu VI)');
-  assert.equal(SRC.week.blocks['2027-03-21'], undefined, 'D-123: 21.03 — zwykła niedziela');
+  assert.deepEqual([SRC.week.blocks['2027-03-21'].kind, SRC.week.blocks['2027-03-21'].until], ['praca', '11:03'], 'D-123: 21.03 — dzień po egzaminie MPW, rano praca dyplomowa (decyzja 20.12.2026)');
   assert.ok(Object.keys(SRC.week.blocks).every(d => d >= PLAN0), 'D-121: bloki weekendów sprzed 23.11 (zjazd I 14–15.11, rozmowa 21–22.11) usunięte');
   // D-117: bez zjazdu IX — 08.05 wszystkie bloki CFA w swoich slotach
   const r = resolveDay('2027-05-08');
@@ -331,12 +334,14 @@ test('D-116, D-117, D-123: studia podyplomowe — zjazdy II–V, VII, VIII i X w
   // zjazd ma pierwszeństwo przed blokiem CFA (opis kolizji) — mechanizm sprawdzony na zjeździe VII (03.04: bez bloków CFA w godzinach zjazdu)
   assert.ok(resolveDay('2027-04-03').slots.filter(s => s.block === 'studia').length === 7);
   // D-123: praca dyplomowa 08:00–11:03 w weekendowych dniach bez kolizji z planem nauki (do egzaminu CFA; bez 02.05), po egzaminie — weekendy
-  // bez studiów do 15.07 08:00–15:23 (jak zjazd); potem bloki wg planu (14.02: CFA E, G, J od 11:20, MPW od 14:30); 20.12 — bez pracy dyplomowej (decyzja 20.12)
+  // bez studiów do 15.08 08:00–15:23 (jak zjazd, także 06.06); potem bloki wg planu (14.02: CFA E, G, J od 11:20, MPW od 14:30); 20.12 — bez pracy dyplomowej,
+  // 21.03 — poranek (decyzje 20.12.2026)
   const praca = Object.entries(SRC.week.blocks).filter(([, b]) => b.kind === 'praca');
   assert.deepEqual(praca.filter(([, b]) => b.until === '11:03').map(([d]) => d), ['2026-12-12', '2026-12-13', '2027-02-13', '2027-02-14', '2027-02-27', '2027-02-28',
-    '2027-04-10', '2027-04-11', '2027-04-17', '2027-04-18']);
-  assert.deepEqual(praca.filter(([, b]) => !b.until).map(([d]) => d), ['2027-05-15', '2027-05-16', '2027-05-22', '2027-05-23', '2027-06-12', '2027-06-13',
-    '2027-06-19', '2027-06-20', '2027-06-26', '2027-06-27', '2027-07-03', '2027-07-04', '2027-07-10', '2027-07-11']);
+    '2027-03-21', '2027-04-10', '2027-04-11', '2027-04-17', '2027-04-18']);
+  assert.deepEqual(praca.filter(([, b]) => !b.until).map(([d]) => d), ['2027-05-15', '2027-05-16', '2027-05-22', '2027-05-23', '2027-06-06', '2027-06-12', '2027-06-13',
+    '2027-06-19', '2027-06-20', '2027-06-26', '2027-06-27', '2027-07-03', '2027-07-04', '2027-07-10', '2027-07-11',
+    '2027-07-17', '2027-07-18', '2027-07-24', '2027-07-25', '2027-07-31', '2027-08-01', '2027-08-07', '2027-08-08', '2027-08-14', '2027-08-15']);
   for (const [d] of praca) assert.ok(!resolveDay(d).slots.some(s => /CFA blok|MPW/.test(s.title) && s.from < (SRC.week.blocks[d].until || '15:23')), `${d}: bez kolizji z nauką`);
   const full = resolveDay('2027-05-15');
   assert.equal(full.slots.filter(s => s.title === 'Pisanie pracy dyplomowej').length, 7, 'po egzaminie — sloty A–G jak zjazd');
@@ -348,24 +353,25 @@ test('D-116, D-117, D-123: studia podyplomowe — zjazdy II–V, VII, VIII i X w
   assert.equal(w.blocks.short, 'Praca dyplomowa 8:00–11:03');
 });
 
-test('D-123: praca dyplomowa w dni robocze po egzaminie CFA (14.05–15.07.2027, bez 27.05) — 3 bloki jak dni robocze od 01.02, bez bloku 22:00; czwartek 16:00 / 17:00 / 18:00 (wariant czwartek_st)', () => {
+test('D-123: praca dyplomowa w dni robocze po egzaminie CFA (14.05–13.08.2027, bez 27.05 i 21.06 — obrona) i rano 05.06 przed egzaminem końcowym — 3 bloki jak dni robocze od 01.02, bez bloku 22:00; czwartek 16:00 / 17:00 / 18:00 (wariant czwartek_st)', () => {
   const t = SRC.week.thesis, days = t.days;
-  const wd = [...range('2027-05-14', '2027-07-15')].filter(d => weekday(d) <= 5 && !SRC.week.work.holidays.includes(d));
-  assert.deepEqual(days, wd);
-  assert.equal(days.length, 44);
-  assert.ok(!days.includes('2027-05-13') && !days.includes('2027-05-27') && !days.includes('2027-07-16'), 'bez dnia egzaminu CFA, Bożego Ciała i po 15.07');
+  const wd = [...range('2027-05-14', '2027-08-15')].filter(d => weekday(d) <= 5 && !SRC.week.work.holidays.includes(d) && d !== '2027-06-21');
+  assert.deepEqual(days, [...wd, '2027-06-05'].sort());
+  assert.equal(days.length, 65);
+  assert.ok(!days.includes('2027-05-13') && !days.includes('2027-05-27') && !days.includes('2027-06-21') && !days.includes('2027-08-16'), 'bez dnia egzaminu CFA, Bożego Ciała, obrony i po 15.08');
+  assert.deepEqual(Object.keys(t.dateTimes), ['2027-06-05'], 'godziny wg daty — tylko 05.06 (rano przed egzaminem końcowym)');
   const m = x => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
   let net = 0;
   for (const d of days) {
     const r = resolveDay(d), th = r.slots.filter(s => s.thesis);
-    assert.deepEqual(th.map(s => `${s.from}–${s.to}`), t.times[String(weekday(d))], `${d}: godziny bloków`);
+    assert.deepEqual(th.map(s => `${s.from}–${s.to}`), t.dateTimes[d] || t.times[String(weekday(d))], `${d}: godziny bloków`);
     assert.ok(th.every(s => s.title === 'Pisanie pracy dyplomowej' && s.block === 'praca'), `${d}: tytuł`);
     assert.ok(!r.slots.some(s => s.from === '22:00' && s.thesis), `${d}: bez bloku 22:00`);
-    assert.equal(r.slots.find(s => s.from <= '08:00' && s.to > '08:00' && s.role === 'cfa').title, SRC.week.blocks[d]?.kind === 'studia' ? SRC.week.blocks[d].title : 'Praca', `${d}: rano praca`);
+    assert.equal(r.slots.find(s => s.from <= '08:00' && s.to > '08:00' && s.role === 'cfa').title, t.dateTimes[d] ? 'Pisanie pracy dyplomowej' : 'Praca', `${d}: rano praca`);
     assert.equal(r.thesis.short, 'Praca dyplomowa · 3 bloki');
     net += th.reduce((n, s) => n + m(s.to) - m(s.from), 0);
   }
-  assert.equal(net, 44 * 159, '116 h 36 min netto');
+  assert.equal(net, 65 * 159, '172 h 15 min netto');
   // pn: jak 01.02 — kolacja 20:50, blok 21:00–21:53 w osobnym slocie; czwartek — zakupy 15:30, bloki 16:00–18:53, sauna 19:05 (jak 04.02)
   const mon = resolveDay('2027-05-17'), feb = resolveDay('2027-02-01');
   assert.deepEqual(mon.slots.map(s => `${s.from}–${s.to}`), feb.slots.map(s => `${s.from}–${s.to}`));
@@ -378,6 +384,32 @@ test('D-123: praca dyplomowa w dni robocze po egzaminie CFA (14.05–15.07.2027,
   assert.equal(dayPlan('2027-05-27').variant, 'czwartek', 'Boże Ciało — zwykły czwartek');
   assert.equal(resolveDay('2027-05-27').thesis, null);
   assert.equal(resolveDay('2027-05-15').thesis, null, 'weekend — praca dyplomowa jako blok weekendu');
+});
+
+test('D-123 (decyzje 20.12.2026): 05.06 — rano 3 bloki pracy dyplomowej, egzamin końcowy od 11:20; 06.06 — cały dzień pracy dyplomowej; 21.06 — obrona pracy dyplomowej (bez pisania); 22.06 — dzień roboczy z pracą dyplomową; od 20.12.2026 do 15.08.2027 razem 99 dni i 350 h 41 min netto, bez kolizji z blokami CFA i MPW', () => {
+  const at = (d, kind) => resolveDay(d).slots.filter(s => s.role === 'cfa' && s.block === kind).map(s => s.from);
+  const ALL = ['08:00', '09:10', '10:10', '11:20', '12:20', '13:30', '14:30'];
+  assert.deepEqual([at('2027-06-05', 'praca'), at('2027-06-05', 'studia')], [['08:00', '09:10', '10:10'], ['11:20', '12:20', '13:30', '14:30']]);
+  assert.equal(resolveDay('2027-06-05').blocks.short, 'Studia — egzamin końcowy od 11:20');
+  assert.equal(resolveDay('2027-06-05').slots.find(s => s.from === '21:00').title, 'Relaks', '05.06 — bez bloku 21:00');
+  assert.deepEqual(at('2027-06-06', 'praca'), ALL);
+  const r21 = resolveDay('2027-06-21');
+  assert.deepEqual([at('2027-06-21', 'egzamin'), r21.blocks.short, r21.thesis], [ALL, 'Obrona pracy dyplomowej', null]);
+  assert.ok(!r21.slots.some(s => s.block === 'praca'), '21.06 — obrona, bez pisania');
+  const r22 = resolveDay('2027-06-22');
+  assert.deepEqual([r22.blocks, r22.slots.find(s => s.from === '08:00').title, at('2027-06-22', 'praca')], [null, 'Praca', ['15:30', '16:40', '21:00']]);
+  // suma netto od dziś (20.12.2026) i kolizje z blokami CFA / MPW — każdy dzień do PLAN_END
+  const m = x => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5));
+  let net = 0, n = 0, last = '';
+  for (const d of range('2026-12-20', PLAN_END)) {
+    const th = resolveDay(d).slots.filter(s => s.block === 'praca');
+    if (!th.length) continue;
+    n++; last = d;
+    net += th.reduce((a, s) => a + m(s.to) - m(s.from), 0);
+    const study = [...(cfaByDay[d] || []), ...(mpwByDay[d] || [])].map(b => [m(b.godz), m(b.godz.slice(6))]);
+    for (const s of th) assert.ok(!study.some(([a, b]) => a < m(s.to) && m(s.from) < b), `${d} ${s.from}: praca dyplomowa nachodzi na blok CFA/MPW`);
+  }
+  assert.deepEqual([n, net, last], [99, 350 * 60 + 41, '2027-08-15']);
 });
 
 test('D-099, D-120, D-123: bloki 21:00 (X) i 22:00 (Y) — kolacja 20:50–21:00, blok X, przygotowanie posiłków 21:53–22:00, blok Y zamiast „Wieczoru wolnego” (dodatkowe sloty); w dni bez treningu okno „Wolne” przycięte wokół bloków', () => {
