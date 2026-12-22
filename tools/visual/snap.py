@@ -13,7 +13,8 @@ THEMES = (sys.argv[3] if len(sys.argv) > 3 else 'dark,light').split(',')
 FILTER = sys.argv[4] if len(sys.argv) > 4 else ''
 FULL = os.environ.get('FULL', '1') == '1'
 H, M = (int(x) for x in os.environ.get('HM', '10:40').split(':'))
-LOOK = os.environ.get('LOOK', '')   # D-125: LOOK=horyzont — zrzuty w wyglądzie „Horyzont” (bez zmiennej: wygląd obecny)
+LOOK = os.environ.get('LOOK') or 'instrument'   # D-125: LOOK=horyzont — zrzuty w „Horyzoncie”; D-127: aplikacja startuje w „Horyzoncie”, więc wcześniejszy wygląd jest wybierany jawnie
+SUF = '-hz' if LOOK == 'horyzont' else ''   # D-127: oba style w jednym katalogu (tools/visual/ci.sh)
 DAY = os.environ.get('DAY', '2027-01-12')   # D-125: dzień z planu (po Dniu zero 23.11.2026) — wtorek, LOWER 1, bloki MPW i CFA; wcześniej 18.11, czyli przed początkiem planu
 ROUTES = [('dzis', '#/dzis'), ('tydzien', '#/dzis?v=tydzien'), ('kalendarz', '#/kalendarz'), ('pielegnacja', '#/pielegnacja'),
   ('dieta', '#/dieta'), ('suplementy', '#/suplementy'), ('zapasy', '#/zapasy'), ('mealprep', '#/mealprep'),
@@ -67,7 +68,7 @@ async def main():
           # D-115 (T5): numer wersji (inny w każdym buildzie) zamaskowany — porównanie dwóch buildów pokazuje tylko zmiany wyglądu
           await pg.evaluate(MASK_VERSION)
           if action: await pg.evaluate(action); await pg.wait_for_timeout(1400 if name == 'live' else 400)
-          await pg.screenshot(path=str(OUT / f'{name}-{w}-{theme}.png'), full_page=FULL and not action, animations='disabled')
+          await pg.screenshot(path=str(OUT / f'{name}-{w}-{theme}{SUF}.png'), full_page=FULL and not action, animations='disabled')
         if errs: print('BŁĘDY JS', w, theme, errs[:3])
         await ctx.close()
     await b.close()

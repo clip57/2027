@@ -43,7 +43,7 @@ jobs:
         run: python3 tests/e2e/cfa_smoke.py
       - name: Generator dokumentów PDF i CSV (dane syntetyczne, D-122)
         run: npm run pdf:smoke
-      - name: E2E (oba warianty buildu, 390 i 1280 px)
+      - name: E2E w stylu „Poprzedni” (oba warianty buildu, 390 i 1280 px)
         run: npm run e2e
       - name: Dostępność (axe-core, oba wyglądy, jasny i ciemny motyw)
         run: npm run a11y
@@ -59,6 +59,29 @@ jobs:
         run: |
           npm run build
           npm run budget
+
+  # D-127: aplikacja startuje w „Horyzoncie” — komplet kontroli modułów w tym stylu (LOOK=moduly: „Dziś” w poprzednim układzie, resztę „Dziś”
+  # sprawdza horyzont_dzis.py) oraz arkusze i dziennik treningu. Osobne zadanie, bo „testy” mają limit 60 min.
+  horyzont:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - run: npm ci
+      - run: npm run build
+      - name: Playwright i Chromium
+        run: |
+          python3 -m pip install playwright==1.56.0 numpy pillow
+          python3 -m playwright install --with-deps chromium
+      - name: E2E modułów w stylu domyślnym „Horyzont”
+        run: npm run e2e:moduly
+      - name: Trening w „Horyzoncie” — arkusze i dziennik sesji
+        run: npm run e2e:trening
+        env: { LOOK: horyzont }
 
   # D-115 (T4): ten sam silnik co Safari na iPhonie i Macu — równolegle z testami w Chromium
   webkit:
@@ -77,7 +100,7 @@ jobs:
           python3 -m pip install playwright==1.56.0 numpy pillow
           python3 -m playwright install --with-deps webkit
       - name: Testy w WebKit (iPhone 390 px i Safari 1280 px, oba warianty, axe)
-        run: npm run e2e:webkit
+        run: npm run e2e:webkit && LOOK=horyzont npm run e2e:webkit   # D-127: oba style
       - name: Wygląd „Horyzont” w WebKit (D-125, D-126)
         run: python3 tests/e2e/horyzont.py webkit && python3 tests/e2e/horyzont_dzis.py webkit
 
@@ -86,7 +109,7 @@ jobs:
   # (porządki stylów, refaktoryzacja): wtedy każda różnica jest błędem (wzmianka w zdaniu się nie liczy).
   wizualny:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }

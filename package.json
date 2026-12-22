@@ -9,6 +9,7 @@
     "build": "node tools/build.mjs",
     "verify": "python3 tools/verify/verify_all.py",
     "e2e": "python3 tests/e2e/e2e.py",
+    "e2e:moduly": "LOOK=moduly python3 tests/e2e/e2e.py",
     "a11y": "python3 tests/e2e/a11y.py",
     "e2e:horyzont": "python3 tests/e2e/horyzont.py && python3 tests/e2e/horyzont_dzis.py",
     "e2e:sync": "python3 tests/e2e/sync_update.py",

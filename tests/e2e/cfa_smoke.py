@@ -9,6 +9,7 @@ Uruchomienie: npm run build && python3 tests/e2e/cfa_smoke.py   (kod wyjścia 1 
 import asyncio, datetime as dt, json, pathlib, re, sys
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
+import look                                           # noqa: E402,F401  (D-127: wygląd w testach — LOOK)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CFA = json.loads((ROOT / 'src/data/cfa.json').read_text(encoding='utf8'))['D']

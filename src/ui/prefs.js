@@ -5,11 +5,12 @@ const KEY = { theme: 'p2027.theme', side: 'p2027.sidebar', sound: 'p2027.sound',
 const get = (k, d) => { try { return localStorage.getItem(KEY[k]) ?? d; } catch { return d; } };
 const set = (k, v) => { try { localStorage.setItem(KEY[k], v); } catch { /* tryb prywatny — tylko bieżąca sesja */ } };
 
-// D-125: styl aplikacji na tym urządzeniu — obecny („Instrument”) albo „Horyzont” (data-look na <html>; tokens.css, horyzont.css). Nieznana wartość = obecny.
-export const LOOKS = [['instrument', 'Obecny'], ['horyzont', 'Horyzont']];
-export const lookPref = () => (get('look', 'instrument') === 'horyzont' ? 'horyzont' : 'instrument');
+// D-125: styl aplikacji na tym urządzeniu — „Horyzont” (data-look na <html>; tokens.css, horyzont.css) albo wcześniejszy „Instrument”.
+// D-127: domyślnie „Horyzont”; brak wyboru albo nieznana wartość = „Horyzont” (ten sam warunek w skrypcie startowym index.html).
+export const LOOKS = [['horyzont', 'Horyzont'], ['instrument', 'Poprzedni']];
+export const lookPref = () => (get('look', 'horyzont') === 'instrument' ? 'instrument' : 'horyzont');
 export const isHoryzont = () => lookPref() === 'horyzont';
-export function setLook(v) { set('look', v === 'horyzont' ? 'horyzont' : 'instrument'); applyTheme(); }
+export function setLook(v) { set('look', v === 'instrument' ? 'instrument' : 'horyzont'); applyTheme(); }
 const BAR = { instrument: { dark: '#090a0d', light: '#f5f7fa' }, horyzont: { dark: '#050508', light: '#f3f4f8' } };   // kolor paska przeglądarki (= --bg)
 
 export const THEMES = [['dark', 'Ciemny', 'moon'], ['light', 'Jasny', 'sun'], ['system', 'Systemowy', 'monitor']];

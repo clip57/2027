@@ -2,6 +2,7 @@
 Uruchomienie: python3 tests/e2e/e2e.py  (wymaga dist/ oraz opcjonalnie SOURCES_DIR z kopią ZAPASY)."""
 import asyncio, re, json, os, sys, time, threading, http.server, functools, tempfile, pathlib, math
 from playwright.async_api import async_playwright
+import look                                           # noqa: E402,F401  (D-127: wygląd w testach — LOOK)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fixtures
 
@@ -1545,13 +1546,17 @@ async def run_d113(pw, name, url, mobile):
     await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano')
     # Ustawienia: akcent zapisany per urządzenie i stosowany przed pierwszym renderem
     await pg.goto(url + '#/ustawienia'); await pg.wait_for_selector('.set-sec')
-    await pg.get_by_role('button', name='Bursztyn').click(); await pg.wait_for_timeout(200)
-    await pg.reload(); await pg.wait_for_selector('.set-sec')
-    ok(await pg.evaluate("document.documentElement.dataset.accent") == 'amber' and await pg.evaluate("localStorage.getItem('p2027.accent')") == 'amber',
-       f'{tag} Ustawienia: akcent zapamiętany i stosowany od startu')
-    v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia: dostępność {v[:2]}')
-    await pg.get_by_role('button', name='Indygo').click(); await pg.wait_for_timeout(200)
-    ok(await pg.evaluate("document.documentElement.hasAttribute('data-accent')") is False, f'{tag} Ustawienia: akcent domyślny bez atrybutu')
+    if look.HZ:   # w „Horyzoncie” kolor oznacza dziedzinę — bez wyboru akcentu (D-125)
+        ok(await pg.get_by_role('button', name='Bursztyn').count() == 0, f'{tag} Ustawienia: bez wyboru akcentu')
+        v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia: dostępność {v[:2]}')
+    else:
+        await pg.get_by_role('button', name='Bursztyn').click(); await pg.wait_for_timeout(200)
+        await pg.reload(); await pg.wait_for_selector('.set-sec')
+        ok(await pg.evaluate("document.documentElement.dataset.accent") == 'amber' and await pg.evaluate("localStorage.getItem('p2027.accent')") == 'amber',
+           f'{tag} Ustawienia: akcent zapamiętany i stosowany od startu')
+        v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia: dostępność {v[:2]}')
+        await pg.get_by_role('button', name='Indygo').click(); await pg.wait_for_timeout(200)
+        ok(await pg.evaluate("document.documentElement.hasAttribute('data-accent')") is False, f'{tag} Ustawienia: akcent domyślny bez atrybutu')
     # Zapasy: żadna ilość < 0 (K1), plakietki bez emoji, tryb zakupów
     await pg.goto(url + '#/zapasy'); await pg.wait_for_selector('.inv-item')
     vals = await pg.eval_on_selector_all('.inv-item input[type=number]', 'e => e.map(x => x.value).filter(v => v !== "")')
@@ -1719,7 +1724,8 @@ async def run_d110(pw, name, url, mobile):
     ok(h < 60, f'{tag} CFA: przełącznik „Widok” w jednym wierszu ({h:.0f} px)')
     if mobile:
         tb = await pg.evaluate("(() => { const r = document.querySelector('.tabs').getBoundingClientRect(); return [r.left, r.right, r.bottom, innerWidth, innerHeight]; })()")
-        ok(tb[0] >= 12 and tb[3] - tb[1] >= 12 and tb[4] - tb[2] >= 8, f'{tag} Pasek dolny pływa nad krawędzią ({tb})')
+        if look.HZ: ok(tb[0] == 0 and tb[1] == tb[3] and tb[2] == tb[4], f'{tag} Pasek dolny na całą szerokość, przy krawędzi (D-126: {tb})')
+        else: ok(tb[0] >= 12 and tb[3] - tb[1] >= 12 and tb[4] - tb[2] >= 8, f'{tag} Pasek dolny pływa nad krawędzią ({tb})')
         await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-plan-h')
         top = await pg.evaluate("document.getElementById('app').classList.contains('is-scrolled')")
         await pg.evaluate('scrollTo(0, 700)'); await pg.wait_for_timeout(400)
@@ -1866,7 +1872,11 @@ async def run_d114(pw, name, url, mobile):
     await pg.goto(url + '#/dieta'); await pg.wait_for_selector('.meal')
     lv = await pg.evaluate("[document.getElementById('live').hidden, document.querySelector('#live .lv-l')?.textContent, document.querySelector('#live .lv-v')?.textContent, document.documentElement.hasAttribute('data-live')]")
     want = await pg.evaluate("`${663 - new Date().getHours() * 60 - new Date().getMinutes()} min`")   # do 11:03 od bieżącej godziny zegara testu
-    ok(lv == [False, 'Czas własny', want, True], f'{tag} Pigułka: bieżący punkt planu w innym module ({lv})')
+    kaps = look.HZ and mobile   # D-126: na telefonie bieżący punkt pokazuje kapsuła „Dziś”, pigułka zostaje dla przerw i minutników
+    if kaps:
+        cap = await pg.inner_text('.tabs .hz-cap')
+        ok(lv[0] is True and cap.split() == ['Wolne', 'do', '11:03'], f'{tag} Kapsuła: bieżący punkt planu w innym module, bez pigułki ({cap!r}, {lv})')
+    else: ok(lv == [False, 'Czas własny', want, True], f'{tag} Pigułka: bieżący punkt planu w innym module ({lv})')
     await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-plan-h')
     ok(await pg.evaluate("document.getElementById('live').hidden") is True, f'{tag} Pigułka: ukryta w „Dziś” (punkt planu na tarczy)')
     # przerwa: odhaczenie serii w Treningu (dziś) → pigułka w innym module, +30 s, zakończenie; tytuł karty z odliczaniem
@@ -1881,7 +1891,8 @@ async def run_d114(pw, name, url, mobile):
     ok(rest_left(t2) - rest_left(t1) >= 28, f'{tag} Pigułka: +30 s ({t1} → {t2})')
     v = await axe_audit(pg); ok(not v, f'{tag} Pigułka (przerwa): dostępność {v[:2]}')
     await pg.get_by_role('button', name='Zakończ przerwę').click(); await pg.wait_for_timeout(150)
-    ok(await pg.inner_text('#live .lv-l') == 'Czas własny' and 'Przerwa' not in await pg.title(), f'{tag} Pigułka: zakończona przerwa — znów punkt planu')
+    po = await pg.evaluate("[document.getElementById('live').hidden, document.querySelector('#live .lv-l')?.textContent]")
+    ok((po[0] is True if kaps else po == [False, 'Czas własny']) and 'Przerwa' not in await pg.title(), f'{tag} Pigułka: zakończona przerwa — {"znika" if kaps else "znów punkt planu"} ({po})')
     await pg.goto(url + '#/trening?d=2026-12-09'); await pg.wait_for_selector('.ex')
     await pg.locator('.set:not(.set-h) .set-toggle').first.click(); await pg.wait_for_selector('.set-toggle[aria-pressed="true"]', state='detached')   # cofnięcie serii — czysty stan
     # --- Gest: przesunięcie wiersza dawki w prawo = przyjęte, w lewo = cofnięcie (telefon)
@@ -2092,14 +2103,15 @@ async def run_d114b(pw, name, url, mobile):
     await pg.goto(url + '#/ustawienia'); await pg.wait_for_selector('.set-tabs')
     await pg.get_by_label('Zakładka 4').select_option('zapasy'); await pg.wait_for_selector('.set-tabs')
     tabs = await pg.eval_on_selector_all('.tabs a', 'e => e.map(x => x.textContent.trim())')
-    ok(tabs == ['Dziś', 'Dieta', 'Trening', 'Zapasy', 'Więcej'], f'{tag} Pasek dolny: własny wybór zakładek ({tabs})')
+    ok(tabs[1:] == ['Dieta', 'Trening', 'Zapasy', 'Więcej'] and (look.HZ or tabs[0] == 'Dziś'), f'{tag} Pasek dolny: własny wybór zakładek ({tabs})')
     await pg.goto(url + '#/wiecej'); await pg.wait_for_selector('.more-list')
     more = await pg.eval_on_selector_all('.more-list a', 'e => e.map(x => x.textContent.trim())')
     ok('Zapasy' not in more and 'MPW' in more, f'{tag} Więcej: bez modułów z paska, z modułem zdjętym z paska')
     await pg.goto(url + '#/ustawienia'); await pg.wait_for_selector('.set-tabs')
     v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia (pasek, karty): dostępność {v[:2]}')
     await pg.get_by_role('button', name='Domyślne').click(); await pg.wait_for_timeout(150)
-    ok(await pg.eval_on_selector_all('.tabs a', 'e => e.map(x => x.textContent.trim())') == ['Dziś', 'Dieta', 'Trening', 'MPW', 'Więcej'], f'{tag} Pasek dolny: przywrócone domyślne')
+    tabs = await pg.eval_on_selector_all('.tabs a', 'e => e.map(x => x.textContent.trim())')
+    ok(tabs[1:] == ['Dieta', 'Trening', 'Nauka' if look.HZ else 'MPW', 'Więcej'] and (look.HZ or tabs[0] == 'Dziś'), f'{tag} Pasek dolny: przywrócone domyślne ({tabs})')
     await pg.get_by_role('checkbox', name='Meal prep').uncheck()
     await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-aside')
     cards = await pg.eval_on_selector_all('.dz-card h2', 'e => e.map(x => x.textContent)')
@@ -2171,7 +2183,7 @@ async def run_d124(pw, name, url, mobile):
     for m in ('mpw', 'cfa'):
         await pg.goto(url + f'#/{m}?v=dzien'); await pg.wait_for_selector('.cf-pace')
         c = await pg.evaluate("""[...document.querySelectorAll('.cf-pace > *')].map(e => { const r = e.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); })""")
-        ok(len(c) >= 3 and max(c) - min(c) <= 1 and await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{tag} {m}: znaczniki planu w jednym rzędzie ({c})')
+        ok(len(c) >= (2 if look.HZ else 3) and max(c) - min(c) <= 1 and await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{tag} {m}: znaczniki planu w jednym rzędzie ({c})')
         kolor[m] = await pg.eval_on_selector('.hero-tr .eyebrow', 'e => getComputedStyle(e).color')
     await pg.goto(url + '#/kalendarz'); await pg.wait_for_selector('.kl-legend .k-mpw')
     kal = await pg.evaluate("['mpw', 'cfa'].map(k => getComputedStyle(document.querySelector(`.kl-legend .k-${k}`)).backgroundColor)")
@@ -2179,7 +2191,8 @@ async def run_d124(pw, name, url, mobile):
     dz = await pg.evaluate("""(() => { const t = document.getElementById('dz-mpw-h').getBoundingClientRect(), s = document.querySelector('.dz-mpw-h .dz-more').getBoundingClientRect();
       return { ico: getComputedStyle(document.querySelector('.dz-mpw-h .ico')).color, wiersz: s.top < t.bottom && s.bottom > t.top && s.left > t.right }; })()""")
     ok(dz['wiersz'], f'{tag} Dziś: strzałka w wierszu tytułu „Nauka MPW”')
-    ok(kolor['mpw'] == dz['ico'] == kal[0] and kolor['cfa'] == kal[1] != kal[0], f'{tag} jeden kolor MPW w module, w „Dziś” i w Kalendarzu, inny niż CFA ({kolor}, {dz["ico"]}, {kal})')
+    # w „Horyzoncie” tekst ma jaśniejszy odcień dziedziny niż znak w legendzie (rampa --g0…--g4) — kontrast liczy horyzont.py
+    ok((kolor['mpw'] != kolor['cfa'] and kal[0] != kal[1]) if look.HZ else (kolor['mpw'] == dz['ico'] == kal[0] and kolor['cfa'] == kal[1] != kal[0]), f'{tag} jeden kolor MPW w module, w „Dziś” i w Kalendarzu, inny niż CFA ({kolor}, {dz["ico"]}, {kal})')
     # Suplementacja: odstęp między panelami a tabelą „Preparaty”
     await pg.goto(url + '#/suplementy'); await pg.wait_for_selector('.sp-cq')
     gap = await pg.evaluate("""(() => { const a = document.querySelector('.sp-cq'); let n = a.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling;

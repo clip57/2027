@@ -1,0 +1,41 @@
+/* Barwy. Kolor jest światłem: każda dziedzina ma rampę od nocy (g0) przez toń (g1) i nasycenie (g2) do światła (g3) i żaru (g4); gz to druga barwa nieba.
+   --k: barwa znaku danych (słupek, linia, kropka), sprawdzona na rozróżnialność także przy zaburzeniach widzenia barw. */
+:root{--tlo:#050508;--tlo2:#0f1017;--tlo3:#1d1f29;--tek:#f6f7fb;--tek2:#bcc0cd;--tek3:#9296a6;--li:rgb(255 255 255/.12);--li2:rgb(255 255 255/.3);--uw:#ffcd25;--gt:#fff;color-scheme:dark;
+  --m-mpw:#2a61fe;--m-cfa:#0fe1fe;--m-tre:#f62f04;--m-jed:#0ac65d;--m-daw:#ffcd25;--m-pra:#fd09bd;--m-stu:#c778fe;--m-egz:#f6f7fb;--m-neu:#7e8699;--m-sen:#5b5fd6}
+@media(color-gamut:p3){:root{--m-mpw:oklch(.57 .26 264.7);--m-cfa:oklch(.84 .16 211);--m-tre:oklch(.64 .26 32.5);--m-jed:oklch(.73 .23 150);--m-daw:oklch(.87 .19 88);--m-pra:oklch(.67 .3 344);--m-stu:oklch(.71 .22 309)}}
+[data-motyw=light]{--tlo:#f3f4f8;--tlo2:#fff;--tlo3:#e2e5ed;--tek:#0b0c14;--tek2:#434857;--tek3:#5b6072;--li:rgb(11 12 20/.13);--li2:rgb(11 12 20/.36);--uw:#0b0c14;--gt:#0b0c14;color-scheme:light;
+  --m-mpw:#0a17fd;--m-cfa:#0699df;--m-tre:#f22d04;--m-jed:#048e04;--m-daw:#ffc400;--m-pra:#fb09b6;--m-stu:#7f03c8;--m-egz:#0b0c14;--m-neu:#7c8294;--m-sen:#3b34c9}
+@media(color-gamut:p3){[data-motyw=light]{--m-mpw:oklch(.46 .312 264.8);--m-cfa:oklch(.651 .191 239.7);--m-tre:oklch(.619 .26 32);--m-jed:oklch(.561 .223 142.5);--m-daw:oklch(.86 .19 86);--m-pra:oklch(.659 .308 345.5);--m-stu:oklch(.478 .257 305)}}
+[data-dz]{--g0:#08090e;--g1:#191c26;--g2:#393f50;--g3:#9ba5b8;--g4:#ebeff4;--gz:#2b2a46;--k:var(--m-neu)}
+[data-dz=mpw]{--g0:#040222;--g1:#150079;--g2:#1d0dee;--g3:#447cfe;--g4:#cbe0ff;--gz:#5100a2}
+[data-dz=cfa]{--g0:#000b16;--g1:#00314d;--g2:#006b98;--g3:#06d4f4;--g4:#c8f9fe;--gz:#004396}
+[data-dz=tre]{--g0:#160003;--g1:#4f0013;--g2:#a2001f;--g3:#ff4f26;--g4:#ffdfb8;--gz:#820054}
+[data-dz=jed],[data-dz=zak]{--g0:#000d09;--g1:#003427;--g2:#006946;--g3:#05cf6b;--g4:#ceffbe;--gz:#005860}
+[data-dz=daw]{--g0:#160400;--g1:#511900;--g2:#9c4700;--g3:#ffb936;--g4:#fff2bf;--gz:#94001e}
+[data-dz=pra]{--g0:#120014;--g1:#490044;--g2:#9c0081;--g3:#ff4abd;--g4:#ffd4df;--gz:#55009e}
+[data-dz=stu]{--g0:#0b001f;--g1:#30006d;--g2:#6601cd;--g3:#bb7fff;--g4:#efe1ff;--gz:#0c2caa}
+[data-dz=egz]{--g0:#080811;--g1:#2a2c42;--g2:#5f5f84;--g3:#e7d6ab;--g4:#fcf9ea;--gz:#53347e}
+[data-dz=neu]{--g0:#08090e;--g1:#191c26;--g2:#393f50;--g3:#9ba5b8;--g4:#ebeff4;--gz:#2b2a46}
+[data-dz=sen]{--g0:#040318;--g1:#150b4b;--g2:#2f1c8b;--g3:#7880e5;--g4:#dde3ff;--gz:#3c086b}
+@media(color-gamut:p3){[data-dz=mpw]{--g0:oklch(0.13 0.07 277);--g1:oklch(0.27 0.176 272);--g2:oklch(0.44 0.29 267);--g3:oklch(0.62 0.219 264);--g4:oklch(0.9 0.053 258);--gz:oklch(0.38 0.216 295)}[data-dz=cfa]{--g0:oklch(0.14 0.04 236);--g1:oklch(0.3 0.09 240);--g2:oklch(0.5 0.14 236);--g3:oklch(0.8 0.15 214);--g4:oklch(0.95 0.05 204);--gz:oklch(0.4 0.15 258)}[data-dz=tre]{--g0:oklch(0.13 0.05 14);--g1:oklch(0.27 0.12 16);--g2:oklch(0.45 0.19 23);--g3:oklch(0.67 0.25 34);--g4:oklch(0.92 0.078 72);--gz:oklch(0.4 0.187 350)}[data-dz=jed],[data-dz=zak]{--g0:oklch(0.14 0.04 178);--g1:oklch(0.29 0.08 170);--g2:oklch(0.46 0.13 162);--g3:oklch(0.75 0.21 152);--g4:oklch(0.95 0.1 138);--gz:oklch(0.42 0.096 205)}[data-dz=daw]{--g0:oklch(0.14 0.04 42);--g1:oklch(0.3 0.09 42);--g2:oklch(0.5 0.14 50);--g3:oklch(0.83 0.17 78);--g4:oklch(0.96 0.08 96);--gz:oklch(0.42 0.17 22)}[data-dz=pra]{--g0:oklch(0.13 0.06 325);--g1:oklch(0.28 0.141 332);--g2:oklch(0.47 0.228 338);--g3:oklch(0.7 0.27 346);--g4:oklch(0.91 0.065 2);--gz:oklch(0.38 0.213 298)}[data-dz=stu]{--g0:oklch(0.13 0.07 295);--g1:oklch(0.28 0.16 292);--g2:oklch(0.45 0.25 294);--g3:oklch(0.71 0.2 304);--g4:oklch(0.93 0.047 306);--gz:oklch(0.38 0.2 265)}[data-dz=egz]{--g0:oklch(0.14 0.02 280);--g1:oklch(0.3 0.04 280);--g2:oklch(0.5 0.06 285);--g3:oklch(0.88 0.06 90);--g4:oklch(0.98 0.02 95);--gz:oklch(0.4 0.12 300)}[data-dz=neu]{--g0:oklch(0.14 0.012 275);--g1:oklch(0.23 0.02 272);--g2:oklch(0.37 0.03 270);--g3:oklch(0.72 0.03 265);--g4:oklch(0.95 0.008 260);--gz:oklch(0.3 0.05 285)}[data-dz=sen]{--g0:oklch(0.12 0.05 280);--g1:oklch(0.22 0.11 280);--g2:oklch(0.34 0.17 280);--g3:oklch(0.64 0.15 278);--g4:oklch(0.92 0.04 275);--gz:oklch(0.3 0.15 300)}}
+[data-dz=mpw]{--k:var(--m-mpw)}
+[data-dz=cfa]{--k:var(--m-cfa)}
+[data-dz=tre]{--k:var(--m-tre)}
+[data-dz=jed]{--k:var(--m-jed)}
+[data-dz=daw]{--k:var(--m-daw)}
+[data-dz=pra]{--k:var(--m-pra)}
+[data-dz=stu]{--k:var(--m-stu)}
+[data-dz=egz]{--k:var(--m-egz)}
+[data-dz=sen]{--k:var(--m-sen)}
+[data-dz=zak]{--k:var(--m-jed)}
+/* Trzy stany światła: zrobione świeci, zaplanowane jest ciemnym szkłem, teraz jest najjaśniejsze */
+[data-dz]{--kg:color-mix(in oklab,var(--g1) 72%,var(--g2));--ki:var(--g0);--ke:var(--k);
+  --zr:linear-gradient(to top in oklab,var(--g3),var(--g4) 92%);--zr-i:var(--g0);--pl:linear-gradient(to top in oklab,color-mix(in oklab,var(--g2) 82%,var(--g1)),var(--g1) 78%);--pl-i:#fff;--kr:color-mix(in oklab,var(--g3) 78%,transparent)}
+[data-motyw=light] [data-dz]{--kg:color-mix(in oklab,var(--g4) 82%,var(--g3));--ki:#fff;--zr:linear-gradient(to top in oklab,var(--g1),var(--g2) 70%);--zr-i:#fff;--pl:linear-gradient(to top in oklab,color-mix(in oklab,var(--g4) 82%,var(--g3)),color-mix(in oklab,var(--g4) 46%,#fff) 80%);--pl-i:var(--g1);--kr:color-mix(in oklab,var(--g2) 62%,transparent)}
+/* Na głębokim polu (nagłówek, płyta, skupienie, stojak) światło działa jednakowo w obu motywach */
+[data-motyw] :is(.mp,.pl,.sk,.sj,.sm,.scena,.sy,.scn),[data-motyw] :is(.mp,.pl,.sk,.sj,.sm,.scena,.sy,.scn) [data-dz],[data-motyw=dark] .is-ws [data-dz]{--tek:#fff;--tek2:rgb(255 255 255/.8);--tek3:rgb(255 255 255/.72);--li:rgb(255 255 255/.16);--li2:rgb(255 255 255/.34);--gt:#fff;--uw:#ffe08a;--ki:#fff;--pi:#fff;--po:var(--g0);--k-o:var(--g0);--kg:color-mix(in oklab,var(--g1) 60%,var(--g2));
+  --zr:linear-gradient(to top in oklab,var(--g3),var(--g4) 92%);--zr-i:var(--g0);--pl:linear-gradient(to top in oklab,color-mix(in oklab,var(--g2) 82%,var(--g1)),var(--g1) 78%);--pl-i:#fff;--kr:color-mix(in oklab,var(--g3) 78%,transparent);--tlo:var(--g0);--tlo2:rgb(255 255 255/.07);--tlo3:rgb(255 255 255/.12);color-scheme:dark}
+/* Postęp: s0 jeszcze przed Tobą, od s1 do s2 coraz jaśniej; na papierze coraz głębiej. --bl: blask przy linii, --ln: linia światła */
+[data-dz]{--s0:color-mix(in oklab,var(--g1) 55%,var(--g2));--s1:var(--g3);--s2:var(--g4);--bl:color-mix(in oklab,var(--g2) 40%,transparent);--ln:var(--g4)}
+[data-motyw=light] [data-dz]{--s0:color-mix(in oklab,var(--g4) 62%,var(--g3));--s1:color-mix(in oklab,var(--g2) 78%,var(--g3));--s2:var(--g1);--bl:color-mix(in oklab,var(--g3) 17%,transparent);--ln:var(--g2)}
+[data-motyw] :is(.mp,.pl,.sk,.sj,.sm,.scena,.sy,.scn),[data-motyw] :is(.mp,.pl,.sk,.sj,.sm,.scena,.sy,.scn) [data-dz],[data-motyw=dark] .is-ws [data-dz]{--s0:color-mix(in oklab,var(--g1) 45%,var(--g2));--s1:var(--g3);--s2:var(--g4);--bl:color-mix(in oklab,var(--g2) 40%,transparent);--ln:var(--g4)}

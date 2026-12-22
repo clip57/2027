@@ -3,6 +3,7 @@ walidują zakres, są widoczne zależnie od dnia, trafiają do Historii i są do
 import asyncio, datetime as dt, pathlib, sys
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
+import look                                           # noqa: E402,F401  (D-127: wygląd w testach — LOOK)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 URL = (ROOT / 'dist/single/2027.html').as_uri()

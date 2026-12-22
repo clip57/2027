@@ -5,7 +5,8 @@ Limity ustawione z zapasem względem pomiarów z 18.11.2026 (tabela w docs/RAPOR
 (np. podwojenie pakietu, start dłuższy o sekundy), a nie szum maszyny CI. Zmiana limitu = świadoma decyzja z opisem w raporcie.
 Dziennik syntetyczny (bez danych użytkownika, D-065): zdarzenia `setting` (odhaczone dawki) i `train.set` w jawnych datach.
 Pomiary w wariancie web (Chromium, 390 px, dotyk); start = od nawigacji do widocznego nagłówka „Dziś” (mediana z 3 prób)."""
-import asyncio, gzip, json, pathlib, statistics, sys, time
+import asyncio, gzip, json, os, pathlib, statistics, sys, time
+os.environ.setdefault('LOOK', 'horyzont')              # D-127: mierzony jest wygląd domyślny aplikacji
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from e2e import serve, at, ROOT                       # noqa: E402  (serwer i zegar testów E2E)
 from playwright.async_api import async_playwright      # noqa: E402

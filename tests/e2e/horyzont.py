@@ -87,18 +87,19 @@ async def run_kontrast(pw, w, theme):
     ok(not wide, f'{w} px {theme}: brak przewijania w poziomie ({wide})'); ok(not errs, f'{w} px {theme}: brak błędów w konsoli ({errs[:2]})')
 
 async def run_przelacznik(pw, w, engine='chromium'):
-    """Domyślnie obecny wygląd; przełącznik w Ustawieniach działa od razu, zostaje po przeładowaniu, wraca bez śladu; dane i układ bez zmian."""
+    """D-127: domyślnie „Horyzont”; przełącznik w Ustawieniach działa od razu, zostaje po przeładowaniu, wraca bez śladu; bez zdarzeń w dzienniku."""
     tag = f'przełącznik {w} px {engine}'
     b, pg, errs = await boot(pw, w, 'dark', at(2027, 1, 12, 7, 40), look=None, data=False, engine=engine)
     attr = lambda: pg.evaluate("[document.documentElement.dataset.look || null, document.querySelector('meta[name=theme-color]').content, getComputedStyle(document.body).fontFamily.split(',')[0].replace(/[\x22]/g, ''), document.documentElement.style.getPropertyValue('--hf')]")
-    a = await attr(); ok(a == [None, '#090a0d', 'Inter', ''], f'{tag}: bez wyboru działa obecny wygląd ({a})')
-    fonts = await pg.evaluate("[...document.fonts].filter(f => f.family.includes('Horyzont') && f.status !== 'unloaded').length"); ok(fonts == 0, f'{tag}: font „Horyzontu” nie jest pobierany w obecnym wyglądzie')
-    n0 = await pg.evaluate("new Promise(r => { const q = indexedDB.open('p2027'); q.onsuccess = () => { const c = q.result.transaction('events').objectStore('events').count(); c.onsuccess = () => { q.result.close(); r(c.result); }; }; })")
-    await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row')
-    ok(await pg.locator('.set-swatch').count() == 1, f'{tag}: wiersz „Akcent” w obecnym wyglądzie')
-    await pg.get_by_role('group', name='Styl').get_by_role('button', name='Horyzont').click(); await pg.wait_for_function("document.documentElement.dataset.look === 'horyzont'")
-    a = await attr(); ok(a[:3] == ['horyzont', '#050508', 'Horyzont Sans'] and 0 < float(a[3]) < .2, f'{tag}: „Horyzont” od razu — barwa paska, krój, światło rano po lewej ({a})')
-    ok(await pg.locator('.set-swatch').count() == 0, f'{tag}: bez wiersza „Akcent” (kolor tylko w danych)')
+    N = "new Promise(r => { const q = indexedDB.open('p2027'); q.onsuccess = () => { const c = q.result.transaction('events').objectStore('events').count(); c.onsuccess = () => { q.result.close(); r(c.result); }; }; })"
+    a = await attr(); ok(a[:3] == ['horyzont', '#050508', 'Horyzont Sans'] and 0 < float(a[3]) < .2, f'{tag}: bez wyboru działa „Horyzont” — barwa paska, krój, światło rano po lewej ({a})')
+    n0 = await pg.evaluate(N); await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row'); ok(await pg.locator('.set-swatch').count() == 0, f'{tag}: bez wiersza „Akcent” (kolor tylko w danych)')
+    pick = lambda name: pg.get_by_role('group', name='Styl').get_by_role('button', name=name).click()
+    await pick('Poprzedni'); await pg.wait_for_function('!document.documentElement.dataset.look'); a = await attr(); ok(a == [None, '#090a0d', 'Inter', ''], f'{tag}: „Poprzedni” od razu, bez śladu „Horyzontu” ({a})')
+    ok(await pg.locator('.set-swatch').count() == 1, f'{tag}: wiersz „Akcent” we wcześniejszym wyglądzie')
+    await pg.reload(); await pg.wait_for_selector('.set-row'); a = await attr(); ok(a[0] is None, f'{tag}: „Poprzedni” zostaje po przeładowaniu')
+    await pg.goto(URL + '#/dzis'); await pg.wait_for_selector('.dz-now-dial, .dz-dayface'); fonts = await pg.evaluate("[...document.fonts].filter(f => f.family.includes('Horyzont') && f.status !== 'unloaded').length"); ok(fonts == 0, f'{tag}: krój „Horyzontu” nie jest pobierany we wcześniejszym wyglądzie')
+    await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row'); await pick('Horyzont'); await pg.wait_for_function("document.documentElement.dataset.look === 'horyzont'"); a = await attr(); ok(a[:3] == ['horyzont', '#050508', 'Horyzont Sans'], f'{tag}: powrót do „Horyzontu” od razu ({a})')
     await pg.reload(); await pg.wait_for_selector('.set-row'); a = await attr(); ok(a[0] == 'horyzont', f'{tag}: wybór zostaje po przeładowaniu')
     head = await pg.evaluate("document.head.querySelector('script').textContent"); ok('data-look' in head and 'p2027.' in head, f'{tag}: wygląd ustawia skrypt w <head>, przed pierwszym rysowaniem')
     # niebo jest naprawdę narysowane: piksel tuż nad linią horyzontu ma barwę, u góry strony jest ciemno (oba silniki)
@@ -109,9 +110,7 @@ async def run_przelacznik(pw, w, engine='chromium'):
     await pg.goto(URL + '#/dzis'); await pg.wait_for_selector('.hz-scene .hz-tw'); rano = await pg.evaluate("['--n0', '--n3', '--hf'].map(k => document.documentElement.style.getPropertyValue(k))")
     await pg.clock.set_system_time(at(2027, 1, 12, 22, 0)); await pg.clock.run_for(31000); noc = await pg.evaluate("['--n0', '--n3', '--hf'].map(k => document.documentElement.style.getPropertyValue(k))")
     ok(rano[1] != noc[1] and float(noc[2]) > float(rano[2]) + .5, f'{tag}: niebo i światło idą za godziną bez przeładowania ({rano} → {noc})')
-    await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row'); await pg.get_by_role('group', name='Styl').get_by_role('button', name='Obecny').click()
-    await pg.wait_for_function('!document.documentElement.dataset.look'); a = await attr(); ok(a == [None, '#090a0d', 'Inter', ''], f'{tag}: powrót do obecnego wyglądu bez śladu ({a})')
-    n1 = await pg.evaluate("new Promise(r => { const q = indexedDB.open('p2027'); q.onsuccess = () => { const c = q.result.transaction('events').objectStore('events').count(); c.onsuccess = () => { q.result.close(); r(c.result); }; }; })")
+    n1 = await pg.evaluate(N)
     ok(n0 == n1, f'{tag}: przełączenie nie zapisuje zdarzeń ({n0} → {n1})'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
 # Elementy wychodzące poza tor i ucięte teksty: „Horyzont” (szerszy krój) nie może mieć ich więcej niż obecny wygląd na tym samym ekranie

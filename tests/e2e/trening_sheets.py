@@ -4,6 +4,7 @@ Uruchomienie: npm run build && python3 tests/e2e/trening_sheets.py   (kod wyjśc
 import asyncio, datetime as dt, json, pathlib, sys
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
+import look                                           # noqa: E402,F401  (D-127: wygląd w testach — LOOK)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 URL = (ROOT / 'dist/single/2027.html').as_uri()

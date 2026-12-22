@@ -1,5 +1,5 @@
 // D-125: niebo „Horyzontu” (src/ui/sky.js) — wysokość słońca dla Warszawy, wschody i zachody, barwy bez skoków, położenie światła;
-// wybór wyglądu (src/ui/prefs.js) — domyślnie obecny, nieznana wartość = obecny.
+// wybór wyglądu (src/ui/prefs.js) — D-127: domyślnie „Horyzont”, nieznana wartość = „Horyzont”.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -47,10 +47,10 @@ test('paintSky ustawia, a clearSky usuwa wszystkie zmienne', () => {
   paintSky(root, '2027-01-12', 460); assert.deepEqual([...set.keys()].sort(), ['--hf', '--m0', '--m1', '--m2', '--m3', '--n0', '--n1', '--n2', '--n3']); clearSky(root); assert.equal(set.size, 0);
 });
 
-test('wybór wyglądu: domyślnie obecny, nieznana wartość = obecny; ten sam klucz w skrypcie startowym', async () => {
+test('wybór wyglądu: domyślnie „Horyzont”, nieznana wartość = „Horyzont” (D-127); ten sam warunek w skrypcie startowym', async () => {
   const mem = new Map(); globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
   const p = await import('../../src/ui/prefs.js');
-  assert.equal(p.lookPref(), 'instrument'); assert.equal(p.isHoryzont(), false); mem.set('p2027.look', 'horyzont'); assert.equal(p.isHoryzont(), true); mem.set('p2027.look', 'cokolwiek'); assert.equal(p.lookPref(), 'instrument');
-  assert.deepEqual(p.LOOKS.map(l => l[0]), ['instrument', 'horyzont']);
-  const html = fs.readFileSync(new URL('../../src/index.html', import.meta.url), 'utf8'); assert.match(html, /g\("look"\)==="horyzont"/); assert.match(html, /"data-look","horyzont"/);
+  assert.equal(p.lookPref(), 'horyzont'); assert.equal(p.isHoryzont(), true); mem.set('p2027.look', 'instrument'); assert.equal(p.isHoryzont(), false); mem.set('p2027.look', 'cokolwiek'); assert.equal(p.lookPref(), 'horyzont');
+  assert.deepEqual(p.LOOKS.map(l => l[0]), ['horyzont', 'instrument']);
+  const html = fs.readFileSync(new URL('../../src/index.html', import.meta.url), 'utf8'); assert.match(html, /g\("look"\)!=="instrument"/); assert.match(html, /"data-look","horyzont"/);
 });

@@ -27,7 +27,7 @@ const SRC_SYNTAX = [
 ];
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'src/ui/icons.js', '**/__pycache__/**'] },
+  { ignores: ['docs/horyzont/prototyp/**', 'dist/**', 'node_modules/**', 'src/ui/icons.js', '**/__pycache__/**'] },
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },

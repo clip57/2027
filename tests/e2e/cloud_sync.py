@@ -11,6 +11,7 @@ publikowana CSP nie zawiera http://localhost.
 Uruchomienie: npm run e2e:cloud   (albo python3 tests/e2e/cloud_sync.py)"""
 import asyncio, time, os, pathlib, sys, threading, http.server, subprocess
 from playwright.async_api import async_playwright
+import look                                           # noqa: E402,F401  (D-127: wygląd w testach — LOOK)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fixtures
 from fake_supabase import FakeSupabase

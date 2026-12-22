@@ -6,6 +6,7 @@ D) przejście ze starego service workera (wersja obecnie zainstalowana na urząd
 Uruchomienie: SOURCES_DIR=… python3 tests/e2e/sync_update.py   (wymaga Playwright + Chromium; buduje dist/ kilka razy)."""
 import asyncio, json, os, pathlib, shutil, subprocess, sys, tempfile, threading, time, http.server, datetime as dt
 from playwright.async_api import async_playwright
+import look                                           # noqa: E402,F401  (D-127: wygląd w testach — LOOK)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fixtures
 

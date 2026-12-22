@@ -18,7 +18,7 @@ export function renderSettings(root, ctx) {
       h('div', { class: 'topline' }, h('span', { class: 'date' }, 'Wygląd i zachowanie na tym urządzeniu'))),
     h('section', { class: 'panel set-sec', 'aria-labelledby': 'set-look' }, h('h2', { id: 'set-look' }, icon('sun-medium', { size: 18 }), 'Wygląd'),
       // D-125: styl na tym urządzeniu; akcent dotyczy tylko obecnego wyglądu („Horyzont” ma kolor wyłącznie w danych i na niebie)
-      row('Styl', 'Horyzont — nowe kolory, krój pisma i światło. Układ ekranów i dane bez zmian, w każdej chwili można wrócić.',
+      row('Styl', '„Horyzont” ma nowy układ „Dziś” i dolnego paska. „Poprzedni” to wcześniejszy wygląd. Dane są te same, w każdej chwili można zmienić.',
         segmented('Styl', opt(LOOKS), lookPref(), v => { setLook(v); ctx.rerender(); })),
       row('Motyw', 'Ciemny, jasny albo zgodnie z systemem.', ctx.themeSwitch(false)),
       // D-114: głęboka czerń w motywie ciemnym (ekrany OLED — czarne tło, mniej światła i energii)
