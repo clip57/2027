@@ -1,12 +1,12 @@
 // D-126 („Horyzont”): wiersze planu — godzina, kafel (litera bloku albo ikona), nazwa, najważniejsze parametry i rozwijane szczegóły.
 import { h, fmt } from '../ui/dom.js';
-import { iconTile, nb, row, tile } from '../ui/hz.js';
+import { blend, iconTile, nb, row, tile } from '../ui/hz.js';
 import { setsGauge, spectrum } from '../ui/gauges.js';
 import { KIND_ICON } from '../ui/skyline.js';
 import { skyRange } from '../ui/sky.js';
 import { SRC } from '../core/data.js';
 import { dayShort, shortDate } from '../core/dates.js';
-import { minLabel, toMin } from '../core/calc/now.js';
+import { minLabel } from '../core/calc/now.js';
 import { spec } from './trening.js';
 import { amount, careList, careTitle, dosesText, doseList, ingredients, lastText, macros, n, planOf, sizeOf, stepList } from './dzis_hz_kit.js';
 import { details, modeText, reading, readingShort } from './dzis_hz_read.js';
@@ -50,7 +50,6 @@ export function pointRow(c, p) {
 
 /** Wiersze na wstędze nieba: pionowa linia ma barwę nieba o każdej godzinie tego dnia. @param {[number, () => HTMLElement][]} rows */
 export function ribbon(date, rows) {
-  return h('div', { class: 'hz-rows' }, rows.map(([m, f], i) => { const el = f(), next = rows[i + 1]?.[0] ?? Math.min(1439, m + 60), k = skyRange(date, Math.max(0, m), Math.max(0, next), 4);
-    for (const [z, j] of /** @type {[string, number][]} */ ([['--ws', 3], ['--w2', 2], ['--w1', 1], ['--w0', 0]])) el.style.setProperty(z, `linear-gradient(in oklab,${k.map(x => x[j]).join(',')})`); return el; }));
+  return h('div', { class: 'hz-rows is-sky' }, rows.map(([m, f], i) => { const el = f(), next = rows[i + 1]?.[0] ?? Math.min(1439, m + 60), k = skyRange(date, Math.max(0, m), Math.max(0, next), 4);
+    for (const [z, j] of /** @type {[string, number][]} */ ([['--ws', 3], ['--w2', 2], ['--w1', 1], ['--w0', 0]])) el.style.setProperty(z, blend('to bottom', k.map(x => x[j]))); return el; }));
 }
-export { toMin };

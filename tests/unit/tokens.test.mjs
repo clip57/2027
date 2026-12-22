@@ -163,8 +163,8 @@ test('Horyzont: kolory w gamucie sRGB, a w bloku szerokiej gamy — w Display P3
 
 test('Horyzont: rampa każdej dziedziny rośnie od nocy do żaru i jest wspólna dla sRGB i P3', () => {
   const rows = [...css.matchAll(/:root\[data-look="horyzont"\](\[data-(?:domain|mod)="\w+"\])[^{]*\{([^}]*--g0:[^}]*)\}/g)].map(m => [m[1], vars(m[2])]);
-  const names = rows.map(r => r[0]); assert.equal(rows.length, 14, names.join(' ')); assert.deepEqual(names.slice(0, 7), names.slice(7), 'te same dziedziny w obu gamach');
+  const names = rows.map(r => r[0]); assert.equal(rows.length, 22, names.join(' ')); assert.deepEqual(names.slice(0, 11), names.slice(11), 'te same dziedziny w obu gamach');
   for (const [n, v] of rows) { const L = ['--g0', '--g1', '--g2', '--g3', '--g4'].map(k => Number(v[k].match(/oklch\(([\d.]+)/)[1])); assert.ok(L.every((x, i) => !i || x > L[i - 1] + .07), `${n}: ${L}`); }
   // tekst na niebie: nadtytuł i nazwa na najciemniejszych stopniach (kontrast na gotowym obrazie mierzy tests/e2e/horyzont.py)
-  for (const [n, v] of rows.slice(0, 7)) assert.ok(ratio(hDark['--text'], v['--g1']) >= 7 && ratio(v['--g4'], v['--g1']) >= 7, `${n}: tekst na niebie`);
+  for (const [n, v] of rows.slice(0, 11)) assert.ok(ratio(hDark['--text'], v['--g1']) >= 7 && ratio(v['--g4'], v['--g1']) >= 7, `${n}: tekst na niebie`);
 });

@@ -27,9 +27,9 @@ const nameOf = q => (q.b ? `${planOf(q.b).name} ${q.b.blok}: ${q.name}` : cap(q.
 function frame(c, p, /** @type {Panel} */ o) {
   return h('section', { class: `hz-panel ${o.cls || ''}`.trim(), 'data-domain': o.domain, 'aria-labelledby': 'hz-now-h' },
     h('div', { class: 'hz-pl' }, h('div', { class: 'hz-pn' }, o.when || when(c, p), h('h2', { id: 'hz-now-h', class: String(o.title).length > 56 ? 'is-long' : null }, nb(o.title)), o.id?.filter(Boolean).length > 0 && h('p', { class: 'hz-pid' }, o.id.filter(Boolean).map((x, i) => (i ? h('span', {}, x) : h('strong', {}, x)))), o.sub && h('p', { class: 'hz-psub' }, o.sub)),
-      o.acts?.filter(Boolean).length > 0 && h('div', { class: 'hz-pa' }, o.acts)),
+      o.acts?.filter(Boolean).length > 0 && h('div', { class: 'hz-pa' }, o.acts), o.lists?.some?.(Boolean) && h('div', { class: 'hz-pd' }, o.lists)),
     (o.main || o.extra) && h('div', { class: 'hz-ps' }, o.main && h('div', { class: 'hz-pm' }, o.main), o.extra && h('div', { class: 'hz-px' }, o.extra)),
-    (o.lists || o.rest) && h('div', { class: 'hz-pr' }, o.lists, o.rest));
+    o.rest && h('div', { class: 'hz-pr' }, o.rest));
 }
 // Pora punktu: mały wiersz, bo najważniejsze jest to, co robisz. Minuty odświeżane w miejscu z zegarem widoku.
 function when(c, p, to = p.to, end = p.m1, word = 'zostało') {

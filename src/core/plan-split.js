@@ -8,21 +8,22 @@ export const DROP = {
   // zostają w pakiecie (nazwy kolidują z polami i tekstami w kodzie).
   cfa: {
     plan: [],
-    block: ['objetosc_zrodla', 'lm_2027', 'tom_i_rok', 'strony_pdf', 'strony_drukowane', 'liczba_stron', 'cwiczenia_2027', 'nowe_pytania',
-      'pytania_powtorkowe', 'liczba_powtorkowych', 'bloki_pierwszego_podejscia', 'pytania_mocka', 'minuty_egzaminacyjne', 'schweser',
-      'powiazane_bloki_mpw', 'dzial_cfa', 'komorka', 'minuty', 'zaleznosci', 'powroty', 'liczba_pytan', 'material', 'temat_kod'],
+    block: ['objetosc_zrodla', 'tom_i_rok', 'strony_pdf', 'strony_drukowane', 'liczba_stron', 'cwiczenia_2027', 'nowe_pytania',
+      'liczba_powtorkowych', 'bloki_pierwszego_podejscia', 'pytania_mocka', 'schweser',
+      'powiazane_bloki_mpw', 'dzial_cfa', 'komorka', 'minuty', 'liczba_pytan', 'material', 'temat_kod'],
   },
   // Plan MPW 2027 (D-123, MASTER_SCHEDULE_MPW_2027_FINAL.csv) — jak CFA
   mpw: {
     plan: [],
-    block: ['objetosc_zrodla', 'komorka', 'minuty', 'zaleznosci', 'powroty', 'liczba_pytan', 'material', 'temat_kod', 'kody_tematow',
-      'liczba_stron', 'strony_drukowane', 'strony_pdf', 'strony_zbioru', 'powiazane_bloki_cfa'],
+    block: ['objetosc_zrodla', 'komorka', 'minuty', 'liczba_pytan', 'material', 'temat_kod', 'kody_tematow',
+      'liczba_stron', 'strony_drukowane', 'strony_pdf', 'powiazane_bloki_cfa'],
   },
 };
 // Pola bloku wczytywane osobno (study.js — „Zadania bloku” w MPW i CFA): zadania i — od D-123 — wskazówka, kryterium ukończenia, pytanie kontrolne
 // i odsyłacze do materiałów. Część osobna: { nr: { pole: tekst } } (tylko pola niepuste).
 const TASK_FIELDS = ['zadania', 'wskazowka', 'kryterium_ukonczenia', 'pytanie_kontrolne', 'odsylacze_do_materialow'];
-export const LAZY = { mpw: TASK_FIELDS, cfa: TASK_FIELDS };
+// D-126 („Horyzont”): strony w zbiorze aktów, powiązania między blokami, moduły i czas egzaminacyjny — tylko do odczytu przez `taskExtras`.
+export const LAZY = { mpw: [...TASK_FIELDS, 'strony_zbioru', 'powroty', 'zaleznosci'], cfa: [...TASK_FIELDS, 'powroty', 'zaleznosci', 'lm_2027', 'pytania_powtorkowe', 'minuty_egzaminacyjne'] };
 export const PLAN_IDS = Object.keys(DROP);
 
 const omit = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
@@ -86,4 +87,12 @@ export function taskParts(t) {
       const web = /^https:\/\/[^\s]+$/.test(target.trim());
       return { label: label.trim(), href: web ? target.trim() : null, title: web ? target.trim() : fileTitle(target.trim()) };
     }) });
+}
+
+/** D-126: pozostałe szczegóły bloku z części osobnej. `collection` — strony w zbiorze aktów wg kodu aktu, `back`/`basis` — identyfikatory bloków,
+ *  do których ten blok wraca i na których się opiera, `review` — pytania powtórkowe, `minutes` — czas egzaminacyjny, `modules` — moduły programu CFA. */
+export function taskExtras(t) {
+  const x = t && typeof t === 'object' ? t : {}, ids = s => String(s || '').split(/[,|]\s*/).map(v => v.trim()).filter(Boolean);
+  return { collection: Object.fromEntries(String(x.strony_zbioru || '').split(' | ').map(v => v.match(/^(A\d+) (.+)$/)).filter(Boolean).map(m => [m[1], m[2]])),
+    back: ids(x.powroty), basis: ids(x.zaleznosci), review: String(x.pytania_powtorkowe || ''), minutes: Number(x.minuty_egzaminacyjne) || 0, modules: ids(x.lm_2027) };
 }

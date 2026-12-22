@@ -20,7 +20,8 @@ const ell = (cx, cy, rx, ry, rot = 0) => dir => s('ellipse', { cx: 50 + (cx - 50
 const poly = pts => dir => s('polygon', { points: pts.map(([x, y]) => `${50 + (x - 50) * dir},${y}`).join(' ') });
 const both = shape => [shape(1), shape(-1)];
 
-const FRONT = {
+// Funkcje: elementy powstają dopiero przy rysowaniu (moduł wczytuje się także w Node — testy, D-126)
+const FRONT = () => ({
   neck: [s('rect', { x: 45, y: 25, width: 10, height: 8, rx: 3 })],
   traps: [...both(poly([[44, 31], [36, 36], [44, 36]]))],
   shoulders: [...both(ell(32, 42, 7, 7.5))],
@@ -32,8 +33,8 @@ const FRONT = {
   adductors: [...both(ell(45.5, 116, 3.5, 13, -4))],
   quadriceps: [...both(ell(39, 128, 7, 21, 4))],
   calves: [...both(ell(40, 172, 4.2, 15))],
-};
-const BACK = {
+});
+const BACK = () => ({
   neck: [s('rect', { x: 45, y: 25, width: 10, height: 8, rx: 3 })],
   traps: [poly([[50, 28], [64, 38], [50, 62], [36, 38]])(1)],
   shoulders: [...both(ell(32, 42, 7, 7.5))],
@@ -47,7 +48,7 @@ const BACK = {
   adductors: [...both(ell(46, 120, 3, 11, -4))],
   hamstrings: [...both(ell(40, 132, 7, 19, 3))],
   calves: [...both(ell(40, 170, 5.5, 15))],
-};
+});
 
 // Sylwetka (tło)
 const silhouette = () => s('g', { class: 'bm-body' },
@@ -68,8 +69,8 @@ function figure(regions, active, label) {
 export function bodyMap({ primary = [], secondary = [] }, { size = 'md', title } = {}) {
   const svg = s('svg', { viewBox: '0 0 210 212', class: `bodymap bm-${size}`, role: 'img',
     'aria-label': title || `Mięśnie główne: ${primary.map(m => MUSCLE_PL[m] || m).join(', ') || 'brak'}; pomocnicze: ${secondary.map(m => MUSCLE_PL[m] || m).join(', ') || 'brak'}` });
-  const front = figure(FRONT, { primary, secondary }, 'przód');
-  const back = figure(BACK, { primary, secondary }, 'tył');
+  const front = figure(FRONT(), { primary, secondary }, 'przód');
+  const back = figure(BACK(), { primary, secondary }, 'tył');
   back.setAttribute('transform', 'translate(110 0)');
   svg.append(front, back);
   return svg;

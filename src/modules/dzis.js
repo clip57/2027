@@ -8,7 +8,9 @@ import { swipeRow } from '../ui/gestures.js';
 import { play, onChange } from '../ui/motion.js';
 import { checkBtn, markToggled } from '../ui/check.js';
 import { sfx } from '../ui/signal.js';
-import { hiddenCards } from '../ui/prefs.js';
+import { hiddenCards, isHoryzont } from '../ui/prefs.js';
+import { scales } from '../ui/hz.js';
+import { renderDzisHz } from './dzis_hz.js';
 import { sparkline, donut } from '../ui/charts.js';
 import { region, swap } from '../ui/patch.js';
 import { icon } from '../ui/icons.js';
@@ -181,7 +183,8 @@ function renderWeek(root, ctx, date) {
   add(root, h('header', { class: 'dz-head' },
     h('div', {}, h('h1', {}, 'Tydzień'),
       h('div', { class: 'topline' }, h('span', { class: 'date' }, spanDate(mon, sun)),
-        wTot > 0 && h('span', { class: 'chip wk-exec-sum' }, `wykonanie planu do dziś: ${pct((wDone / wTot) * 100)} (${ratio(wDone, wTot)})`))),
+        wTot > 0 && h('span', { class: 'chip wk-exec-sum' }, `wykonanie planu do dziś: ${pct((wDone / wTot) * 100)} (${ratio(wDone, wTot)})`)),
+      isHoryzont() && scales('week', date)),
     h('div', { class: 'row daynav' },
       mondayOf(PLAN_START) < mon && h('a', { class: 'btn dz-nav', href: wlink(addDays(mon, -7)), 'aria-label': 'Poprzedni tydzień' }, icon('chevron-left', { size: 18 }), h('span', {}, 'Poprzedni tydzień')),
       h('a', { class: 'btn dz-nav', href: `#/dzis${date === ctx.today ? '' : `?d=${date < PLAN_START ? PLAN_START : date}`}` }, 'Dzień'),
@@ -210,6 +213,7 @@ function renderWeek(root, ctx, date) {
 export function renderDzis(root, ctx) {
   const date = ctx.params.get('d') || ctx.today;
   if (ctx.params.get('v') === 'tydzien') return renderWeek(root, ctx, date);
+  if (isHoryzont()) return renderDzisHz(root, ctx);   // D-126: osobny widok stylu „Horyzont” (ten sam plan i dziennik)
   const r = resolveDay(date);
   // Dzień sprzed startu planu (D-088): bez planu dnia — tylko informacja i przejście do pierwszego dnia planu
   const nav = (n, label, ic) => h('a', { class: 'btn dz-nav', href: `#/dzis?d=${addDays(date, n)}`, 'aria-label': label }, n < 0 && icon(ic, { size: 18 }), h('span', {}, label), n > 0 && icon(ic, { size: 18 }));

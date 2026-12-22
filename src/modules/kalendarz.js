@@ -3,6 +3,8 @@
 // Tylko odczyt — bez nowych danych; na telefonie znaczniki kropkami, na komputerze krótkie opisy.
 import { h, add, plural } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { isHoryzont } from '../ui/prefs.js';
+import { scales } from '../ui/hz.js';
 import { resolveDay, PLAN_START, PLAN_END, PLAN_REAL_START } from '../core/resolver.js';
 import { SRC } from '../core/data.js';
 import { addDays, weekday, parse, longDate } from '../core/dates.js';
@@ -48,7 +50,8 @@ export function renderKalendarz(root, ctx) {
     h('header', { class: 'dz-head kl-head' },
       h('div', {}, h('h1', {}, 'Kalendarz'),
         h('div', { class: 'topline' }, h('span', { class: 'date' }, `Plan ${longDate(PLAN_REAL_START)} – ${longDate(PLAN_END)}`),
-          h('span', { class: 'chip' }, `${inPlanDays} ${plural(inPlanDays, 'dzień', 'dni', 'dni')} planu w miesiącu`))),
+          h('span', { class: 'chip' }, `${inPlanDays} ${plural(inPlanDays, 'dzień', 'dni', 'dni')} planu w miesiącu`)),
+        isHoryzont() && scales('month', sel || first)),
       h('div', { class: 'row daynav' },
         ym > FIRST && h('a', { class: 'btn dz-nav', href: link(nextMonth(ym, -1)), 'aria-label': 'Poprzedni miesiąc' }, icon('chevron-left', { size: 18 }), h('span', {}, 'Poprzedni')),
         ym !== clamp(today.slice(0, 7)) && h('a', { class: 'btn dz-nav', href: link(clamp(today.slice(0, 7))) }, 'Ten miesiąc'),

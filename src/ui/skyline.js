@@ -3,6 +3,7 @@
 // Wszystkie liczby z planu dnia: szerokość wieży to czas trwania, okna w wieży to strony, pytania albo serie, świecące — wykonane.
 import { h } from './dom.js';
 import { icon } from './icons.js';
+import { blend } from './hz.js';
 import { mix, skyColors, skyRange, sunAlt, sunTimes } from './sky.js';
 import { reduced } from './motion.js';
 
@@ -14,7 +15,7 @@ const QUIET = new Set(['home', 'free', 'work']);
 export const isQuiet = kind => QUIET.has(kind);
 
 /** Pas nieba z prawdziwych barw kolejnych chwil: trzy warstwy (środek, horyzont, zenit). */
-export const skyBand = cols => { const g = i => `linear-gradient(90deg in oklab,${cols.map(c => c[i]).join(',')})`; return h('div', { class: 'hz-band', 'aria-hidden': 'true' }, [1, 3, 0].map(i => h('i', { style: { background: g(i) } }))); };
+export const skyBand = cols => { const g = i => blend('90deg', cols.map(c => c[i])); return h('div', { class: 'hz-band', 'aria-hidden': 'true' }, [1, 3, 0].map(i => h('i', { style: { backgroundImage: g(i) } }))); };
 
 /**
  * @param {{ date: string, points: any[], doses: any[], scale: 'now'|'day', t: number, live: boolean, now: number, state: (p: any) => string, taken: (d: any) => boolean, windows: (p: any) => number,
@@ -22,7 +23,7 @@ export const skyBand = cols => { const g = i => `linear-gradient(90deg in oklab,
  */
 export function skyline(o) {
   const { date, points: P } = o, near = o.scale === 'now';
-  let W = Math.max(280, o.width), t = o.t;
+  let W = Math.max(280, o.width), t = o.t, picked = false;   // picked — punkt wskazany klawiaturą w dniu innym niż dziś
   const wide = () => W >= 760;
   const span = () => (near ? (W >= 1000 ? [t - 250, t + 450] : wide() ? [t - 180, t + 320] : [t - 118, t + 206]) : [wide() ? 400 : 405, 1440]);
   const X = m => { const [a, b] = span(); return (m - a) / (b - a) * W; };
@@ -62,7 +63,7 @@ export function skyline(o) {
     const { rise, set } = sunTimes(date), k = wide() ? 6.4 : 5.4, top = wide() ? 190 : 132, Y = m => top * (1 - Math.exp(-Math.max(0, sunAlt(date, m)) * k / top));
     const step = near || wide() ? 60 : 180, inView = q => q > 12 && q < W - 12, hours = []; for (let m = Math.ceil(a / step) * step; m <= b; m += step) if (inView(X(m))) hours.push(m);
     arc.replaceChildren(...Array.from({ length: Math.ceil((set - rise) / 15) }, (_, i) => rise + i * 15).filter(m => m > a && m < b).map(m => h('i', { style: { left: `${X(m).toFixed(1)}px`, bottom: `${Y(m).toFixed(1)}px` } })));
-    const showNow = near || o.live; sun.hidden = !day || !showNow; sun.style.left = `${x}px`; sun.style.bottom = `${Y(t)}px`;
+    const showNow = near || o.live || picked; sun.hidden = !day || !showNow; sun.style.left = `${x}px`; sun.style.bottom = `${Y(t)}px`;
     beam.style.left = needle.style.left = `${x}px`; needle.hidden = beam.hidden = !showNow; beam.classList.toggle('is-day', day);
     for (const w of towers) {
       const { p, el: e } = w, x0 = Math.max(near ? -60 : 0, X(p.m0)), x1 = Math.min(near ? W + 60 : W, X(near ? p.m1 : Math.min(p.m1, 1440))), wd = x1 - x0 - 2, cur = showNow && p.m0 <= t && t < p.m1;
@@ -87,7 +88,7 @@ export function skyline(o) {
     fit();
   }
   const lo = () => Math.min(P[0]?.m0 ?? 0, Math.max(0, Math.round(o.t)));
-  const set = m => { t = Math.max(lo(), Math.min(1439, Math.round(m))); draw(); };
+  const set = (m, pick = false) => { if (pick) picked = true; t = Math.max(lo(), Math.min(1439, Math.round(m))); draw(); };
   // Przejazd do wybranej chwili: pasek jedzie, a niebo zmienia się po drodze według położenia słońca (bez ruchu — od razu)
   function glide(from, to) {
     if (reduced()) return; const d0 = from + 0, start = to - Math.max(-300, Math.min(300, to - d0)), ms = 520 + Math.min(700, Math.abs(to - start) * 4), t0 = performance.now(); let on = true;
@@ -102,7 +103,7 @@ export function skyline(o) {
     if (!s.moved) { const m = s.span[0] + (e.clientX - rail.getBoundingClientRect().left) / W * (s.span[1] - s.span[0]), p = P.find(q => q.m0 <= m && m < q.m1); if (!p) return; t = o.live && p.m0 <= o.now && o.now < p.m1 ? o.now : p.m0; }
     o.onPick(t, false, s.t); };
   rail.addEventListener('pointerup', end); rail.addEventListener('pointercancel', end);
-  rail.addEventListener('keydown', e => { const i = P.findIndex(p => p.m0 <= t && t < p.m1), n = { ArrowRight: i + 1, ArrowUp: i + 1, ArrowLeft: i - 1, ArrowDown: i - 1, Home: 0, End: P.length - 1 }[e.key]; if (n == null || !P[n]) return; e.preventDefault(); o.onPick(P[n].m0, true, t); });
+  rail.addEventListener('keydown', e => { if (!near && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.onPick(t, false, t); return; } const i = P.findIndex(p => p.m0 <= t && t < p.m1), n = { ArrowRight: i + 1, ArrowUp: i + 1, ArrowLeft: i - 1, ArrowDown: i - 1, Home: 0, End: P.length - 1 }[e.key]; if (n == null || !P[n]) return; e.preventDefault(); o.onPick(P[n].m0, true, t); });
   size(); draw();
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const w = el.clientWidth; if (!w || Math.abs(w - W) < 1) return; W = w; size(); draw(); }) : null; ro?.observe(el);
   globalThis.document?.fonts?.ready?.then(fit);

@@ -77,8 +77,8 @@
     transition: filter var(--dur-1) var(--ease), transform var(--dur-2) var(--ease-spring); }
   :is(button, .btn).primary:hover:not(:disabled), .fx-go:hover, .pg-start:hover, .sp-take:hover { background: var(--cta); filter: brightness(1.08); }
   :is(button, .btn).primary .ico, .actions .zp-act.primary .ico { color: inherit; }
-  :is(button, .btn):not(.primary, .fx-go, .pg-start, .sp-take, .toast-act, .danger, .ghost, .ck, .seg-b, .ts-b, .fx-nav, .set-toggle, .dose-ck, .chip-b, .pill-b, .counter, .tb-icon, .gs-open, .side-toggle, .fx-undo) { background-color: var(--btn); border-color: var(--veil); box-shadow: var(--rim); }
-  :is(button, .btn):not(.primary, .fx-go, .pg-start, .sp-take, .toast-act, .danger, .ghost, .ck, .seg-b, .ts-b, .fx-nav, .set-toggle, .dose-ck, .chip-b, .pill-b, .counter, .tb-icon, .gs-open, .side-toggle, .fx-undo):hover:not(:disabled) { background-color: var(--btn-hover); }
+  :is(button, .btn):not(.primary, .fx-go, .pg-start, .sp-take, .toast-act, .danger, .ghost, .ck, .seg-b, .ts-b, .fx-nav, .set-toggle, .dose-ck, .chip-b, .pill-b, .counter, .tb-icon, .gs-open, .side-toggle, .fx-undo, [class*="hz-"]) { background-color: var(--btn); border-color: var(--veil); box-shadow: var(--rim); }
+  :is(button, .btn):not(.primary, .fx-go, .pg-start, .sp-take, .toast-act, .danger, .ghost, .ck, .seg-b, .ts-b, .fx-nav, .set-toggle, .dose-ck, .chip-b, .pill-b, .counter, .tb-icon, .gs-open, .side-toggle, .fx-undo, [class*="hz-"]):hover:not(:disabled) { background-color: var(--btn-hover); }
   .quicklinks .ql, .actions .zp-act:not(.primary), .chip, .pills .pill-b, .chip-b, .counter, .dz-nav.btn.btn.btn, .dz-now .btn, .dz-dayface .btn { background-color: color-mix(in oklab, var(--bg) 46%, transparent); border-color: var(--veil); color: var(--text); }
   .quicklinks .ql .ico { color: var(--text-2); }
   .topline .chip { background: none; border-color: transparent; color: var(--text-2); }

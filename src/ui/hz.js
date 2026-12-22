@@ -3,9 +3,14 @@ import { h } from './dom.js';
 import { icon } from './icons.js';
 import { plain } from './text.js';
 import { checkBtn } from './check.js';
+import { today } from '../core/dates.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export const svg = (tag, attrs = {}, ...kids) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v != null && v !== false) n.setAttribute(k, String(v)); n.append(...kids.flat(9).filter(c => c != null && c !== false)); return n; };
+
+/** Przejście barw mieszane w OKLab, gdy przeglądarka to potrafi (w starszych — zwykłe przejście, bez pustego tła). */
+const OKLAB = !!globalThis.CSS?.supports?.('background', 'linear-gradient(90deg in oklab, red, blue)');
+export const blend = (dir, cols) => `linear-gradient(${dir}${OKLAB ? ' in oklab' : ''},${cols.join(',')})`;
 
 /** Tekst z planu do wyświetlenia: zapis liczb jak w całej aplikacji, bez rozrywania liczby od jednostki i bez wiszących jednoliterowych słów. */
 export const nb = t => plain(t).replace(/(^|[\s(„])([AaIiOoUuWwZz])\s/g, '$1$2\u00a0')
@@ -46,3 +51,9 @@ export function row(o) {
   return el;
 }
 export const openRows = new Set();
+
+/** Skale czasu „Horyzontu”: ta sama linia w czterech przybliżeniach. `cur` — wybrana skala, `date` — oglądany dzień. */
+export function scales(cur, date) {
+  const now = today(), l = [['now', 'Teraz', '#/dzis'], ['day', 'Dzień', date === now ? '#/dzis?s=dzien' : `#/dzis?d=${date}`], ['week', 'Tydzień', `#/dzis?v=tydzien&d=${date}`], ['month', 'Miesiąc', `#/kalendarz?m=${date.slice(0, 7)}`]];
+  return h('nav', { class: 'hz-scales', 'aria-label': 'Skala czasu' }, l.map(([id, name, href]) => h('a', { href, 'aria-current': id === cur ? 'page' : null }, name)));
+}

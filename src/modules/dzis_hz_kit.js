@@ -1,7 +1,7 @@
 // D-126 („Horyzont”, etap 2): stan widoku „Dziś” — plan dnia z resolvera, odhaczenia z dziennika i zapisy (te same zdarzenia co w modułach).
-import { fmt, plural } from '../ui/dom.js';
+import { h, fmt, plural } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { h } from '../ui/dom.js';
+import { swipeRow } from '../ui/gestures.js';
 import { markToggled } from '../ui/check.js';
 import { sfx } from '../ui/signal.js';
 import { nb, tile } from '../ui/hz.js';
@@ -98,7 +98,9 @@ export function model(ctx, date, peek = null) {
 }
 
 // ---- Listy odhaczane: dawki, kroki przygotowania, pielęgnacja — w panelu „Teraz” i w rozwiniętych wierszach
-const check = (c, o, li, body) => h('li', { class: li }, c.open ? tile(o) : h('span', { class: 'hz-tile is-icon', 'data-domain': o.domain, 'aria-hidden': 'true' }, o.letter || icon(o.ic, { size: 22 })), body);
+const check = (c, o, li, body) => { const el = h('li', { class: li }, c.open ? tile(o) : h('span', { class: 'hz-tile is-icon', 'data-domain': o.domain, 'aria-hidden': 'true' }, o.letter || icon(o.ic, { size: 22 })), body);
+  // gest: przesunięcie wiersza w prawo — wykonane, w lewo — cofnięcie (odpowiednik: kafel w wierszu)
+  return c.open ? swipeRow(el, o.on ? { left: { label: 'Cofnij', ic: 'undo-2', tone: 'neutral', run: o.onclick } } : { right: { label: 'Gotowe', ic: 'check', run: o.onclick } }) : el; };
 export const doseList = (c, l, form = false) => h('ul', { class: 'hz-doses', 'data-domain': 'care' }, l.map(d => { const on = c.taken(d), f = form && doseForm(d);
   return check(c, { key: doseKey(c.date, d), on, ic: 'pill', domain: 'care', aria: `${doseName(d)} ${d.label}, ${d.time}: ${on ? 'przyjęte' : 'do przyjęcia'}`, onclick: () => c.takeDoses([d]) }, on ? 'is-done' : null,
     [h('div', {}, h('b', {}, doseName(d)), f && h('span', {}, nb(f)), d.note && h('i', {}, nb(d.note))), h('strong', {}, nb(d.label))]); }));

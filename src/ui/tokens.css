@@ -194,6 +194,7 @@
 }
 :root[data-look="horyzont"][data-theme="dark"] {
   color-scheme: dark;
+  --floor-1: var(--bg); --foot: -1600px; --foot-r: 0px;
   --bg: oklch(0.117 0.0089 284.9); --surface: oklch(0.18 0.0145 278.5); --surface-2: oklch(0.2161 0.0199 275.8); --sunken: oklch(0.1509 0.0109 276.2);
   --text: oklch(0.9765 0.0054 275); --text-2: oklch(0.8302 0.0173 271.2); --muted: oklch(0.7069 0.024 271.9);
   --border: oklch(0.2668 0.0189 276.2); --border-strong: oklch(0.5465 0.0256 271.8);
@@ -212,6 +213,7 @@
   --veil: rgb(255 255 255 / .1); --veil-2: rgb(255 255 255 / .28); --veil-1: rgb(255 255 255 / .06);
 }
 @media (prefers-color-scheme: dark) { :root[data-look="horyzont"]:not([data-theme]) {
+  --floor-1: var(--bg); --foot: -1600px; --foot-r: 0px;
   color-scheme: dark;
   --bg: oklch(0.117 0.0089 284.9); --surface: oklch(0.18 0.0145 278.5); --surface-2: oklch(0.2161 0.0199 275.8); --sunken: oklch(0.1509 0.0109 276.2);
   --text: oklch(0.9765 0.0054 275); --text-2: oklch(0.8302 0.0173 271.2); --muted: oklch(0.7069 0.024 271.9);
@@ -241,7 +243,20 @@
 :root[data-look="horyzont"][data-domain="diet"], :root[data-look="horyzont"] [data-domain="diet"], :root[data-look="horyzont"][data-domain="prep"], :root[data-look="horyzont"] [data-domain="prep"] { --g0: oklch(0.1421 0.0266 175.7); --g1: oklch(0.2892 0.0569 170.5); --g2: oklch(0.4602 0.1013 161.8); --g3: oklch(0.7487 0.1962 152); --g4: oklch(0.9499 0.0992 138.1); --gz: oklch(0.4202 0.0718 205.5); }
 :root[data-look="horyzont"][data-domain="care"], :root[data-look="horyzont"] [data-domain="care"], :root[data-look="horyzont"][data-mod="suplementy"] { --g0: oklch(0.141 0.0399 45.6); --g1: oklch(0.2997 0.0907 41.8); --g2: oklch(0.4994 0.1321 50); --g3: oklch(0.8307 0.1577 78.1); --g4: oklch(0.9591 0.0669 95.4); --gz: oklch(0.421 0.1696 22); }
 :root[data-look="horyzont"][data-domain="regen"], :root[data-look="horyzont"] [data-domain="regen"] { --g0: oklch(0.1207 0.0494 279.5); --g1: oklch(0.2202 0.1095 279.6); --g2: oklch(0.3391 0.1697 280.1); --g3: oklch(0.6397 0.1499 277.8); --g4: oklch(0.9199 0.0386 276); --gz: oklch(0.2998 0.1497 300.3); }
+/* D-126: rodzaje punktów dnia bez własnego modułu — praca dyplomowa, studia, egzamin, dom i czas własny */
+:root[data-look="horyzont"][data-domain="thesis"], :root[data-look="horyzont"] [data-domain="thesis"] { --g0: oklch(0.1297 0.0607 324.9); --g1: oklch(0.2809 0.1269 331.8); --g2: oklch(0.47 0.2058 338.3); --g3: oklch(0.7001 0.2409 346.1); --g4: oklch(0.9096 0.0501 1.0); --gz: oklch(0.3812 0.2056 298.1); }
+:root[data-look="horyzont"][data-domain="studies"], :root[data-look="horyzont"] [data-domain="studies"] { --g0: oklch(0.129 0.0703 296.4); --g1: oklch(0.28 0.1566 291.8); --g2: oklch(0.4508 0.2484 294.1); --g3: oklch(0.7105 0.1867 303.7); --g4: oklch(0.9299 0.0428 306.6); --gz: oklch(0.3793 0.2005 265.0); }
+:root[data-look="horyzont"][data-domain="exam"], :root[data-look="horyzont"] [data-domain="exam"] { --g0: oklch(0.1397 0.0199 283.5); --g1: oklch(0.3015 0.0398 279.7); --g2: oklch(0.5004 0.0586 284.1); --g3: oklch(0.8793 0.0595 89.0); --g4: oklch(0.9804 0.02 97.5); --gz: oklch(0.4 0.1214 300.3); }
+:root[data-look="horyzont"][data-domain="home"], :root[data-look="horyzont"] [data-domain="home"] { --g0: oklch(0.1411 0.0112 275.2); --g1: oklch(0.228 0.02 271.7); --g2: oklch(0.3692 0.0304 269.7); --g3: oklch(0.7202 0.0299 263.4); --g4: oklch(0.9505 0.008 253.9); --gz: oklch(0.2999 0.0502 284.6); }
 :root[data-look="horyzont"][data-mod="dane"], :root[data-look="horyzont"][data-mod="wiecej"], :root[data-look="horyzont"][data-mod="ustawienia"] { --g0: oklch(0.1411 0.0112 275.2); --g1: oklch(0.228 0.02 271.7); --g2: oklch(0.3692 0.0304 269.7); --g3: oklch(0.7202 0.0299 263.4); --g4: oklch(0.9505 0.008 253.9); --gz: oklch(0.2999 0.0502 284.6); }
+/* D-126: widok „Dziś” — skala pisma odczytów, biel na niebie (scena jest ciemna w obu motywach), sposób mieszania barw w przejściach */
+:root[data-look="horyzont"] {
+  --z-text: .9375rem; --z-lead: 1.0625rem; --z-row: 1.125rem; --z-code: 1.25rem; --z-h2: 1.5rem; --z-title: 1.625rem; --z-now: 2rem; --z-read: 2.25rem; --z-num: 4.75rem;
+  --on: oklch(1 0 0); --on-2: rgb(255 255 255 / .87); --on-3: rgb(255 255 255 / .78); --on-l: rgb(255 255 255 / .16); --on-l2: rgb(255 255 255 / .34); --on-b: rgb(255 255 255 / .1); --on-s: rgb(0 0 0 / .36); --night: oklch(0.117 0.0089 284.9); --floor-1: var(--night); --foot: 0px; --foot-r: 26px; --row-2: var(--text-2);
+  --mix: ;
+}
+@media (min-width: 1000px) { :root[data-look="horyzont"] { --z-title: 2.625rem; --z-now: 2.5rem; --z-read: 2.375rem; --z-num: 5rem; } }
+@supports (background: linear-gradient(to top in oklab, red, blue)) { :root[data-look="horyzont"] { --mix: in oklab; } }
 /* Barwy pochodne rampy, wspólne dla motywów: --lum (1 ciemny, 0 jasny) wybiera stronę mieszania. Deklarowane także na elementach dziedziny
    ([data-domain]), bo podstawienie var(--g…) następuje tam, gdzie zapisana jest zmienna. Niebo: --k0 (zenit) … --k3 (horyzont), --k4 (światło),
    --k5 (źródło); --cta — przycisk główny jako źródło światła; --kicker — nadtytuł na niebie. */
@@ -271,6 +286,10 @@
 :root[data-look="horyzont"][data-domain="diet"], :root[data-look="horyzont"] [data-domain="diet"], :root[data-look="horyzont"][data-domain="prep"], :root[data-look="horyzont"] [data-domain="prep"] { --g0: oklch(0.14 0.04 178); --g1: oklch(0.29 0.08 170); --g2: oklch(0.46 0.13 162); --g3: oklch(0.75 0.21 152); --g4: oklch(0.95 0.1 138); --gz: oklch(0.42 0.096 205); }
 :root[data-look="horyzont"][data-domain="care"], :root[data-look="horyzont"] [data-domain="care"], :root[data-look="horyzont"][data-mod="suplementy"] { --g0: oklch(0.14 0.04 42); --g1: oklch(0.3 0.09 42); --g2: oklch(0.5 0.14 50); --g3: oklch(0.83 0.17 78); --g4: oklch(0.96 0.08 96); --gz: oklch(0.42 0.17 22); }
 :root[data-look="horyzont"][data-domain="regen"], :root[data-look="horyzont"] [data-domain="regen"] { --g0: oklch(0.12 0.05 280); --g1: oklch(0.22 0.11 280); --g2: oklch(0.34 0.17 280); --g3: oklch(0.64 0.15 278); --g4: oklch(0.92 0.04 275); --gz: oklch(0.3 0.15 300); }
+:root[data-look="horyzont"][data-domain="thesis"], :root[data-look="horyzont"] [data-domain="thesis"] { --g0: oklch(0.13 0.06 325); --g1: oklch(0.28 0.141 332); --g2: oklch(0.47 0.228 338); --g3: oklch(0.7 0.27 346); --g4: oklch(0.91 0.065 2); --gz: oklch(0.38 0.213 298); }
+:root[data-look="horyzont"][data-domain="studies"], :root[data-look="horyzont"] [data-domain="studies"] { --g0: oklch(0.13 0.07 295); --g1: oklch(0.28 0.16 292); --g2: oklch(0.45 0.25 294); --g3: oklch(0.71 0.2 304); --g4: oklch(0.93 0.047 306); --gz: oklch(0.38 0.2 265); }
+:root[data-look="horyzont"][data-domain="exam"], :root[data-look="horyzont"] [data-domain="exam"] { --g0: oklch(0.14 0.02 280); --g1: oklch(0.3 0.04 280); --g2: oklch(0.5 0.06 285); --g3: oklch(0.88 0.06 90); --g4: oklch(0.98 0.02 95); --gz: oklch(0.4 0.12 300); }
+:root[data-look="horyzont"][data-domain="home"], :root[data-look="horyzont"] [data-domain="home"] { --g0: oklch(0.14 0.012 275); --g1: oklch(0.23 0.02 272); --g2: oklch(0.37 0.03 270); --g3: oklch(0.72 0.03 265); --g4: oklch(0.95 0.008 260); --gz: oklch(0.3 0.05 285); }
 :root[data-look="horyzont"][data-mod="dane"], :root[data-look="horyzont"][data-mod="wiecej"], :root[data-look="horyzont"][data-mod="ustawienia"] { --g0: oklch(0.14 0.012 275); --g1: oklch(0.23 0.02 272); --g2: oklch(0.37 0.03 270); --g3: oklch(0.72 0.03 265); --g4: oklch(0.95 0.008 260); --gz: oklch(0.3 0.05 285); }
 }
 @media (color-gamut: p3) and (prefers-color-scheme: dark) { :root[data-look="horyzont"]:not([data-theme]) { --cfa: oklch(0.8 0.15 214); --mpw: oklch(0.64 0.205 264); --train: oklch(0.69 0.235 34); --regen: oklch(0.71 0.2 304); --care: oklch(0.83 0.17 78); --prep: oklch(0.75 0.21 152); --success: oklch(0.75 0.21 152); } }
