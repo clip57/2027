@@ -140,6 +140,11 @@ body.kbd .lv { display: none; }
   .lv-l, .lv-s { max-width: 260px; }
 }
 
+/* D-126: komunikat po akcji ma własne tło (dotąd przezroczyste — tekst nakładał się na treść), a „Cofnij” przyjmuje dotknięcie;
+   reszta obszaru komunikatów nadal go nie blokuje */
+.toast .banner:not(.warn, .err, .info) { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+.toast-act { pointer-events: auto; }
+
 /* ==========================================================================
    Tryb skupienia — Trening (modules/trening_focus.js): pełny ekran, bez nawigacji, jedna seria naraz
    ========================================================================== */

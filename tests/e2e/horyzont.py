@@ -20,22 +20,24 @@ SKY = ['00:30', '07:10', '07:40', '09:00', '12:00', '15:40', '16:15', '17:00', '
 # Teksty w kadrze: prostokąty wierszy, kolor (sRGB z płótna), krycie przodków, wielkość i grubość pisma
 TEXTS = r"""() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const c = cv.getContext('2d', { willReadFrequently: true }), memo = new Map();
   const rgb = s => { if (!memo.has(s)) { c.clearRect(0, 0, 1, 1); c.fillStyle = s; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; memo.set(s, [d[0], d[1], d[2], d[3] / 255]); } return memo.get(s); };
+  // widoczny wycinek: przodkowie z przewijaniem lub obcięciem (np. przewijana lista w pasku bocznym) — tekst poza nim nie jest na ekranie
+  const cuts = new Map(), cut = e => { if (!e || e === document.body) return [-1e9, 1e9]; if (!cuts.has(e)) { const [a, b] = cut(e.parentElement), s = getComputedStyle(e).overflowY, r = e.getBoundingClientRect(); cuts.set(e, s === 'visible' || e.classList.contains('app') || e.id === 'main' ? [a, b] : [Math.max(a, r.top), Math.min(b, r.bottom)]); } return cuts.get(e); };
   const out = [], w = document.createTreeWalker(document.querySelector('.app') || document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !e || e.closest('script,style,select,option,[hidden],button:disabled,.fx-nav,.skip-link,del,s')) continue;
     if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
     const s = getComputedStyle(e); if (s.clipPath !== 'none' || s.clip !== 'auto') continue;
     let op = 1; for (let p = e; p; p = p.parentElement) op *= Number(getComputedStyle(p).opacity);
     const svg = !!e.closest('svg'), col = rgb(svg ? s.fill : s.color), px = parseFloat(s.fontSize) * (svg ? e.getBoundingClientRect().height / (e.getBBox?.().height || 1e9) : 1), r = document.createRange(); r.selectNodeContents(n);
-    for (const q of r.getClientRects()) if (q.width > 3 && q.height > 5) { const L = Math.max(0, q.left), R = Math.min(innerWidth, q.right); if (R - L > 3) out.push([L, q.top + scrollY, R - L, q.height, ...col, op, px, Number(s.fontWeight), n.data.trim().slice(0, 34), e.className?.baseVal ?? e.className]); } }
+    for (const q of r.getClientRects()) if (q.width > 3 && q.height > 5) { const L = Math.max(0, q.left), R = Math.min(innerWidth, q.right); const [t0, t1] = cut(e); if (R - L > 3 && q.top + q.height / 2 > t0 && q.top + q.height / 2 < t1) out.push([L, q.top + scrollY, R - L, q.height, ...col, op, px, Number(s.fontWeight), n.data.trim().slice(0, 34), e.className?.baseVal ?? e.className]); } }
   return out; }"""
 HIDE = "html .app *, html .app *::before, html .app *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; } html .app svg text { fill: transparent !important; } html .app .ico { visibility: hidden !important; } .tabs, .lv, .toast, .appbar { display: none !important; }"
 lin = np.where(np.arange(256) / 255 <= .04045, np.arange(256) / 255 / 12.92, ((np.arange(256) / 255 + .055) / 1.055) ** 2.4)
 lum = lambda a: lin[a[..., 0]] * .2126 + lin[a[..., 1]] * .7152 + lin[a[..., 2]] * .0722
 
-async def contrast(pg, label, bad):
+async def contrast(pg, label, bad, css='.tabs, .lv, .toast, .appbar { display: none !important; }'):
     """Najgorszy kontrast (3. percentyl pikseli pod wierszem) każdego tekstu; próg WCAG AA: 4,5:1, duży tekst 3:1."""
     await pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity)", timeout=8000)
-    st = await pg.add_style_tag(content='.tabs, .lv, .toast, .appbar { display: none !important; } html { scroll-behavior: auto !important; }')
+    st = await pg.add_style_tag(content=css + ' html { scroll-behavior: auto !important; }')
     # położenia tekstów przed zrzutem i po nim muszą być te same — inaczej zrzut trafił na układ w trakcie zmiany (dane doładowane, wolna maszyna)
     items = await pg.evaluate(TEXTS)
     for _ in range(12):
@@ -104,7 +106,7 @@ async def run_przelacznik(pw, w, engine='chromium'):
     im = np.asarray(Image.open(io.BytesIO(await pg.screenshot(animations='disabled'))).convert('RGB')).astype(int); s = im.shape[1] / w; px = im[int(y * s) - 2, im.shape[1] - 3]
     ok(px[2] > 110 and px[2] > px[1] + 60, f'{tag}: niebo MPW przy horyzoncie jest nasycone ({px.tolist()})')
     # niebo „Dziś”: rano ciepły horyzont, w nocy ciemny; światło przesuwa się z godziną
-    await pg.goto(URL + '#/dzis'); await pg.wait_for_selector('.dz-now-dial'); rano = await pg.evaluate("['--n0', '--n3', '--hf'].map(k => document.documentElement.style.getPropertyValue(k))")
+    await pg.goto(URL + '#/dzis'); await pg.wait_for_selector('.hz-scene .hz-tw'); rano = await pg.evaluate("['--n0', '--n3', '--hf'].map(k => document.documentElement.style.getPropertyValue(k))")
     await pg.clock.set_system_time(at(2027, 1, 12, 22, 0)); await pg.clock.run_for(31000); noc = await pg.evaluate("['--n0', '--n3', '--hf'].map(k => document.documentElement.style.getPropertyValue(k))")
     ok(rano[1] != noc[1] and float(noc[2]) > float(rano[2]) + .5, f'{tag}: niebo i światło idą za godziną bez przeładowania ({rano} → {noc})')
     await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row'); await pg.get_by_role('group', name='Styl').get_by_role('button', name='Obecny').click()

@@ -20,7 +20,7 @@ function ruler(index, done, key, z, name, mini) {
   const n = m.max, st = new Uint8Array(n + 2); for (const x of m.l) { const v = done(x.nr) ? 2 : 1; for (let i = x.a; i <= x.c && i <= n; i++) st[i] = Math.max(st[i], v); }
   let ok = 0, all = 0; for (let i = 1; i <= n; i++) { if (st[i]) all++; if (st[i] === 2) ok++; }
   const G = []; for (let i = 1; i <= n;) { let j = i; while (j < n && st[j + 1] === st[i]) j++; G.push(`var(--rl-${st[i]}) ${((i - 1) / n * 100).toFixed(2)}% ${(j / n * 100).toFixed(2)}%`); i = j + 1; }
-  const el = h('span', { class: `hz-rl${mini ? ' is-mini' : ''}`, role: 'img', 'aria-label': `${name}: miejsce w źródle, za Tobą ${ok} z ${all}` }, h('u', { style: { background: `linear-gradient(90deg,${G.join(',')})` } }), z.map(([a, c]) => h('i', { style: { left: `${((a - 1) / n * 100).toFixed(2)}%`, width: `${((Math.min(c, n) - a + 1) / n * 100).toFixed(2)}%` } })));
+  const el = h('span', { class: `hz-rl${mini ? ' is-mini' : ''}`, role: 'img', 'aria-label': `${name}: miejsce w źródle, za Tobą ${ok} z ${all}` }, h('u', { style: { background: `linear-gradient(90deg,${G.join(',')})` } }), z.map(([a, c]) => h('i', { style: { left: `min(${((a - 1) / n * 100).toFixed(2)}%, 100% - 5px)`, width: `${((Math.min(c, n) - a + 1) / n * 100).toFixed(2)}%` } })));
   return { el, ok, all };
 }
 export const pageRuler = (index, done, w, mini = false) => { const g = mainPages(w); return g ? ruler(index, done, srcKey(w, g[0]), spans(g[1]), `Strony ${g[1]}`, mini) : null; };

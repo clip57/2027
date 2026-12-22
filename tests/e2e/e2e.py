@@ -762,6 +762,8 @@ async def run_audit_fixes(pw, name, url, mobile):
        f'{tag} komunikat poza przerysowywaną treścią')
     # D-113 (F-G5): komunikat po zapisie pozycji ma „Cofnij” — zostaje 10 s (bez akcji 6 s)
     ok(await pg.locator('#toast .toast-act').count() == 1, f'{tag} komunikat z „Cofnij” po zapisie pozycji')
+    hit = await pg.evaluate("(() => { const b = document.querySelector('#toast .toast-act'), r = b.getBoundingClientRect(); return [!!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.toast-act'), getComputedStyle(b.parentElement).backgroundColor]; })()")
+    ok(hit[0] and hit[1] not in ('rgba(0, 0, 0, 0)', 'transparent'), f'{tag} „Cofnij” w komunikacie przyjmuje dotknięcie, komunikat ma pełne tło ({hit}) — D-126')
     await pg.clock.fast_forward(7000); await pg.wait_for_timeout(300)
     ok(await pg.locator('#toast .banner').count() == 1, f'{tag} komunikat z akcją widoczny po 7 s')
     await pg.clock.fast_forward(4000); await pg.wait_for_timeout(300)

@@ -40,7 +40,10 @@ STATES = [('#/trening?d=2026-11-30', "document.querySelector('.set:not(.set-h) .
   ('#/pielegnacja?v=plan', "document.querySelector('.pg-edit').click()", 'okno edycji kroku'),
   ('#/pielegnacja?v=produkty', "document.querySelector('dialog')?.remove(); document.querySelector('.pg-prod-card button').click()", 'okno edycji produktu'),
   ('#/mpw?v=dzien&d=2026-12-21', "document.querySelector('.cfa-row .set-toggle').click(); document.querySelector('.cf-task summary').click()", 'odhaczony blok MPW i zadania'),
-  ('#/dzis?d=2026-12-21', "document.querySelector('.dz-mpw .set-toggle').click()", 'odhaczony blok MPW w „Dziś”')]
+  ('#/dzis?d=2026-12-21', "document.querySelector('.dz-mpw .set-toggle, .hz-next .ck[data-domain=mpw]').click()", 'odhaczony blok MPW w „Dziś”')]
+# D-126: stany układu „Horyzontu” (skala dnia, podgląd innego punktu z linii, rozwinięte wiersze) — poza obecnym wyglądem
+HZ_STATES = [('#/dzis?s=dzien', None, 'skala „Dzień”'), ('#/dzis', "document.getElementById('hz-rail').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))", 'podgląd następnego punktu'),
+  ('#/dzis', "document.querySelectorAll('.hz-next [aria-expanded=false]').forEach((e, i) => { if (i < 6) e.click(); })", 'rozwinięte wiersze planu'), ('#/dzis?s=dzien', "document.querySelector('.hz-next .ck[data-domain=care]').click()", 'odhaczona dawka w planie dnia')]
 # Stany zapasów: SYNTETYCZNA kopia (D-065) importowana przed audytem — statusy, paski zapasu, „Do kupienia”, ostrzeżenia w Diecie
 SYN = fixtures.write(fixtures.synthetic_zapasy(dt.date(2026, 9, 27))[0], 'zapasy_syntetyczne.json')
 CARE = fixtures.write(fixtures.synthetic_care_plan(), 'pielegnacja_syntetyczna.json')   # D-094: plan pielęgnacji z tekstami zastępczymi
@@ -63,7 +66,7 @@ async def main():
         await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano')
         await pg.set_input_files('input[type=file]', str(CARE)); await pg.wait_for_selector('dialog[open]')
         await pg.click('dialog >> text=Scal dane'); await pg.wait_for_timeout(600)
-        for r, action, label in [(r, None, '') for r in ROUTES] + STATES:
+        for r, action, label in [(r, None, '') for r in ROUTES] + (HZ_STATES if look == 'horyzont' else []) + STATES:
           await pg.goto((ROOT / 'dist/single/2027.html').as_uri() + r); await pg.wait_for_timeout(350)
           if action: await pg.evaluate(action); await pg.wait_for_timeout(400)
           # koniec animacji czasowych (przejście między ekranami, wejście okna — D-110); bez nieskończonych i sterowanych przewijaniem

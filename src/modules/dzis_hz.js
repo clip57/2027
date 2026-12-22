@@ -153,7 +153,7 @@ function tomorrow(c) {
 }
 
 // Niebo dnia bez punktów planu
-const emptySky = date => h('div', { class: 'hz-line is-day', style: { '--os': '0px' } }, h('div', { class: 'hz-sky', 'aria-hidden': 'true' }, skyBand(skyRange(date, 400, 1440, 46))));
+const emptySky = date => h('div', { class: 'hz-line is-day is-empty' }, h('div', { class: 'hz-sky', 'aria-hidden': 'true' }, skyBand(skyRange(date, 400, 1440, 46))));
 
 // Dzień poza planem: przed Dniem zero albo po końcu planu
 function outside(root, c) {

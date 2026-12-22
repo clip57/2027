@@ -78,8 +78,8 @@ jobs:
           python3 -m playwright install --with-deps webkit
       - name: Testy w WebKit (iPhone 390 px i Safari 1280 px, oba warianty, axe)
         run: npm run e2e:webkit
-      - name: Wygląd „Horyzont” w WebKit (D-125)
-        run: python3 tests/e2e/horyzont.py webkit
+      - name: Wygląd „Horyzont” w WebKit (D-125, D-126)
+        run: python3 tests/e2e/horyzont.py webkit && python3 tests/e2e/horyzont_dzis.py webkit
 
   # D-115 (T5): strażnik wizualny — zrzuty commitu bazowego i bieżącego na tej samej maszynie, różnice jako artefakt i w podsumowaniu.
   # Zmiana wyglądu jest zwykle zamierzona, więc różnice nie zatrzymują testów — chyba że opis commitu ma osobną linię „[wygląd bez zmian]”

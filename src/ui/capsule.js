@@ -7,7 +7,7 @@ import { resolveDay } from '../core/resolver.js';
 import { dayPoints, elapsed, pointNow } from '../core/calc/day-points.js';
 import { hhmmNow, toMin } from '../core/calc/now.js';
 
-const C = 2 * Math.PI * 15, SHORT = { train: 'Trening', shop: 'Zakupy', thesis: 'Pisanie', studies: 'Studia', exam: 'Egzamin', work: 'Praca', sleep: 'Sen', free: 'Czas własny' };
+const C = 2 * Math.PI * 15, SHORT = { train: 'Trening', shop: 'Zakupy', thesis: 'Pisanie', studies: 'Studia', exam: 'Egzamin', work: 'Praca', sleep: 'Sen', free: 'Wolne' };
 /** Krótka nazwa punktu — mieści się w kapsule. */
 export const shortName = p => p.b ? `${p.b.egzamin === 'MPW' ? 'MPW' : 'CFA'} ${p.b.blok}` : p.kind === 'meal' ? (p.prep != null && !p.meal ? 'Meal prep' : p.name.split(/[ ,]/)[0]) : SHORT[p.kind] || p.title.split(/[ ,]/)[0];
 

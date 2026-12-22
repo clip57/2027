@@ -24,7 +24,7 @@
     --peak: color-mix(in oklab, var(--g4) var(--L), var(--g2)); }
 
   /* ---------- Scena: niebo nad Warszawą, horyzont, ziemia w barwie zajęcia ---------- */
-  .hz-scene { position: relative; isolation: isolate; color: var(--on); --bleed: 0px; --floor: var(--floor-1); padding-bottom: 1px; clip-path: inset(-160px 0 var(--foot) calc(-1 * var(--bleed)) round 0 0 var(--foot-r) var(--foot-r)); }
+  .hz-scene { position: relative; isolation: isolate; color: var(--on); --bleed: 0px; --floor: var(--floor-1); padding-bottom: 1px; background-color: var(--floor); clip-path: inset(-160px 0 var(--foot) calc(-1 * var(--bleed)) round 0 0 var(--foot-r) var(--foot-r)); }
   :is(.hz-scene, .app:has(> .main.is-hz:not(.is-past)) > :is(.topbar, .appbar)) { --lum: 1; color-scheme: dark;
     --text: var(--on); --text-2: var(--on-2); --muted: var(--on-3); --border: var(--on-l); --border-strong: var(--on-l2); --veil: var(--on-l); --veil-1: var(--on-b); --veil-2: var(--on-l2); --surface: var(--on-b); --surface-2: var(--on-b); --sunken: var(--on-s); --btn: var(--on-b); --btn-hover: var(--on-l);
     --p-col: var(--p-on); --c-col: var(--c-on); --f-col: var(--f-on); --accent: var(--on); --accent-hi: var(--on); --accent-ink: var(--g0); }
@@ -63,7 +63,8 @@
   .hz-beam.is-day { opacity: .55; } .hz-line.is-day .hz-beam { height: 42px; } .hz-beam[hidden], .hz-needle[hidden] { display: none; }
   .hz-rail { position: relative; height: calc(var(--ww) + var(--os)); touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
   .hz-rail:focus-visible { outline: 3px solid var(--on); outline-offset: -3px; border-radius: var(--r-sm); z-index: 3; }
-  .hz-city { position: absolute; inset: 0 0 var(--os) 0; overflow: hidden; }
+  .hz-city { position: absolute; inset: 0 0 var(--os) 0; overflow: hidden; } .hz-line.is-day .hz-city { z-index: 3; }
+  .hz-line.is-empty { --os: 0px; padding-top: 132px; } .hz-line.is-empty .hz-band { mask: linear-gradient(to top, black 72px, color-mix(in srgb, black 16%, transparent) 150px); }
   .hz-tw { --h: 13%; position: absolute; bottom: 0; height: var(--h); display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 5px; overflow: hidden; border-radius: 3px 3px 0 0; padding: 7px 5px 0 calc(8px + var(--left, 0px)); font-size: var(--t-1); font-weight: 600; line-height: 1; white-space: nowrap; color: var(--on);
     background: linear-gradient(to top var(--mix), color-mix(in oklab, var(--g2) 46%, var(--g0)), color-mix(in oklab, var(--g1) 34%, var(--g0)) 58%); box-shadow: inset 0 1px 0 var(--edge), inset 1px 0 color-mix(in oklab, var(--on) 5%, transparent); }
   .hz-tw[hidden] { display: none; }
@@ -226,7 +227,7 @@
   /* ---------- Dolny pasek (telefon): kapsuła „Dziś” i cztery zakładki; w ciemnym motywie treść gaśnie pod paskiem, w jasnym pasek jest płytą ---------- */
   @media (max-width: 899px) {
     .tabs { left: 0; right: 0; bottom: 0; max-width: none; height: auto; margin: 0; gap: 0; align-items: center; padding: 26px max(10px, (100vw - 40rem) / 2) calc(8px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(to top, var(--bg) 66%, transparent); pointer-events: none; }
-    .tabs.has-cap { grid-template-columns: minmax(143px, 1.7fr) repeat(4, minmax(0, 1fr)); }
+    .tabs.has-cap { grid-template-columns: minmax(146px, 1.7fr) repeat(4, minmax(0, 1fr)); }
     .tabs a { pointer-events: auto; min-height: 56px; font-size: var(--t-1); font-weight: 520; font-stretch: 90%; } .tabs a[aria-current="page"] { font-weight: 660; }
     .tabs a[aria-current="page"]:not(.hz-cap)::before { inset: auto 50% 1px; left: calc(50% - 22px); right: calc(50% - 22px); }
     .tabs a.hz-cap { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 0 8px 0 7px; border-radius: 28px; color: var(--text-2); background: linear-gradient(to top, var(--surface-2), var(--surface)); box-shadow: inset 0 0 0 1px var(--veil-2); }
@@ -234,7 +235,7 @@
     .hz-cap-n { position: relative; flex: none; width: 42px; height: 42px; padding: 0; overflow: visible; } .hz-cap-n svg { position: absolute; inset: 0; width: 42px; height: 42px; }
     .hz-cap-n::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(70% 1.5px at 50% 64%, var(--on), transparent), radial-gradient(15px 11px at 50% 64% var(--mix), var(--on), color-mix(in oklab, var(--n3) 80%, transparent) 40%, transparent), linear-gradient(to bottom var(--mix), var(--n0) 6%, var(--n1) 34%, var(--n2) 54%, var(--n3) 64%, var(--g1) 64%, var(--g0)); }
     .hz-cap circle { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke: var(--veil-2); } .hz-cap circle.is-on { stroke: var(--text); transform: rotate(-90deg); transform-origin: 50% 50%; } .hz-cap circle[hidden] { display: none; }
-    .hz-cap-t { display: grid; min-width: 0; font-size: var(--t-1); font-weight: 480; font-stretch: 92%; line-height: 1.25; text-align: left; } .hz-cap-t b { overflow: hidden; text-overflow: ellipsis; font-size: var(--z-text); font-weight: 640; font-stretch: 98%; color: var(--text); } .hz-cap-t i { font-style: normal; }
+    .hz-cap-t { display: grid; min-width: 0; font-size: var(--t-1); font-weight: 480; font-stretch: 92%; line-height: 1.25; text-align: left; } .hz-cap-t b { overflow: hidden; text-overflow: ellipsis; font-size: var(--z-text); font-weight: 640; font-stretch: 92%; color: var(--text); } .hz-cap-t i { font-style: normal; }
     &[data-theme="light"] .tabs { padding-top: 9px; background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: 0 -1px 0 var(--veil), 0 -14px 34px -10px var(--on-s); pointer-events: auto; }
   }
   @media (max-width: 899px) and (prefers-color-scheme: light) { &:not([data-theme]) .tabs { padding-top: 9px; background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: 0 -1px 0 var(--veil), 0 -14px 34px -10px var(--on-s); pointer-events: auto; } }

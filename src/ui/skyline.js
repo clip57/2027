@@ -35,7 +35,7 @@ export function skyline(o) {
   const rail = h('div', { class: 'hz-rail', role: 'slider', tabindex: '0', 'aria-label': 'Punkt dnia', 'aria-orientation': 'horizontal' }, city, needle, rest);
   const el = h('div', { class: `hz-line is-${o.scale}` }, sky, rail);
   let band = null;
-  const size = () => { const w = wide(); el.style.setProperty('--ww', `${w ? 148 : near ? 96 : 104}px`); el.style.setProperty('--os', `${w ? 40 : near ? 34 : 62}px`); if (!near) { band?.remove(); band = skyBand(skyRange(date, ...span(), 46)); sky.prepend(band); } };
+  const size = () => { const w = wide(); el.style.setProperty('--ww', `${w ? 148 : near ? 96 : 104}px`); el.style.setProperty('--os', `${w ? 40 : near ? 34 : 70}px`); if (!near) { band?.remove(); band = skyBand(skyRange(date, ...span(), 46)); sky.prepend(band); } };
 
   const guess = (s, ic) => [...s].length * (wide() ? 8.2 : 7) + (ic ? 28 : 0) + 10;   // przybliżona szerokość podpisu; o tym, czy się mieści, decyduje pomiar w fit()
   const short = n => (/saun/i.test(n) ? 'Sauna' : n.split(' ')[0]);
