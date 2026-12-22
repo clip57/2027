@@ -142,7 +142,7 @@ function stock(c) {
 }
 function plans(c) {
   if (hiddenCards().has('plan')) return null; const l = ['mpw', 'cfa'].filter(id => (id === 'mpw' ? isTab(byId.mpw, c.date) : c.r.cfa.inPlan)).map(id => { const P = planOf({ egzamin: id === 'mpw' ? 'MPW' : 'CFA' }), z = total(P), k = c.st?.[P.fields.done]?.size || 0;
-    return h('a', { class: 'hz-plan', href: `#/${id}?v=plan`, 'data-domain': id }, h('span', {}, `Plan ${P.name}`), h('b', {}, pct(k / z * 100)), h('i', { class: 'hz-bar', 'aria-hidden': 'true' }, h('i', { style: { width: `${k / z * 100}%` } })), h('small', {}, `${k} z ${blocksText(z)}`)); });
+    return h('a', { class: 'hz-plan', href: `#/${id}?v=plan`, 'data-domain': id }, h('span', {}, `Plan ${P.name}`), h('b', {}, pct(k / z * 100)), h('i', { class: 'hz-bar', 'aria-hidden': 'true' }, h('i', { style: { width: `${k / z * 100}%` } })), h('small', {}, `${k} z ${n(z, 'bloku', 'bloków', 'bloków')}`)); });
   return l.length ? h('section', { class: 'hz-box', 'aria-labelledby': 'hz-plans-h' }, h('h2', { id: 'hz-plans-h' }, 'Plany nauki'), l) : null;
 }
 const activity = c => !hiddenCards().has('act') && h('section', { class: 'hz-box', 'aria-labelledby': 'hz-act-h', 'data-domain': 'train' }, h('h2', { id: 'hz-act-h' }, 'Aktywność treningowa'), activityGrid(c.ctx.store, c.ctx.today), link('Statystyki', '#/trening?v=stat', { ic: 'dumbbell', cls: 'is-small' }));

@@ -240,3 +240,14 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
   i spokojniejsze niż kalorie, dni i postęp (uwaga użytkownika).
 - **Dostępność:** tekst na niebie ma mocniejszy drugi plan (`--sky-2`), kontrast mierzony z pikseli (`tests/e2e/horyzont.py`); przy
   „Zwiększ kontrast”, w druku i przy kolorach wymuszonych niebo znika, a przy „Zmniejsz przezroczystość” pływające elementy są nieprzezroczyste.
+
+## C18. „Horyzont”, etap 2 — „Dziś” i dolny pasek (D-126, 22.12.2026)
+
+- **Jedna linia czasu zamiast kart:** czas biegnie od lewej do prawej, wieże to punkty planu, światło to „teraz”. Tarcza dnia zostaje w obecnym wyglądzie.
+- **Jeden duży odczyt:** w nauce strony, w treningu ćwiczenie z ciężarem i powtórzeniami, w posiłku kalorie. Minuty są małe (uwaga użytkownika), kalorie i postęp duże.
+- **Szczegóły od razu, nie za przyciskiem** (uwaga użytkownika do prototypu): strony, przepisy, zadania, RIR, przerwy i gramy widać bez rozwijania; pod rozwinięciem — wskazówki,
+  kryteria i materiały.
+- **Rysunek tylko z danych:** okna wież to strony, pytania lub serie; pasek stron pokazuje miejsce w książce; każdy rysunek ma opis słowny i liczbę obok.
+- **Scena ciemna także w jasnym motywie** — niebo i światło potrzebują tła; wiersze poniżej są jasne.
+- **Kapsuła zamiast ikony „Dziś”:** pokazuje porę dnia i upływ bieżącego punktu; w innych modułach zastępuje pigułkę ze slotem, więc nic nie jest pokazane dwa razy.
+- **„Nauka” zamiast dwóch pozycji:** jedna pozycja paska dla MPW i CFA, plan przełącza się w nagłówku.

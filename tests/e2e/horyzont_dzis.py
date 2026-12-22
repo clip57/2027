@@ -1,5 +1,5 @@
 """D-126 „Horyzont”, etap 2: „Dziś” (scena, panel „Teraz”, skale, plan dnia) i dolny pasek z kapsułą „Dziś” — działanie, zapisy, dostępność, kontrast z pikseli.
-Uruchomienie: python3 tests/e2e/horyzont_dzis.py [zapisy] [skale] [pasek] [obecny] [kontrast-390] [kontrast-1280]   (bez argumentów — wszystkie; po trzy przeglądarki naraz)
+Uruchomienie: python3 tests/e2e/horyzont_dzis.py [zapisy] [skale] [pasek] [obecny] [jezyk] [kontrast-390] [kontrast-1280]   (bez argumentów — wszystkie; po trzy przeglądarki naraz)
 albo `webkit` — zapisy, skale i pasek w silniku Safari. Dane syntetyczne; treść bloków porównywana z plikami planu, nie wpisana w test."""
 import asyncio, json, re, sys
 from horyzont import ROOT, URL, at, boot, contrast, ok, results
@@ -109,6 +109,25 @@ async def run_obecny(pw):
 
 STATES = [('16:52', 'dzis'), ('16:52', 'dzis?s=dzien'), ('07:30', 'dzis'), ('09:03', 'dzis'), ('12:00', 'dzis?s=dzien'), ('18:07', 'dzis'), ('18:25', 'dzis'), ('20:30', 'dzis?s=dzien'), ('23:20', 'dzis'), ('16:52', 'dzis?d=2027-01-10'), ('16:52', 'dzis?d=2027-01-16'), ('16:52', 'dzis?d=2026-11-20')]
 DAYS = [((2027, 1, 14), 15, 40), ((2027, 1, 16), 11, 0), ((2027, 2, 6), 9, 30), ((2027, 2, 13), 8, 20), ((2027, 3, 20), 11, 30), ((2027, 5, 13), 10, 0), ((2027, 6, 21), 10, 0), ((2027, 7, 6), 13, 0)]
+# Odmiana rzeczowników przy liczbie (1, 2–4, 5+, po „z”) i brak artefaktów w tekście „Dziś” — różne dni i pory, obie skale
+FORMS = [('blok', 'bloki', 'bloków', 'bloku'), ('krok', 'kroki', 'kroków', 'kroku'), ('seria', 'serie', 'serii', 'serii'), ('strona', 'strony', 'stron', 'strony'), ('pytanie', 'pytania', 'pytań', 'pytania'),
+         ('zadanie', 'zadania', 'zadań', 'zadania'), ('dawka', 'dawki', 'dawek', 'dawki'), ('pozycja', 'pozycje', 'pozycji', 'pozycji')]
+WORD = {f: F for F in FORMS for f in F}; NUM = re.compile(r'(?<![\d,.–/-])(z )?(\d+) (' + '|'.join(sorted(WORD, key=len, reverse=True)) + r')\b')
+def plural_errors(t):
+    out = []
+    for m in NUM.finditer(t):
+        k, F = int(m[2]), WORD[m[3]]; want = (F[3] if k == 1 else F[2]) if m[1] else F[0] if k == 1 else F[1] if k % 10 in (2, 3, 4) and k % 100 not in (12, 13, 14) else F[2]
+        if m[3] != want: out.append(m[0])
+    return out
+
+async def run_jezyk(pw):
+    tag = 'język 390 px'; b, pg, errs = await boot(pw, 390, 'dark', at(2027, 1, 12, 16, 52)); bad = []; k = 0
+    for d, h, m in [((2026, 12, 23), 9, 20), ((2027, 1, 9), 12, 0), ((2027, 1, 12), 7, 5), ((2027, 1, 12), 16, 52), ((2027, 1, 12), 18, 25), ((2027, 1, 14), 21, 30), ((2027, 2, 13), 8, 20), ((2027, 3, 20), 9, 0), ((2027, 5, 20), 18, 10), ((2027, 6, 21), 10, 0), ((2027, 9, 7), 20, 30)]:
+        for r in ('dzis', 'dzis?s=dzien'):
+            await clock(pg, d, h, m, r); await pg.wait_for_timeout(150); t = re.sub(r'[\u00a0\u202f]', ' ', await pg.evaluate("document.querySelector('main').innerText")); k += len(t)
+            bad += [f'{d} {h}:{m:02d} {r}: „{x}”' for x in plural_errors(t) + re.findall(r'.{0,20}\b(?:null|undefined|NaN|false|true)\b.{0,20}|\[object.{0,20}', t)]
+    ok(k > 60000 and not bad, f'{tag}: odmiana przy liczbach i brak artefaktów, {k} znaków w 11 dniach i porach ({bad[:6]})'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
+
 async def run_kontrast(pw, w, theme):
     b, pg, errs = await boot(pw, w, theme, at(2027, 1, 12, 16, 52)); bad, n, wide = [], 0, []
     async def one(label):
@@ -127,7 +146,7 @@ async def run_kontrast(pw, w, theme):
     for v in list(seen.values())[:30]: print('   ', v[0], f'(×{len(v)})' if len(v) > 1 else '')
     ok(not bad, f'„Dziś” {w} px {theme}: kontrast {n} wierszy tekstu z pikseli — poniżej progu: {len(bad)}'); ok(not wide, f'„Dziś” {w} px {theme}: brak przewijania w poziomie ({wide})'); ok(not errs, f'„Dziś” {w} px {theme}: brak błędów w konsoli ({errs[:2]})')
 
-PARTS = {'zapisy': lambda pw: [run_zapisy(pw, 390), run_zapisy(pw, 1280)], 'skale': lambda pw: [run_skale(pw, 390), run_skale(pw, 1280)], 'pasek': lambda pw: [run_pasek(pw)], 'obecny': lambda pw: [run_obecny(pw)],
+PARTS = {'zapisy': lambda pw: [run_zapisy(pw, 390), run_zapisy(pw, 1280)], 'skale': lambda pw: [run_skale(pw, 390), run_skale(pw, 1280)], 'pasek': lambda pw: [run_pasek(pw)], 'obecny': lambda pw: [run_obecny(pw)], 'jezyk': lambda pw: [run_jezyk(pw)],
   'kontrast-390': lambda pw: [run_kontrast(pw, 390, 'dark'), run_kontrast(pw, 390, 'light')], 'kontrast-1280': lambda pw: [run_kontrast(pw, 1280, 'dark'), run_kontrast(pw, 1280, 'light')],
   'webkit': lambda pw: [run_zapisy(pw, 390, 'webkit'), run_skale(pw, 390, 'webkit'), run_pasek(pw, 'webkit'), run_skale(pw, 1280, 'webkit')]}
 async def main():

@@ -14,6 +14,7 @@
 | System 3.0 „Precision” (D-113) | w `npm run e2e` — `run_d113` | Ustawienia (akcent zapamiętany od startu, axe), brak stanów ujemnych w Zapasach, tryb zakupów (grupy wg kategorii, odhaczenie zapisane po przeładowaniu, „Kupione” z inną ilością, „Cofnij”), szczegóły pozycji (wykres), dawki Suplementacja ↔ Dziś (bez dublowania nazw, D-041), podgląd dnia w Kalendarzu, wykres postępu i mapa wykonania CFA, licznik 53 min, ⌘K (lista poleceń, data → dzień), pasek górny, brak błędów JS | — |
 | Zapisy i układ (D-124) | w `npm run e2e` — `run_d124` | 32 widoki z danymi syntetycznymi: bez kropki dziesiętnej przed jednostką, „ %”, daty technicznej, emoji (tekst, `title`, `aria-label`, `placeholder`) i systemowego pola wyboru; nazwa na środku przełącznika; przyciski dni w jednym rzędzie z odstępem; znaczniki planu Nauki w jednym rzędzie; strzałka w wierszu „Nauka MPW”; jeden kolor MPW w module, „Dziś” i Kalendarzu; „52,5” w całości w trybie skupienia; wykresy Statystyk na szerokość kart | — |
 | „Horyzont” (D-125) | `npm run build && npm run e2e:horyzont` (części: `przelacznik`, `kontrast-390`, `kontrast-1280`, `miesci`, `webkit`) | przełącznik w Ustawieniach (domyślnie obecny, od razu, po przeładowaniu, powrót bez śladu, bez zdarzeń), krój pobierany dopiero po włączeniu, niebo narysowane i zależne od godziny, kontrast tekstu z pikseli (29 widoków i „Dziś” o 9 porach × 390/1280 px × 2 motywy), teksty mieszczą się jak w obecnym wyglądzie (375 px) | numpy, pillow; w CI: po a11y i w zadaniu WebKit |
+| „Dziś” i pasek w „Horyzoncie” (D-126) | `npm run build && python3 tests/e2e/horyzont_dzis.py [zapisy] [skale] [pasek] [obecny] [jezyk] [kontrast-390] [kontrast-1280]` albo `webkit` (część `npm run e2e:horyzont`) | zapisy z panelu i wierszy (blok, seria, dawka, krok, posiłek — porównane z plikami planu), linia dnia z klawiatury i dotyku, dni minione, przyszłe i poza planem, ukrywanie kart, kapsuła i „Nauka”, brak śladu w obecnym wyglądzie, odmiana przy liczbach w 11 dniach i porach, kontrast z pikseli | Chromium albo WebKit; numpy, pillow |
 | CI — „Testy 2027” | `.github/workflows/testy.yml` (push poza `main`, PR, wywołanie z `pages.yml`) | jednostkowe, `plan_check`, `verify_all --data-only`, budowa, `cfa_smoke`, E2E, a11y, Trening, `e2e:sync`, `e2e:cloud` — przed każdą publikacją na `main` (błąd zatrzymuje wdrożenie) | Python 3.12 + Playwright 1.56 (instalowane w CI) |
 | Trening: arkusze i dziennik sesji | `npm run build && npm run e2e:trening` | arkusze System kolana i Sauna (D-105); dziennik sesji (D-106; bez sekcji Kolano — D-111): zapis pól, zakres, przeładowanie, cofnięcie, sekcje wg dnia, Historia, axe — 390 ciemny / 1100 jasny | — |
 | Dostępność | `npm run build && npm run a11y` | (D-110: przed axe oczekiwanie na koniec animacji czasowych — wejście ekranu, okna; pomijane nieskończone i sterowane przewijaniem) axe-core WCAG 2.1 A/AA na 20 widokach + 7 stanach interakcji (`STATES`: odhaczona seria, blok CFA, krok Meal Prep, rozwinięte sekcje poradnika/Rekompozycji/Diety, okno techniki) × 390/1280 px × motyw jasny/ciemny (108 przebiegów) + przewijanie w poziomie | jw. |
@@ -23,6 +24,16 @@ dodatkowo `npm run e2e:sync`, jeśli zmiana dotyka `src/app.js`, `src/core/**`, 
 `npm run e2e:cloud`, jeśli dotyka `src/core/sync/**`, `src/core/storage/**`, `src/modules/dane*.js` albo `src/app.js`.
 
 ## 2. Wyniki regresji
+
+### D-126 — etap 2 „Horyzontu” (22.12.2026, konfiguracja B)
+| Zestaw | Wynik |
+|---|---|
+| `npm test` | 349 / 350 (1 pominięty — wymaga plików użytkownika) |
+| `npm run e2e` (obecny wygląd) | 1818 / 1818 |
+| `horyzont.py` / `horyzont_dzis.py` / oba w `webkit` | 37 / 37, 105 / 105, 24 / 24 i 70 / 70 |
+| `npm run a11y` (oba wyglądy) / `e2e:webkit` / `e2e:trening` / `cfa_smoke` | 0 naruszeń / 249 / 249 / 0 błędów / 0 błędów |
+| `npm run e2e:sync` / `e2e:cloud` / `budget` / `pdf:smoke` | 23 / 23 / 100 / 100 / 9 / 9 / poprawny |
+| Strażnik wizualny (obecny wygląd, baza `73601c3`) | 120 zrzutów, 0 różnic |
 
 ### D-125 — etap 1 „Horyzontu” (22.12.2026, konfiguracja B)
 | Zestaw | Wynik |

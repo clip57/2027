@@ -116,3 +116,11 @@ Tabela bez zmian. Część pułapek pilnują teraz automaty — nie trzeba ich p
 | Test zapisujący `localStorage` skryptem startowym na `file://` (D-125) | wartości ustawione potem przyciskiem giną po przeładowaniu (12 z 40) — usterka testu, nie aplikacji | zapis tylko raz (`sessionStorage` jako znacznik) albo przełączenie przyciskiem |
 | Narzędzie CI z datą sprzed Dnia zero i kodem błędu równym „są zmiany” (D-125) | strażnik wizualny od D-121 niczego nie porównywał, a świecił na zielono | daty narzędzi z planu; awaria narzędzia ma osobny kod i zatrzymuje zadanie |
 | Praca wielu godzin bez commita w kontenerze (D-125) | wymiana kontenera skasowała cały niezapisany etap | commit i push na gałąź roboczą, gdy tylko przechodzą budowa i testy jednostkowe |
+| Komunikat (`.toast`) z przyciskiem w warstwie z `pointer-events: none` (D-126) | „Cofnij” widać, ale dotknięcie przechodzi na wylot; test klikający przez skrypt tego nie wykrywa | `pointer-events: auto` na przycisku; w teście prawdziwe dotknięcie i `elementFromPoint` |
+| Zmienna CSS zdefiniowana przez samą siebie na tym samym elemencie (`--mix: … var(--mix)`) (D-126) | cykl — obie wartości nieważne, element traci kolor bez ostrzeżenia | nowa nazwa albo definicja na elemencie nadrzędnym |
+| Tekst jasny na gradiencie bez koloru bazowego w jasnym motywie (D-126) | axe liczy kontrast z tłem strony (51 fałszywych błędów), a przy braku gradientu tekst jest nieczytelny | `background-color` pod gradientem |
+| Pomiar kontrastu tekstu przewiniętego poza widok w przewijanym pojemniku (D-126) | fałszywe błędy (np. „Ustawienia” w panelu bocznym) | `contrast()` pomija tekst ucięty przez przodków (`cuts` w `horyzont.py`) |
+| Klawisz obsłużony w elemencie na końcu zakresu bez `preventDefault` (D-126) | strzałka na końcu linii dnia zmieniała datę globalnym skrótem | element zatrzymuje swoje klawisze zawsze, także na krańcach |
+| Element z `min-width` pozycjonowany procentem przy prawej krawędzi (D-126) | znacznik ostatnich stron ucięty przez maskę | `left: min(x%, 100% - szerokość)` |
+| `z ${blocksText(n)}` (D-126) | „0 z 394 bloki” | po „z” dopełniacz: `gen(n, 'bloku', 'bloków')`; pilnuje część `jezyk` w `horyzont_dzis.py` |
+| Budżet czasu startu mierzony razem z innymi testami (D-126) | 4856 ms zamiast ok. 2100–2600 ms | `npm run budget` zawsze osobno |
