@@ -10,15 +10,15 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const noComments = css => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const LEGACY = { 'src/ui/styles.css': 908, 'src/ui/system.css': 877, 'src/ui/precision.css': 447 };   // liczba linii po porządkach T1 (22.11.2026)
 
-test('T1: instrument.css — kolory wyłącznie z tokenów (bez #hex, rgb(), hsl(), oklch() wpisanych w regułę)', () => {
-  const css = noComments(read('src/ui/instrument.css'));
+for (const file of ['src/ui/instrument.css', 'src/ui/horyzont.css']) test(`T1: ${file.slice(7)} — kolory wyłącznie z tokenów (bez #hex, rgb(), hsl(), oklch() wpisanych w regułę)`, () => {
+  const css = noComments(read(file));
   const hits = [...css.matchAll(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/gi)].map(m => m[0]);
   assert.deepEqual(hits, [], 'kolor poza tokens.css');
 });
 
-test('T1: instrument.css — rozmiar pisma z tokenów (wyjątek: tekst w SVG w jednostkach rysunku)', () => {
+for (const file of ['src/ui/instrument.css', 'src/ui/horyzont.css']) test(`T1: ${file.slice(7)} — rozmiar pisma z tokenów (wyjątek: tekst w SVG w jednostkach rysunku)`, () => {
   const SVG_TEXT = ['.dl-lab text', '.ch-scrub-t'];   // <text> w SVG tarczy i wykresu — jednostki układu współrzędnych rysunku
-  const css = noComments(read('src/ui/instrument.css'));
+  const css = noComments(read(file));
   const bad = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sel = m[1].trim(), body = m[2];
@@ -43,9 +43,17 @@ test('T1: każda klasa z arkuszy jest tworzona przez kod lub dane (bez martwego 
   const code = walk('src').filter(f => (/\.(js|html|json)$/.test(f)) && !f.endsWith('icons.js')).map(read).join('\n');
   const dyn = new Set([...code.matchAll(/([a-z][a-z0-9-]*-)\$\{/g)].map(m => m[1]));   // klasy składane w szablonach (`mw-p-${…}`)
   const used = c => new RegExp(`(?<![\\w-])${c.replace(/[-]/g, '\\-')}(?![\\w-])`).test(code) || [...dyn].some(p => c.startsWith(p));
-  for (const f of ['src/ui/styles.css', 'src/ui/system.css', 'src/ui/precision.css', 'src/ui/instrument.css']) {
+  for (const f of ['src/ui/styles.css', 'src/ui/system.css', 'src/ui/precision.css', 'src/ui/instrument.css', 'src/ui/horyzont.css']) {
     const classes = new Set([...noComments(read(f)).replace(/url\([^)]*\)/g, '').matchAll(/\.([a-zA-Z][\w-]*)/g)].map(m => m[1]));
     const dead = [...classes].filter(c => !used(c));
     assert.deepEqual(dead, [], `${f}: klasy bez użycia w kodzie i danych`);
   }
+});
+
+test('D-125: horyzont.css działa wyłącznie z data-look="horyzont", bez animacji nieskończonych i bez zmian rozmieszczenia', () => {
+  const css = noComments(read('src/ui/horyzont.css')); let depth = 0, start = 0; const top = [];
+  for (let i = 0; i < css.length; i++) { if (css[i] === '{') { if (!depth++) top.push(css.slice(start, i).trim()); } else if (css[i] === '}' && !--depth) start = i + 1; }
+  assert.deepEqual(top.filter(s => s !== ':root[data-look="horyzont"]' && !s.startsWith('@media print')), []);
+  const print = css.slice(css.indexOf('@media print')); for (const m of print.matchAll(/([^{}]+)::(?:before|after)/g)) assert.ok(m[1].includes(':root[data-look="horyzont"]'), m[1]);
+  assert.ok(!/infinite|@keyframes/.test(css)); assert.ok(!/\b(display|order|flex-direction|grid-template[\w-]*|grid-area|float)\s*:/.test(css), 'etap 1 nie zmienia układu');
 });

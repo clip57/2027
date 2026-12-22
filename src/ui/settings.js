@@ -4,7 +4,7 @@ import { h, add } from './dom.js';
 import { checkInput } from './check.js';
 import { segmented } from './components.js';
 import { icon } from './icons.js';
-import { ACCENTS, DENSITIES, TEXT_SIZES, uiPref, setUiPref, soundOn, setSound, startPref, setStartPref, oledOn, setOled, sfxOn, setSfx, tabsPref, setTabsPref, DZ_CARDS, hiddenCards, setHiddenCards } from './prefs.js';
+import { LOOKS, lookPref, setLook, isHoryzont, ACCENTS, DENSITIES, TEXT_SIZES, uiPref, setUiPref, soundOn, setSound, startPref, setStartPref, oledOn, setOled, sfxOn, setSfx, tabsPref, setTabsPref, DZ_CARDS, hiddenCards, setHiddenCards } from './prefs.js';
 import { signal, unlockAudio, sfx } from './signal.js';
 
 const row = (title, hint, control) => h('div', { class: 'set-row' },
@@ -17,11 +17,14 @@ export function renderSettings(root, ctx) {
     h('header', { class: 'st-head' }, h('h1', {}, 'Ustawienia'),
       h('div', { class: 'topline' }, h('span', { class: 'date' }, 'Wygląd i zachowanie na tym urządzeniu'))),
     h('section', { class: 'panel set-sec', 'aria-labelledby': 'set-look' }, h('h2', { id: 'set-look' }, icon('sun-medium', { size: 18 }), 'Wygląd'),
+      // D-125: styl na tym urządzeniu; akcent dotyczy tylko obecnego wyglądu („Horyzont” ma kolor wyłącznie w danych i na niebie)
+      row('Styl', 'Horyzont — nowe kolory, krój pisma i światło. Układ ekranów i dane bez zmian, w każdej chwili można wrócić.',
+        segmented('Styl', opt(LOOKS), lookPref(), v => { setLook(v); ctx.rerender(); })),
       row('Motyw', 'Ciemny, jasny albo zgodnie z systemem.', ctx.themeSwitch(false)),
       // D-114: głęboka czerń w motywie ciemnym (ekrany OLED — czarne tło, mniej światła i energii)
       row('Głęboka czerń (OLED)', 'W motywie ciemnym tło całkowicie czarne — na ekranach OLED (iPhone) wygląda jak przyrząd i oszczędza energię.',
         segmented('Głęboka czerń', [{ value: 'on', label: 'Włączona' }, { value: 'off', label: 'Wyłączona' }], oledOn() ? 'on' : 'off', v => { setOled(v === 'on'); ctx.rerender(); })),
-      row('Akcent', 'Kolor przycisków, zaznaczeń i wskaźników.', h('div', { class: 'set-acc' }, pick('accent', ACCENTS),
+      !isHoryzont() && row('Akcent', 'Kolor przycisków, zaznaczeń i wskaźników.', h('div', { class: 'set-acc' }, pick('accent', ACCENTS),
         h('span', { class: 'set-swatch', 'aria-hidden': 'true' }))),
       row('Gęstość', 'Zwarta — mniejsze odstępy, więcej treści na ekranie.', pick('density', DENSITIES)),
       row('Rozmiar tekstu', 'Większy — cały interfejs o ok. 6% większy.', pick('text', TEXT_SIZES))),

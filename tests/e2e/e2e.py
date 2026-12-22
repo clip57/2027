@@ -1814,10 +1814,10 @@ async def run_d114(pw, name, url, mobile):
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     await pg.clock.install(time=at(2026, 12, 9, 10, 40))
-    # Arkusz stylów: dwie warstwy kaskady (legacy → instrument)
+    # Arkusz stylów: trzy warstwy kaskady (legacy → instrument → horyzont — D-125)
     await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-plan-h')
     layers = await pg.evaluate("[...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } }).filter(r => r.constructor.name === 'CSSLayerStatementRule').map(r => r.nameList.join(','))")
-    ok('legacy,instrument' in layers, f'{tag} Style: warstwy kaskady legacy → instrument ({layers})')
+    ok('legacy,instrument,horyzont' in layers, f'{tag} Style: warstwy kaskady legacy → instrument → horyzont ({layers})')
     # --- Tarcza dnia: 34 punkty planu, 6 minionych, bieżący „Czas własny” 10:10–11:03, w środku godzina i numer punktu
     dial = await pg.evaluate("""(() => { const k = document.querySelector('.dz-now [role=slider]'); return { n: document.querySelectorAll('.dz-now .dl-arc').length,
       past: document.querySelectorAll('.dz-now .dl-arc.is-past').length, now: document.querySelectorAll('.dz-now .dl-arc.is-now').length,

@@ -117,3 +117,54 @@ test('kolory OKLCH w gamucie sRGB', () => {
   }
   assert.deepEqual(out, []);
 });
+
+// ==========================================================================
+// D-125: wygląd „Horyzont” (data-look="horyzont") — te same nazwy tokenów i te same wymagania co w obecnym wyglądzie
+// ==========================================================================
+const HZ = ':root[data-look="horyzont"]';
+const hLight = vars(block(`${HZ} {`)), hDark = vars(block(`${HZ}[data-theme="dark"] {`)), hDarkSystem = vars(block(`${HZ}:not([data-theme]) {`));
+const hOled = vars(block(`${HZ}[data-oled][data-theme="dark"] {`)), hOledSystem = vars(block(`${HZ}[data-oled]:not([data-theme]) {`));
+const HTHEMES = [['jasny', { ...light, ...hLight }], ['ciemny', { ...light, ...dark, ...hLight, ...hDark }], ['OLED', { ...light, ...dark, ...oled, ...hLight, ...hDark, ...hOled }]];
+
+test('Horyzont: blok systemowy ciemny = ręczny ciemny (także OLED)', () => { assert.deepEqual(hDarkSystem, hDark); assert.deepEqual(hOledSystem, hOled); });
+
+test('Horyzont: każdy kolor obecnego wyglądu ma odpowiednik w obu motywach', () => {
+  const colors = Object.keys(light).filter(k => /^(#[0-9a-f]{3,8}|oklch\()/i.test(light[k]) && !/^--(blue|p-col)$/.test(k));
+  assert.deepEqual(colors.filter(k => !(k in hLight)), [], 'motyw jasny'); assert.deepEqual(colors.filter(k => !(k in hDark)), [], 'motyw ciemny');
+});
+
+for (const [name, theme] of HTHEMES) {
+  test(`Horyzont: kontrast par tokenów — ${name}`, () => {
+    const bad = PAIRS.map(([f, b, min]) => [f, b, min, ratio(theme[f], theme[b])]).filter(([, , min, r]) => r < min).map(([f, b, min, r]) => `${f} na ${b}: ${r.toFixed(2)} < ${min}`);
+    assert.deepEqual(bad, []);
+  });
+  test(`Horyzont: kolory danych rozróżnialne — ${name}`, () => {
+    const d = [['--mpw', '--cfa'], ['--mpw', '--regen'], ['--mpw', '--train'], ['--cfa', '--regen'], ['--train', '--care'], ['--success', '--warning'], ['--p-col', '--c-col'], ['--c-col', '--f-col'], ['--success', '--danger']]
+      .map(([a, b]) => [`${a} / ${b}`, Math.round(deltaE(theme[a], theme[b]) * 10) / 10]);
+    assert.deepEqual(d.filter(([, v]) => v < 12), []);
+  });
+}
+
+// Gamut: poza `@media (color-gamut: p3)` barwy mieszczą się w sRGB, w środku — w Display P3 (inaczej ekran przycina je do innego odcienia)
+const linear = (v, m) => { const [L, C, H] = v, h = (H * Math.PI) / 180, a = C * Math.cos(h), b = C * Math.sin(h);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s];
+  return m ? m.map(r => r.reduce((x, k, i) => x + k * rgb[i], 0)) : rgb; };
+const TO_P3 = [[0.8224621, 0.1775380, 0], [0.0331941, 0.9668058, 0], [0.0170827, 0.0723974, 0.9105199]];   // liniowe sRGB → liniowe Display P3 (D65)
+test('Horyzont: kolory w gamucie sRGB, a w bloku szerokiej gamy — w Display P3', () => {
+  const at = css.indexOf('@media (color-gamut: p3)'), from = css.indexOf(`${HZ} {`), end = css.indexOf('@supports (transition-timing-function', at), out = [];
+  assert.ok(from > 0 && at > from && end > at);
+  for (const [name, part, m] of [['sRGB', css.slice(from, at), null], ['P3', css.slice(at, end), TO_P3]]) {
+    const all = [...part.matchAll(/(--[\w-]+):\s*oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g)]; assert.ok(all.length > 60, `${name}: ${all.length} kolorów`);
+    for (const [, k, L, C, H] of all) if (linear([+L, +C, +H], m).some(x => x < -4 / 255 || x > 1 + 4 / 255)) out.push(`${name} ${k}: oklch(${L} ${C} ${H})`);
+  }
+  assert.deepEqual(out, []);
+});
+
+test('Horyzont: rampa każdej dziedziny rośnie od nocy do żaru i jest wspólna dla sRGB i P3', () => {
+  const rows = [...css.matchAll(/:root\[data-look="horyzont"\](\[data-(?:domain|mod)="\w+"\])[^{]*\{([^}]*--g0:[^}]*)\}/g)].map(m => [m[1], vars(m[2])]);
+  const names = rows.map(r => r[0]); assert.equal(rows.length, 14, names.join(' ')); assert.deepEqual(names.slice(0, 7), names.slice(7), 'te same dziedziny w obu gamach');
+  for (const [n, v] of rows) { const L = ['--g0', '--g1', '--g2', '--g3', '--g4'].map(k => Number(v[k].match(/oklch\(([\d.]+)/)[1])); assert.ok(L.every((x, i) => !i || x > L[i - 1] + .07), `${n}: ${L}`); }
+  // tekst na niebie: nadtytuł i nazwa na najciemniejszych stopniach (kontrast na gotowym obrazie mierzy tests/e2e/horyzont.py)
+  for (const [n, v] of rows.slice(0, 7)) assert.ok(ratio(hDark['--text'], v['--g1']) >= 7 && ratio(v['--g4'], v['--g1']) >= 7, `${n}: tekst na niebie`);
+});

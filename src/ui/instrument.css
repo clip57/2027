@@ -321,6 +321,8 @@ html[data-domain="prep"] { --mod: var(--warning); } html[data-domain="care"] { -
 .set-card { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; }
 .set-card input { width: 20px; height: 20px; }
 @media (min-width: 700px) { .set-tabs { grid-template-columns: repeat(4, minmax(0, 9rem)); } }
+/* D-125: opis wiersza ma zawsze co najmniej 14rem — szeroki zestaw pól („Karty w „Dziś””) ściskał go do jednej kolumny słów pod polami */
+@media (min-width: 700px) { .set-row { grid-template-columns: minmax(14rem, 1fr) auto; } }
 
 /* D-116: „Zadania bloku” (MPW i CFA) — cel dotykowy 44 px (WCAG 2.5.5; wcześniej 32 px w system.css) */
 .cf-task summary { min-height: 44px; }
@@ -727,7 +729,7 @@ a.chip.cf-other:hover { border-color: var(--border-strong); }
 }
 
 /* Ikony zamiast emoji w tekstach źródłowych (ui/text.js: rich) i w nagłówkach kart */
-.mk { vertical-align: -.18em; }
+.mk { display: inline-block; vertical-align: -.18em; }   /* D-125: ikona z tekstu źródłowego zostaje w wierszu (reguła ogólna ikon to display: block) */
 .mk-ok { color: var(--success); } .mk-no { color: var(--danger); } .mk-warn { color: var(--warning); }
 .lv-dot { display: inline-block; width: .7em; height: .7em; border-radius: var(--r-full); background: currentColor; }
 .lv-g { color: var(--success); } .lv-y { color: var(--warning); } .lv-r { color: var(--danger); }

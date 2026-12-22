@@ -1,4 +1,4 @@
-"""Podzbiór fontu Inter dla aplikacji (D-111) — odtwarzalny z jednego źródła.
+"""Podzbiory fontów aplikacji — Inter (D-111) i „Horyzont Sans” (D-125) — odtwarzalne z opublikowanych pakietów npm.
 
 Źródło: pakiet npm inter-ui@4.1.1 (Inter 4.001, OFL — public/fonts/OFL-Inter.txt), plik package/variable/InterVariable.woff2;
 suma SHA-256 pakietu sprawdzana przed użyciem. Oś „opsz” ustalona na 14 (jak w dotychczasowych plikach z Google Fonts — te same
@@ -15,10 +15,20 @@ Wynik (nazwy i podział bez zmian — tools/build.mjs bierze wszystkie pliki z p
   test tests/unit/fonts.test.mjs sprawdza, że każdy znak ze źródeł aplikacji jest w podzbiorze albo na tej liście.
 
 Znaki z selektorem emoji (U+FE0F, np. „⚠️”) zostają przy foncie systemowym, nawet gdy Inter ma ich czarno-biały glif.
-Uruchomienie: python3 tools/fonts.py [inter-ui-4.1.1.tgz]   (fonttools + brotli; bez argumentu pakiet pobiera `npm pack`)."""
+
+„Horyzont Sans” (wygląd „Horyzont”, D-125): podzbiór Mona Sans 2.000 z pakietu @fontsource-variable/mona-sans@5.3.1 (OFL —
+public/fonts/OFL-MonaSans.txt). Licencja zastrzega nazwę „Mona”, więc wersja zmieniona nosi własną nazwę. Osie: wdth 87,5–125
+(jeden krój w trzech szerokościach: tekst, nagłówki, duże liczby) i wght 400–800. Cyfry równej szerokości (tnum) mają w źródle
+przekreślone zero — kreska jest osobnym konturem i jest usuwana, żeby zero wyglądało tak samo we wszystkich liczbach.
+- public/fonts/horyzont-latin.woff2 — ASCII, znaki Latin-1 używane w tekstach, typografia; horyzont-latin-pl.woff2 — litery polskie
+  spoza Latin-1. Pozostałe znaki (strzałki, ≤ ≥, ✓ …) — z „Inter” (rodzina zapasowa w --font).
+
+Uruchomienie: python3 tools/fonts.py [inter-ui-4.1.1.tgz [fontsource-variable-mona-sans-5.3.1.tgz]]   (fonttools + brotli; bez
+argumentów pakiety pobiera `npm pack`)."""
 import hashlib, io, json, pathlib, re, subprocess, sys, tarfile, tempfile, unicodedata
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 from fontTools.varLib import instancer
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -33,6 +43,15 @@ FACES = ('inter-latin.woff2', 'inter-latin-ext.woff2', 'inter-display.woff2')
 # grubości 500–800; tylko znaki nagłówków i liczb (ASCII, Latin-1, polskie litery, typografia). Pozostałe znaki — z „Inter” (rodzina zapasowa).
 DISPLAY_OPSZ, DISPLAY_WGHT = 32, (500, 800)
 DISPLAY_CPS = set(range(0x20, 0x7F)) | set(range(0xA0, 0x100)) | {ord(c) for c in 'ĄąĆćĘęŁłŃńŚśŹźŻż–—‘’“”„…•·−→↑↓'}
+
+# D-125: „Horyzont Sans” = podzbiór Mona Sans pod własną nazwą
+MONA_PKG, MONA_SHA = '@fontsource-variable/mona-sans@5.3.1', '74394a44b776ea3dc418edd055b9354616cb8a8a333aff4a145140fb5743c9a9'
+MONA_NAME, MONA_WDTH, MONA_WGHT = 'Horyzont Sans', (87.5, 100, 125), (400, 400, 800)
+MONA_FACES = {   # plik wynikowy → (plik w pakiecie, znaki)
+    'horyzont-latin.woff2': ('package/files/mona-sans-latin-wdth-normal.woff2',
+                             set(range(0x20, 0x7F)) | {ord(c) for c in '\u00a0§«°±²³·»¼½ÄÉÓÖ×Üßàáâäçèéêëñóöü–—‘’“”„•…€™−'}),
+    'horyzont-latin-pl.woff2': ('package/files/mona-sans-latin-ext-wdth-normal.woff2', {ord(c) for c in 'ĄąĆćĘęŁłŃńŚśŹźŻż'}),
+}
 
 
 def used_text():
@@ -73,16 +92,21 @@ def face_rules(css):
     return rules
 
 
-def source_font(arg):
+def package(arg, pkg, want, members):
+    """Pliki `members` z pakietu npm (plik .tgz z argumentu albo `npm pack`), po sprawdzeniu sumy SHA-256 pakietu."""
     if arg: data = pathlib.Path(arg).read_bytes()
     else:
         with tempfile.TemporaryDirectory() as tmp:
-            subprocess.run(['npm', 'pack', PKG, '--pack-destination', tmp, '--silent'], check=True, stdout=subprocess.DEVNULL)
+            subprocess.run(['npm', 'pack', pkg, '--pack-destination', tmp, '--silent'], check=True, stdout=subprocess.DEVNULL)
             data = next(pathlib.Path(tmp).glob('*.tgz')).read_bytes()
     sha = hashlib.sha256(data).hexdigest()
-    if sha != PKG_SHA: sys.exit(f'Suma SHA-256 pakietu {PKG} nie zgadza się: {sha}')
+    if sha != want: sys.exit(f'Suma SHA-256 pakietu {pkg} nie zgadza się: {sha}')
     with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as tar:
-        font = TTFont(io.BytesIO(tar.extractfile(MEMBER).read()), recalcTimestamp=False)   # bez bieżącej daty — wynik powtarzalny
+        return [tar.extractfile(m).read() for m in members]
+
+
+def source_font(arg):
+    font = TTFont(io.BytesIO(package(arg, PKG, PKG_SHA, [MEMBER])[0]), recalcTimestamp=False)   # bez bieżącej daty — wynik powtarzalny
     # usWin z granic pełnego fontu (jak w plikach Google Fonts) — bez przycinania wysokich znaków w Windows; przeglądarki używają
     # metryk typo (USE_TYPO_METRICS), identycznych z dotychczasowymi
     font['OS/2'].usWinAscent, font['OS/2'].usWinDescent = font['head'].yMax, -font['head'].yMin
@@ -110,6 +134,38 @@ def write_subset(font, cps, path):
     return set(f.getBestCmap())
 
 
+def plain_zero(f, name='zero.tf'):
+    """Zero równej szerokości bez kreski: ostatni (osobny) kontur usunięty z obrysu i z odchyleń osi."""
+    g = f['glyf'][name]
+    if g.numberOfContours != 3: sys.exit(f'{name}: oczekiwane 3 kontury (owal, światło, kreska), są {g.numberOfContours}')
+    a, b = g.endPtsOfContours[1] + 1, g.endPtsOfContours[2] + 1
+    g.coordinates = GlyphCoordinates(list(g.coordinates)[:a]); g.flags = g.flags[:a]
+    g.endPtsOfContours, g.numberOfContours = g.endPtsOfContours[:2], 2
+    g.recalcBounds(f['glyf'])
+    for v in f['gvar'].variations.get(name, []): v.coordinates = v.coordinates[:a] + v.coordinates[b:]   # za punktami stoją 4 punkty metryk
+
+
+def rename(f, name):
+    """Własna nazwa (OFL: „Mona” to nazwa zastrzeżona); nota autorska i licencja bez zmian."""
+    ps = name.replace(' ', '')
+    for rec in f['name'].names:
+        new = {1: name, 3: f'{f["name"].getDebugName(5)};{ps}', 4: name, 6: ps, 16: name, 25: ps}.get(rec.nameID)
+        if new: rec.string = new
+
+
+def mona(arg, out):
+    got, version = {}, None
+    for (name, (_, cps)), data in zip(MONA_FACES.items(), package(arg, MONA_PKG, MONA_SHA, [m for m, _ in MONA_FACES.values()])):
+        f = instancer.instantiateVariableFont(TTFont(io.BytesIO(data), recalcTimestamp=False), {'wdth': MONA_WDTH, 'wght': MONA_WGHT})
+        if 'zero.tf' in f.getGlyphOrder(): plain_zero(f)
+        version = f['name'].getDebugName(5)
+        rename(f, MONA_NAME)
+        missing = cps - set(f.getBestCmap())
+        if missing: sys.exit(f'{name}: brak glifów {[hex(c) for c in sorted(missing)]}')
+        got[name] = write_subset(f, cps, out / name)
+    return got, version
+
+
 def main():
     var = source_font(sys.argv[1] if len(sys.argv) > 1 else None)
     font = instance(var, OPSZ)
@@ -117,7 +173,8 @@ def main():
     have = set(font.getBestCmap())
     css = TOKENS.read_text(encoding='utf8')
     rules = face_rules(css)
-    if set(rules) != set(FACES): sys.exit(f'tokens.css: oczekiwane reguły @font-face dla {FACES}, są {sorted(rules)}')
+    want = {*FACES, *MONA_FACES}
+    if set(rules) != want: sys.exit(f'tokens.css: oczekiwane reguły @font-face dla {sorted(want)}, są {sorted(rules)}')
     latin_range = parse_ranges(rules['inter-latin.woff2'][0])
     text = used_text()
     emoji = {ord(m.group(1)) for m in re.finditer(r'(.)️', text, re.S)}   # znak z selektorem emoji → font systemowy
@@ -129,23 +186,27 @@ def main():
     got = {'inter-latin.woff2': write_subset(font, latin, out / 'inter-latin.woff2'),
            'inter-latin-ext.woff2': write_subset(font, ext, out / 'inter-latin-ext.woff2'),
            'inter-display.woff2': write_subset(display, (DISPLAY_CPS & set(display.getBestCmap())) - emoji, out / 'inter-display.woff2')}
+    mona_got, mona_version = mona(sys.argv[2] if len(sys.argv) > 2 else None, out)
     # unicode-range reguły rozszerzonej = dokładnie zawartość pliku (bez spacji i U+0020 dokładanych przez fonttools)
     ext_range = fmt_ranges(got['inter-latin-ext.woff2'] - latin_range)
     disp_range = fmt_ranges(got['inter-display.woff2'] - {0x20} | {0x20})
     # zakresy w kolejności od końca pliku (zmiana długości tekstu nie przesuwa wcześniejszych położeń)
-    for name, rng in sorted([('inter-latin-ext.woff2', ext_range), ('inter-display.woff2', disp_range)], key=lambda x: -rules[x[0]][1][0]):
+    for name, rng in sorted([('inter-latin-ext.woff2', ext_range), ('inter-display.woff2', disp_range), *((n, fmt_ranges(c)) for n, c in mona_got.items())], key=lambda x: -rules[x[0]][1][0]):
         a, b = rules[name][1]
         css = css[:a] + rng + css[b:]
     TOKENS.write_text(css, encoding='utf8')
     covered = got['inter-latin.woff2'] | got['inter-latin-ext.woff2']
     fallback = ''.join(chr(cp) for cp in sorted(used - covered))
-    files = {n: {'sha256': hashlib.sha256((out / n).read_bytes()).hexdigest(), 'bytes': (out / n).stat().st_size,
-                 'chars': len(got[n]), 'ranges': fmt_ranges(got[n])} for n in FACES}
+    describe = lambda g: {n: {'sha256': hashlib.sha256((out / n).read_bytes()).hexdigest(), 'bytes': (out / n).stat().st_size,
+                              'chars': len(g[n]), 'ranges': fmt_ranges(g[n])} for n in g}
+    files, mona_files = describe(got), describe(mona_got)
     manifest = {'source': {'package': PKG, 'sha256': PKG_SHA, 'file': MEMBER, 'version': font['name'].getDebugName(5)},
                 'axes': {'opsz': OPSZ, 'wght': '100–900', 'display': {'opsz': DISPLAY_OPSZ, 'wght': f'{DISPLAY_WGHT[0]}–{DISPLAY_WGHT[1]}'}}, 'features': FEATURES, 'files': files,
-                'fallback': fallback, 'fallbackNote': 'znaki ze źródeł aplikacji wyświetlane fontem systemowym: emoji (także z U+FE0F) i znaki bez glifu w Inter'}
+                'fallback': fallback, 'fallbackNote': 'znaki ze źródeł aplikacji wyświetlane fontem systemowym: emoji (także z U+FE0F) i znaki bez glifu w Inter',
+                'horyzont': {'source': {'package': MONA_PKG, 'sha256': MONA_SHA, 'files': [m for m, _ in MONA_FACES.values()], 'version': mona_version}, 'name': MONA_NAME,
+                             'axes': {'wdth': f'{MONA_WDTH[0]}–{MONA_WDTH[2]}', 'wght': f'{MONA_WGHT[0]}–{MONA_WGHT[2]}'}, 'files': mona_files}}
     (ROOT / 'tools/fonts.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
-    for n in FACES: print(f'{n}: {files[n]["chars"]} znaków, {files[n]["bytes"]} B')
+    for n, x in {**files, **mona_files}.items(): print(f'{n}: {x["chars"]} znaków, {x["bytes"]} B')
     print(f'font systemowy: {len(fallback)} znaków; unicode-range (rozszerzony): {ext_range}')
 
 

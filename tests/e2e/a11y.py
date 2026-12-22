@@ -1,4 +1,5 @@
-"""Audyt dostępności (axe-core, WCAG 2.1 A/AA) i responsywności: wszystkie widoki i stany interakcji × 390/1280 px × motyw jasny/ciemny."""
+"""Audyt dostępności (axe-core, WCAG 2.1 A/AA) i responsywności: wszystkie widoki i stany interakcji × 390/1280 px × motyw jasny/ciemny.
+Argumenty (dowolne, bez nich — wszystko): instrument | horyzont (wygląd, D-125), 390 | 1280, light | dark, np. `python3 tests/e2e/a11y.py horyzont 390`."""
 import asyncio, json, os, pathlib, sys, collections, datetime as dt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fixtures
@@ -45,16 +46,17 @@ SYN = fixtures.write(fixtures.synthetic_zapasy(dt.date(2026, 9, 27))[0], 'zapasy
 CARE = fixtures.write(fixtures.synthetic_care_plan(), 'pielegnacja_syntetyczna.json')   # D-094: plan pielęgnacji z tekstami zastępczymi
 # Stały zegar: „dziś” ma trening (licznik przerwy) i zaległe bloki CFA i MPW — widoki zależne od daty są audytowane zawsze
 CLOCK = dt.datetime(2026, 11, 30, 10, 0, tzinfo=dt.timezone(dt.timedelta(hours=1)))   # poniedziałek 30.11 — UPPER 1, Faza 0 (D-121)
+ARGS = set(sys.argv[1:])
+pick = lambda all_: [x for x in all_ if str(x) in ARGS] or list(all_)
 async def main():
   found = collections.defaultdict(set); overflow = []
   async with async_playwright() as pw:
     b = await pw.chromium.launch()
-    for w in (390, 1280):
-      for scheme in ('light', 'dark'):
+    for look, w, scheme in [(k, w, s) for k in pick(('instrument', 'horyzont')) for w in pick((390, 1280)) for s in pick(('light', 'dark'))]:
         ctx = await b.new_context(viewport={'width': w, 'height': 844}, color_scheme=scheme, timezone_id='Europe/Warsaw')
         await ctx.clock.install(time=CLOCK)
         # motyw jawnie: 'dark' | 'light' (domyślny jest ciemny — bez tego oba przebiegi sprawdzałyby ten sam motyw)
-        await ctx.add_init_script(f"localStorage.setItem('p2027.theme', '{scheme}')")
+        await ctx.add_init_script(f"localStorage.setItem('p2027.theme', '{scheme}'); localStorage.setItem('p2027.look', '{look}')")
         pg = await ctx.new_page()
         await pg.goto((ROOT / 'dist/single/2027.html').as_uri() + '#/dane'); await pg.wait_for_selector('text=Stan zapisu')
         await pg.set_input_files('input[type=file]', str(SYN)); await pg.wait_for_selector('dialog[open]')
@@ -68,12 +70,12 @@ async def main():
           await pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.timeline !== document.timeline || a.effect?.getComputedTiming().iterations === Infinity)", timeout=15000)
           if label: r = f'{r} [{label}]'
           sw = await pg.evaluate('document.documentElement.scrollWidth')
-          if sw > w: overflow.append(f'{w}/{scheme} {r}: {sw}px')
+          if sw > w: overflow.append(f'{look} {w}/{scheme} {r}: {sw}px')
           await pg.add_script_tag(content=AXE)
           res = await pg.evaluate("axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}, resultTypes: ['violations']})")
           for v in res['violations']:
             for n in v['nodes'][:3]:
-              found[(v['id'], v['impact'])].add(f"{w}/{scheme} {r} :: {n['target'][0][:60]}")
+              found[(v['id'], v['impact'])].add(f"{look} {w}/{scheme} {r} :: {n['target'][0][:60]}")
         await ctx.close()
     await b.close()
   print('PRZELEWANIE:', overflow or 'brak')

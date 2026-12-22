@@ -37,7 +37,7 @@ jobs:
         run: npm run build
       - name: Playwright i Chromium
         run: |
-          python3 -m pip install playwright==1.56.0
+          python3 -m pip install playwright==1.56.0 numpy pillow
           python3 -m playwright install --with-deps chromium
       - name: Test dymny CFA
         run: python3 tests/e2e/cfa_smoke.py
@@ -45,8 +45,10 @@ jobs:
         run: npm run pdf:smoke
       - name: E2E (oba warianty buildu, 390 i 1280 px)
         run: npm run e2e
-      - name: Dostępność (axe-core, jasny i ciemny motyw)
+      - name: Dostępność (axe-core, oba wyglądy, jasny i ciemny motyw)
         run: npm run a11y
+      - name: Wygląd „Horyzont” (przełącznik, kontrast z pikseli, mieszczenie się tekstów — D-125)
+        run: npm run e2e:horyzont
       - name: Trening — arkusze i dziennik sesji
         run: npm run e2e:trening
       - name: Synchronizacja plikiem i aktualizacja kodu
@@ -72,10 +74,12 @@ jobs:
       - run: npm run build
       - name: Playwright i WebKit
         run: |
-          python3 -m pip install playwright==1.56.0
+          python3 -m pip install playwright==1.56.0 numpy pillow
           python3 -m playwright install --with-deps webkit
       - name: Testy w WebKit (iPhone 390 px i Safari 1280 px, oba warianty, axe)
         run: npm run e2e:webkit
+      - name: Wygląd „Horyzont” w WebKit (D-125)
+        run: python3 tests/e2e/horyzont.py webkit
 
   # D-115 (T5): strażnik wizualny — zrzuty commitu bazowego i bieżącego na tej samej maszynie, różnice jako artefakt i w podsumowaniu.
   # Zmiana wyglądu jest zwykle zamierzona, więc różnice nie zatrzymują testów — chyba że opis commitu ma osobną linię „[wygląd bez zmian]”

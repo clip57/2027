@@ -16,6 +16,14 @@
 @font-face { font-family: "Inter Display"; font-style: normal; font-weight: 500 800; font-display: swap;
   src: url("fonts/inter-display.woff2") format("woff2");
   unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C, U+2013-2014, U+2018-2019, U+201C-201E, U+2022, U+2026, U+2191-2193, U+2212; }
+/* Horyzont Sans (D-125, podzbiór Mona Sans pod własną nazwą — tools/fonts.py): jeden krój, trzy szerokości z osi wdth — tekst 100%, nagłówki 109%, duże liczby 119%; pobierany dopiero,
+   gdy wygląd jest włączony (unicode-range zapisuje tools/fonts.py) */
+@font-face { font-family: "Horyzont Sans"; font-style: normal; font-weight: 400 800; font-stretch: 87.5% 125%; font-display: swap;
+  src: url("fonts/horyzont-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0, U+00A7, U+00AB, U+00B0-00B3, U+00B7, U+00BB-00BD, U+00C4, U+00C9, U+00D3, U+00D6-00D7, U+00DC, U+00DF-00E2, U+00E4, U+00E7-00EB, U+00F1, U+00F3, U+00F6, U+00FC, U+2013-2014, U+2018-2019, U+201C-201E, U+2022, U+2026, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Horyzont Sans"; font-style: normal; font-weight: 400 800; font-stretch: 87.5% 125%; font-display: swap;
+  src: url("fonts/horyzont-latin-pl.woff2") format("woff2");
+  unicode-range: U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C; }
 
 :root {
   /* Typografia (Inter lokalnie, podzbiór znaków aplikacji; awaryjnie font systemowy) */
@@ -119,11 +127,7 @@
   --warn-bg: oklch(0.269 0.05 79.5); --warn-ink: oklch(0.879 0.09 84.5); --err-bg: oklch(0.26 0.059 25.1); --ok-ink: oklch(0.819 0.12 155.2);
   --sp-1: oklch(0.76 0.13 25); --sp-2: oklch(0.8 0.12 65); --sp-3: oklch(0.84 0.12 105); --sp-4: oklch(0.79 0.13 150); --sp-5: oklch(0.8 0.1 200); --sp-6: oklch(0.77 0.12 245); --sp-7: oklch(0.77 0.12 290); --sp-8: oklch(0.77 0.13 340);
 } }
-/* D-114: głęboka czerń (  --bg: oklch(0 0 0); --surface: oklch(0.165 0.005 265); --surface-2: oklch(0.195 0.007 265); --sunken: oklch(0 0 0);
-  --border: oklch(0.24 0.006 265); --btn: oklch(0.195 0.006 265); --btn-hover: oklch(0.23 0.007 265); --rail: oklch(0.25 0.008 265);
-  --face: oklch(0.11 0.004 265); --accent-ink: oklch(0 0 0); --on-success: oklch(0 0 0);
-  --glass: rgb(9 10 13 / .84); --scrim: rgb(0 0 0 / .66);
-, Ustawienia) — tylko gdy obowiązuje motyw ciemny; tło i zagłębienia czarne, powierzchnie lekko uniesione */
+/* D-114: głęboka czerń (OLED, Ustawienia) — tylko gdy obowiązuje motyw ciemny; tło i zagłębienia czarne, powierzchnie lekko uniesione */
 :root[data-oled][data-theme="dark"] {
   --bg: oklch(0 0 0); --surface: oklch(0.165 0.005 265); --surface-2: oklch(0.195 0.007 265); --sunken: oklch(0 0 0);
   --border: oklch(0.24 0.006 265); --btn: oklch(0.195 0.006 265); --btn-hover: oklch(0.23 0.007 265); --rail: oklch(0.25 0.008 265);
@@ -155,6 +159,123 @@
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
 }
+/* ==========================================================================
+   D-125: wygląd „Horyzont” (data-look="horyzont" na <html>, Ustawienia → Wygląd; per urządzenie, domyślnie wyłączony). Kolor jest światłem:
+   D-125: wygląd „Horyzont” (data-look="horyzont" na <html>, Ustawienia → Wygląd; per urządzenie, domyślnie wyłączony). Kolor jest światłem:
+   tło niemal czarne, sterowanie białe na czarnym (w jasnym motywie odwrotnie), nasycony kolor tylko w danych i na niebie nad horyzontem.
+   Ten sam zestaw nazw co wyżej (moduły bez zmian) + tokeny światła: rampy --g0…--g4, niebo --k0…--k5, --cta (przycisk główny), --veil* (szkło).
+   Reguły wyglądu: src/ui/horyzont.css (warstwa kaskady nad „instrument”). Akcent z Ustawień dotyczy tylko obecnego wyglądu.
+   ========================================================================== */
+:root[data-look="horyzont"] {
+  --font: "Horyzont Sans", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font); --font-round: var(--font);
+  --t-1: .8125rem; --track-tight: -.02em; --track-num: -.045em; --track-caps: 0;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-xl: 24px;
+  --hf: .5; --n0: oklch(0.12 0.02 274); --n1: oklch(0.2 0.06 274); --n2: oklch(0.3 0.12 277); --n3: oklch(0.36 0.14 275); --m0: oklch(0.93 0.02 278); --m1: oklch(0.88 0.04 280); --m2: oklch(0.82 0.07 280); --m3: oklch(0.73 0.11 280);   /* położenie światła na horyzoncie (ułamek dnia) i barwy nieba (--n… ciemny, --m… jasny motyw) — do czasu obliczenia w ui/sky.js: noc */
+  --glint: oklch(1 0 0);
+  /* ziarno 64×64 px (3 poziomy): rozprasza schodki barw w ciemnych przejściach nieba; w jasnym motywie wyłączone */
+  --grain-on: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///////8AAAAAAAAFvkLQAAAABHRSTlMABQYJmt67UwAAA85JREFUeNoN099PW1UAB/DvPT2tp5cL3JY6+ZXttqtQEdhtIQbZ1NtSSOfq7KZBzDJSOhN52APxSTMeDrcVL6WSChJJjMnlVyRLZOD2sCgPp0UJCSX2D9CE7WkPPrBEl2l8sK/fl+83n+QL6PHYCWd5W0mvwEj5EIA/qr1bGJnN+RihXMA3HpoyJS52LjuMJRhfwV2Y0Px3wXQp6d1v3gGe0FamxpMdC+VG9/YBK+HSHS2KGxFkxYsP3HGJIDGATMRxlTL1HO/X+AD04gUfOEuU6g3J/gQytM6nxW5QSXP5v6QBakIhTvrQciKJdRXGVADskcLqsMyqAAa1MvAehEnE212cfK9Lmuqu5XSOvgWajgysOwgTcOwgJs3nizxwnJKH/wygCu2o+5sCsEVy3Ikj2OIjR0AwJXHe05T3R4D/ZDUzRkpXPX5Dw+zvwCGIGEGW27D71HQrg8Ev6Ys/D91uITN7t9tGb2La6X3gMQf5ZYPk6D4olF/bH/koG1ENlXv1rkbAGCwLJbHvnKIxQ9O8MN94AqbMgWPHQl8vMLoLNd7BDBCb8pYAsO16ttGH/ITdnryuWp0h+E5tEufV2B2WwavyXA5ra+9PMabyGxftOVXZu1VrGWXFBNHdXwyzFT3yEvY3JMhNDTNDC8ljRvIE4EV82h10wNiFiCgTwOYwP7A5dLOhjGZ5Cn9IAZy1Eemv1ExCmzbu+cPphdpOT7wElcMLlCCaQaRs0GhizroakApaMYP1/FyCRE8+FhA/FixOWSxiOzx0plcCoa7vgjdph1Iv1YvA6l6NSA6ihYhJf/zfXtVfgRK2Clk8Rryr+TF7kydA9HBswYTFgqqst8lpDAWVhSLTzM80TWbE/Toi0+718lZhWYq5F6PPpRhst1U2x17gspRrUs0NhszWkuxzqbkLeraLpD5MAR6WZ4GX5R+O2VBf8USGE6/d2uT9CNvuXCY5X0H1sMReeaqFiLafK9raIeANRVU6yUNB9Vn+ufga40zCJnDxn5k6DlnvwZV8l03YO5whGxrINDE0so42aihjEuCWiql56NdywZqaRjpdtH6IF6DteqsrssDfdRbO1ImH8N33/mTW0+sfiOTWstTTDs0uiiw/EH+dudZ9Wk0DGe3+9BpdNasxCiEhBMdk229eSwhLak4HQxJFtCAc/NBiDi6rFQ1h3D2rXiEtZQOlCln3iQqk9m31UEy2muriCrf0VfjoxCkLoCklQDyzhlI7UKYYvrcT61mU19fY3ucYL8SUX4ZzM2AaDvy1WnF+J/ntUrXhyFVqdujA/2lHK4qHeiE/AAAAAElFTkSuQmCC");
+  color-scheme: light;
+  --bg: oklch(0.9675 0.0054 275); --surface: oklch(1 0 0); --surface-2: oklch(1 0 0); --sunken: oklch(0.9433 0.0083 271.3);
+  --text: oklch(0.1574 0.0171 278.7); --text-2: oklch(0.403 0.0261 270.7); --muted: oklch(0.4913 0.0295 273);
+  --border: oklch(0.9128 0.0113 269.5); --border-strong: oklch(0.6405 0.0249 269.3);
+  --accent: oklch(0.1574 0.0171 278.7); --accent-ink: oklch(1 0 0); --accent-soft: oklch(0.9219 0.0113 269.5); --accent-hi: oklch(0.2873 0.0263 272.3);
+  --success: oklch(0.48 0.128 152); --warning: oklch(0.5 0.117 62); --danger: oklch(0.52 0.209 14); --info: oklch(0.1574 0.0171 278.7);
+  --on-success: oklch(1 0 0); --btn: oklch(1 0 0); --btn-hover: oklch(0.955 0.007 268.5); --rail: oklch(0.8852 0.0144 268.5);
+  --brand-1: oklch(0.2202 0.1095 279.6); --brand-2: oklch(0.1207 0.0494 279.5); --brand-arc: oklch(0.7514 0.161 46.8); --brand-arc-2: oklch(0.6324 0.2139 356.8); --brand-ink: oklch(1 0 0);
+  --e1: 0 0 #0000; --e2: 0 28px 56px -16px rgb(16 18 40 / .28), 0 4px 14px rgb(16 18 40 / .08); --e3: 0 14px 34px -10px rgb(16 18 40 / .26), 0 2px 6px rgb(16 18 40 / .08);
+  --e-raise: 0 1px 3px rgb(20 20 40 / .16), 0 0 0 .5px rgb(20 20 40 / .06); --rim: 0 0 #0000; --scrim: rgb(8 9 20 / .44);
+  --glass: rgb(255 255 255 / .9); --glass-border: rgb(16 18 40 / .1); --glass-blur: blur(24px) saturate(1.7);
+  --face: oklch(1 0 0); --lum: 0; --grain: none;
+  --cfa: oklch(0.5 0.109 236); --mpw: oklch(0.46 0.307 266); --blue: oklch(0.48 0.181 258); --train: oklch(0.54 0.213 31); --regen: oklch(0.5 0.266 302); --care: oklch(0.5 0.121 58); --prep: oklch(0.48 0.128 152);
+  --p-col: oklch(0.2892 0.0569 170.5); --c-col: oklch(0.48 0.128 152); --f-col: oklch(0.51 0.095 220); --org: oklch(0.48 0.088 220);
+  --warn-bg: oklch(0.9579 0.0495 88.1); --warn-ink: oklch(0.42 0.099 62); --err-bg: oklch(0.9463 0.0278 6.7); --ok-ink: oklch(0.46 0.122 152);
+  --sp-1: oklch(0.56 0.228 25); --sp-2: oklch(0.62 0.143 62); --sp-3: oklch(0.66 0.139 102); --sp-4: oklch(0.58 0.161 150); --sp-5: oklch(0.58 0.103 215); --sp-6: oklch(0.52 0.195 258); --sp-7: oklch(0.52 0.282 298); --sp-8: oklch(0.56 0.24 345);
+  --veil: rgb(12 14 36 / .06); --veil-2: rgb(12 14 36 / .2); --veil-1: rgb(12 14 36 / .035);
+}
+:root[data-look="horyzont"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.117 0.0089 284.9); --surface: oklch(0.18 0.0145 278.5); --surface-2: oklch(0.2161 0.0199 275.8); --sunken: oklch(0.1509 0.0109 276.2);
+  --text: oklch(0.9765 0.0054 275); --text-2: oklch(0.8302 0.0173 271.2); --muted: oklch(0.7069 0.024 271.9);
+  --border: oklch(0.2668 0.0189 276.2); --border-strong: oklch(0.5465 0.0256 271.8);
+  --accent: oklch(0.9765 0.0054 275); --accent-ink: oklch(0.117 0.0089 284.9); --accent-soft: oklch(0.2832 0.0225 273.9); --accent-hi: oklch(1 0 0);
+  --success: oklch(0.7487 0.1962 152); --warning: oklch(0.8679 0.1704 89.9); --danger: oklch(0.7162 0.1805 13.8); --info: oklch(0.9765 0.0054 275);
+  --on-success: oklch(0.1421 0.0266 175.7); --btn: oklch(0.2418 0.0193 276); --btn-hover: oklch(0.2913 0.0223 274); --rail: oklch(0.3073 0.022 274);
+  --brand-1: oklch(0.2202 0.1095 279.6); --brand-2: oklch(0.1207 0.0494 279.5); --brand-arc: oklch(0.7514 0.161 46.8); --brand-arc-2: oklch(0.6324 0.2139 356.8); --brand-ink: oklch(1 0 0);
+  --e1: 0 0 #0000; --e2: 0 32px 72px -18px rgb(0 0 0 / .85), 0 6px 18px rgb(0 0 0 / .5); --e3: 0 18px 42px -12px rgb(0 0 0 / .8), 0 2px 8px rgb(0 0 0 / .45);
+  --e-raise: inset 0 0 0 1px rgb(255 255 255 / .22); --rim: inset 0 1px 0 rgb(255 255 255 / .07); --scrim: rgb(2 2 8 / .68);
+  --glass: rgb(18 19 28 / .9); --glass-border: rgb(255 255 255 / .13); --glass-blur: blur(24px) saturate(1.7);
+  --face: oklch(0.1491 0.0171 284.1); --lum: 1; --grain: var(--grain-on);
+  --cfa: oklch(0.7999 0.1399 213.8); --mpw: oklch(0.64 0.192 264); --blue: oklch(0.7723 0.1154 263.8); --train: oklch(0.6837 0.2075 34.5); --regen: oklch(0.7105 0.1867 303.7); --care: oklch(0.8307 0.1577 78.1); --prep: oklch(0.7487 0.1962 152);
+  --p-col: oklch(0.9499 0.0992 138.1); --c-col: oklch(0.7487 0.1962 152); --f-col: oklch(0.66 0.114 190); --org: oklch(0.823 0.1013 214.9);
+  --warn-bg: oklch(0.2532 0.0439 88.5); --warn-ink: oklch(0.9142 0.1109 90.3); --err-bg: oklch(0.2275 0.0623 5.6); --ok-ink: oklch(0.8094 0.1693 154.9);
+  --sp-1: oklch(0.7 0.191 25); --sp-2: oklch(0.8 0.15 65); --sp-3: oklch(0.86 0.17 100); --sp-4: oklch(0.76 0.21 150); --sp-5: oklch(0.8 0.137 205); --sp-6: oklch(0.68 0.175 250); --sp-7: oklch(0.7 0.176 295); --sp-8: oklch(0.72 0.223 345);
+  --veil: rgb(255 255 255 / .1); --veil-2: rgb(255 255 255 / .28); --veil-1: rgb(255 255 255 / .06);
+}
+@media (prefers-color-scheme: dark) { :root[data-look="horyzont"]:not([data-theme]) {
+  color-scheme: dark;
+  --bg: oklch(0.117 0.0089 284.9); --surface: oklch(0.18 0.0145 278.5); --surface-2: oklch(0.2161 0.0199 275.8); --sunken: oklch(0.1509 0.0109 276.2);
+  --text: oklch(0.9765 0.0054 275); --text-2: oklch(0.8302 0.0173 271.2); --muted: oklch(0.7069 0.024 271.9);
+  --border: oklch(0.2668 0.0189 276.2); --border-strong: oklch(0.5465 0.0256 271.8);
+  --accent: oklch(0.9765 0.0054 275); --accent-ink: oklch(0.117 0.0089 284.9); --accent-soft: oklch(0.2832 0.0225 273.9); --accent-hi: oklch(1 0 0);
+  --success: oklch(0.7487 0.1962 152); --warning: oklch(0.8679 0.1704 89.9); --danger: oklch(0.7162 0.1805 13.8); --info: oklch(0.9765 0.0054 275);
+  --on-success: oklch(0.1421 0.0266 175.7); --btn: oklch(0.2418 0.0193 276); --btn-hover: oklch(0.2913 0.0223 274); --rail: oklch(0.3073 0.022 274);
+  --brand-1: oklch(0.2202 0.1095 279.6); --brand-2: oklch(0.1207 0.0494 279.5); --brand-arc: oklch(0.7514 0.161 46.8); --brand-arc-2: oklch(0.6324 0.2139 356.8); --brand-ink: oklch(1 0 0);
+  --e1: 0 0 #0000; --e2: 0 32px 72px -18px rgb(0 0 0 / .85), 0 6px 18px rgb(0 0 0 / .5); --e3: 0 18px 42px -12px rgb(0 0 0 / .8), 0 2px 8px rgb(0 0 0 / .45);
+  --e-raise: inset 0 0 0 1px rgb(255 255 255 / .22); --rim: inset 0 1px 0 rgb(255 255 255 / .07); --scrim: rgb(2 2 8 / .68);
+  --glass: rgb(18 19 28 / .9); --glass-border: rgb(255 255 255 / .13); --glass-blur: blur(24px) saturate(1.7);
+  --face: oklch(0.1491 0.0171 284.1); --lum: 1; --grain: var(--grain-on);
+  --cfa: oklch(0.7999 0.1399 213.8); --mpw: oklch(0.64 0.192 264); --blue: oklch(0.7723 0.1154 263.8); --train: oklch(0.6837 0.2075 34.5); --regen: oklch(0.7105 0.1867 303.7); --care: oklch(0.8307 0.1577 78.1); --prep: oklch(0.7487 0.1962 152);
+  --p-col: oklch(0.9499 0.0992 138.1); --c-col: oklch(0.7487 0.1962 152); --f-col: oklch(0.66 0.114 190); --org: oklch(0.823 0.1013 214.9);
+  --warn-bg: oklch(0.2532 0.0439 88.5); --warn-ink: oklch(0.9142 0.1109 90.3); --err-bg: oklch(0.2275 0.0623 5.6); --ok-ink: oklch(0.8094 0.1693 154.9);
+  --sp-1: oklch(0.7 0.191 25); --sp-2: oklch(0.8 0.15 65); --sp-3: oklch(0.86 0.17 100); --sp-4: oklch(0.76 0.21 150); --sp-5: oklch(0.8 0.137 205); --sp-6: oklch(0.68 0.175 250); --sp-7: oklch(0.7 0.176 295); --sp-8: oklch(0.72 0.223 345);
+  --veil: rgb(255 255 255 / .1); --veil-2: rgb(255 255 255 / .28); --veil-1: rgb(255 255 255 / .06);
+} }
+/* Głęboka czerń w „Horyzoncie”: tło strony i zagłębienia całkiem czarne */
+:root[data-look="horyzont"][data-oled][data-theme="dark"] { --bg: oklch(0 0 0); --sunken: oklch(0 0 0); }
+@media (prefers-color-scheme: dark) { :root[data-look="horyzont"][data-oled]:not([data-theme]) { --bg: oklch(0 0 0); --sunken: oklch(0 0 0); } }
+
+/* Rampy światła dziedzin: noc (g0) → toń (g1) → nasycenie (g2) → światło (g3) → żar (g4); gz — druga barwa nieba */
+:root[data-look="horyzont"][data-domain="mpw"], :root[data-look="horyzont"] [data-domain="mpw"] { --g0: oklch(0.1301 0.069 276.1); --g1: oklch(0.2702 0.1744 271.8); --g2: oklch(0.4397 0.2898 267.1); --g3: oklch(0.6197 0.2028 263.9); --g4: oklch(0.901 0.0483 258); --gz: oklch(0.3804 0.2089 295); }
+:root[data-look="horyzont"][data-domain="cfa"], :root[data-look="horyzont"] [data-domain="cfa"] { --g0: oklch(0.1429 0.0332 240.8); --g1: oklch(0.2993 0.0698 241); --g2: oklch(0.4994 0.1079 236.3); --g3: oklch(0.7999 0.1399 213.8); --g4: oklch(0.9498 0.0503 204); --gz: oklch(0.4014 0.149 258.1); }
+:root[data-look="horyzont"][data-domain="train"], :root[data-look="horyzont"] [data-domain="train"] { --g0: oklch(0.1276 0.051 12.7); --g1: oklch(0.2714 0.1086 16.4); --g2: oklch(0.4495 0.1814 22.9); --g3: oklch(0.671 0.2186 34.1); --g4: oklch(0.9206 0.062 72.4); --gz: oklch(0.3999 0.1669 350); }
+:root[data-look="horyzont"][data-domain="diet"], :root[data-look="horyzont"] [data-domain="diet"], :root[data-look="horyzont"][data-domain="prep"], :root[data-look="horyzont"] [data-domain="prep"] { --g0: oklch(0.1421 0.0266 175.7); --g1: oklch(0.2892 0.0569 170.5); --g2: oklch(0.4602 0.1013 161.8); --g3: oklch(0.7487 0.1962 152); --g4: oklch(0.9499 0.0992 138.1); --gz: oklch(0.4202 0.0718 205.5); }
+:root[data-look="horyzont"][data-domain="care"], :root[data-look="horyzont"] [data-domain="care"], :root[data-look="horyzont"][data-mod="suplementy"] { --g0: oklch(0.141 0.0399 45.6); --g1: oklch(0.2997 0.0907 41.8); --g2: oklch(0.4994 0.1321 50); --g3: oklch(0.8307 0.1577 78.1); --g4: oklch(0.9591 0.0669 95.4); --gz: oklch(0.421 0.1696 22); }
+:root[data-look="horyzont"][data-domain="regen"], :root[data-look="horyzont"] [data-domain="regen"] { --g0: oklch(0.1207 0.0494 279.5); --g1: oklch(0.2202 0.1095 279.6); --g2: oklch(0.3391 0.1697 280.1); --g3: oklch(0.6397 0.1499 277.8); --g4: oklch(0.9199 0.0386 276); --gz: oklch(0.2998 0.1497 300.3); }
+:root[data-look="horyzont"][data-mod="dane"], :root[data-look="horyzont"][data-mod="wiecej"], :root[data-look="horyzont"][data-mod="ustawienia"] { --g0: oklch(0.1411 0.0112 275.2); --g1: oklch(0.228 0.02 271.7); --g2: oklch(0.3692 0.0304 269.7); --g3: oklch(0.7202 0.0299 263.4); --g4: oklch(0.9505 0.008 253.9); --gz: oklch(0.2999 0.0502 284.6); }
+/* Barwy pochodne rampy, wspólne dla motywów: --lum (1 ciemny, 0 jasny) wybiera stronę mieszania. Deklarowane także na elementach dziedziny
+   ([data-domain]), bo podstawienie var(--g…) następuje tam, gdzie zapisana jest zmienna. Niebo: --k0 (zenit) … --k3 (horyzont), --k4 (światło),
+   --k5 (źródło); --cta — przycisk główny jako źródło światła; --kicker — nadtytuł na niebie. */
+:root[data-look="horyzont"], :root[data-look="horyzont"] [data-domain] {
+  --k0: color-mix(in oklab, var(--g0) calc(var(--lum) * 100%), var(--bg)); --k1: color-mix(in oklab, var(--g1) calc(var(--lum) * 100%), color-mix(in oklab, var(--g4) 40%, var(--bg)));
+  --k2: color-mix(in oklab, color-mix(in oklab, var(--g2) 52%, var(--g1)) calc(var(--lum) * 100%), color-mix(in oklab, var(--g4) 82%, var(--bg)));
+  --k3: color-mix(in oklab, var(--g2) calc(var(--lum) * 100%), color-mix(in oklab, var(--g4) 84%, var(--g3))); --k4: color-mix(in oklab, var(--g3) calc(var(--lum) * 100%), color-mix(in oklab, var(--g3) 62%, var(--g4)));
+  --k5: color-mix(in oklab, var(--g4) calc(var(--lum) * 40%), var(--glint)); --kz: color-mix(in oklab, var(--gz) calc(var(--lum) * 62%), transparent);
+  --kicker: color-mix(in oklab, color-mix(in oklab, var(--g4) 70%, var(--g3)) calc(var(--lum) * 100%), var(--g2));
+  --cta: linear-gradient(to top, color-mix(in oklab, var(--g4) calc(var(--lum) * 100%), var(--accent)), var(--accent-hi) 62%); --cta-ink: color-mix(in oklab, var(--g0) calc(var(--lum) * 100%), var(--accent-ink));
+  --cta-glow: 0 8px 26px -10px color-mix(in oklab, var(--g3) calc(var(--lum) * 80%), transparent);
+}
+/* „Dziś”: prawdziwe niebo nad Warszawą (zenit 0 … horyzont 3; ui/sky.js liczy je z daty i godziny): --n… w ciemnym, --m… w jasnym motywie */
+:root[data-look="horyzont"][data-mod="dzis"] {
+  --k0: color-mix(in oklab, color-mix(in oklab, var(--n0) 46%, var(--g0)) calc(var(--lum) * 100%), color-mix(in oklab, var(--m0) 50%, var(--bg)));
+  --k1: color-mix(in oklab, color-mix(in oklab, var(--n0) 82%, var(--n1)) calc(var(--lum) * 100%), color-mix(in oklab, var(--m1) 42%, var(--m0)));
+  --k2: color-mix(in oklab, color-mix(in oklab, var(--n1) 72%, var(--n0)) calc(var(--lum) * 100%), color-mix(in oklab, var(--m2) 46%, var(--m1))); --k3: color-mix(in oklab, var(--n2) calc(var(--lum) * 100%), var(--m2));
+  --k4: color-mix(in oklab, var(--n3) calc(var(--lum) * 100%), var(--m3)); --k5: color-mix(in oklab, var(--n3) calc(var(--lum) * 26%), var(--glint)); --kz: transparent;
+}
+/* Ekrany o szerszej gamie barw (P3: iPhone, MacBook): te same jasności, głębsze nasycenie */
+@media (color-gamut: p3) {
+:root[data-look="horyzont"] { --cfa: oklch(0.5 0.13 236); --mpw: oklch(0.46 0.312 266); --train: oklch(0.54 0.225 31); --regen: oklch(0.5 0.28 302); --care: oklch(0.5 0.14 58); --prep: oklch(0.48 0.15 152); --success: oklch(0.48 0.15 152); }
+:root[data-look="horyzont"][data-theme="dark"] { --cfa: oklch(0.8 0.15 214); --mpw: oklch(0.64 0.205 264); --train: oklch(0.69 0.235 34); --regen: oklch(0.71 0.2 304); --care: oklch(0.83 0.17 78); --prep: oklch(0.75 0.21 152); --success: oklch(0.75 0.21 152); }
+:root[data-look="horyzont"][data-domain="mpw"], :root[data-look="horyzont"] [data-domain="mpw"] { --g0: oklch(0.13 0.07 277); --g1: oklch(0.27 0.176 272); --g2: oklch(0.44 0.29 267); --g3: oklch(0.62 0.219 264); --g4: oklch(0.9 0.053 258); --gz: oklch(0.38 0.216 295); }
+:root[data-look="horyzont"][data-domain="cfa"], :root[data-look="horyzont"] [data-domain="cfa"] { --g0: oklch(0.14 0.04 236); --g1: oklch(0.3 0.09 240); --g2: oklch(0.5 0.14 236); --g3: oklch(0.8 0.15 214); --g4: oklch(0.95 0.05 204); --gz: oklch(0.4 0.15 258); }
+:root[data-look="horyzont"][data-domain="train"], :root[data-look="horyzont"] [data-domain="train"] { --g0: oklch(0.13 0.05 14); --g1: oklch(0.27 0.12 16); --g2: oklch(0.45 0.19 23); --g3: oklch(0.67 0.25 34); --g4: oklch(0.92 0.078 72); --gz: oklch(0.4 0.187 350); }
+:root[data-look="horyzont"][data-domain="diet"], :root[data-look="horyzont"] [data-domain="diet"], :root[data-look="horyzont"][data-domain="prep"], :root[data-look="horyzont"] [data-domain="prep"] { --g0: oklch(0.14 0.04 178); --g1: oklch(0.29 0.08 170); --g2: oklch(0.46 0.13 162); --g3: oklch(0.75 0.21 152); --g4: oklch(0.95 0.1 138); --gz: oklch(0.42 0.096 205); }
+:root[data-look="horyzont"][data-domain="care"], :root[data-look="horyzont"] [data-domain="care"], :root[data-look="horyzont"][data-mod="suplementy"] { --g0: oklch(0.14 0.04 42); --g1: oklch(0.3 0.09 42); --g2: oklch(0.5 0.14 50); --g3: oklch(0.83 0.17 78); --g4: oklch(0.96 0.08 96); --gz: oklch(0.42 0.17 22); }
+:root[data-look="horyzont"][data-domain="regen"], :root[data-look="horyzont"] [data-domain="regen"] { --g0: oklch(0.12 0.05 280); --g1: oklch(0.22 0.11 280); --g2: oklch(0.34 0.17 280); --g3: oklch(0.64 0.15 278); --g4: oklch(0.92 0.04 275); --gz: oklch(0.3 0.15 300); }
+:root[data-look="horyzont"][data-mod="dane"], :root[data-look="horyzont"][data-mod="wiecej"], :root[data-look="horyzont"][data-mod="ustawienia"] { --g0: oklch(0.14 0.012 275); --g1: oklch(0.23 0.02 272); --g2: oklch(0.37 0.03 270); --g3: oklch(0.72 0.03 265); --g4: oklch(0.95 0.008 260); --gz: oklch(0.3 0.05 285); }
+}
+@media (color-gamut: p3) and (prefers-color-scheme: dark) { :root[data-look="horyzont"]:not([data-theme]) { --cfa: oklch(0.8 0.15 214); --mpw: oklch(0.64 0.205 264); --train: oklch(0.69 0.235 34); --regen: oklch(0.71 0.2 304); --care: oklch(0.83 0.17 78); --prep: oklch(0.75 0.21 152); --success: oklch(0.75 0.21 152); } }
+
 /* Sprężystość z przestrzeleniem (CSS linear()) tam, gdzie przeglądarka ją obsługuje; inaczej krzywa Béziera powyżej */
 @supports (transition-timing-function: linear(0, 1)) {
   :root { --ease-spring: linear(0, .006, .025 2.8%, .101 6.1%, .539 18.9%, .721 25.3%, .849 31.5%, .937 38.1%, .968 41.8%, .991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.8%, 1); }
@@ -162,4 +283,6 @@
 /* Mniej ruchu / przezroczystości / więcej kontrastu — preferencje systemowe użytkownika mają pierwszeństwo przed efektami */
 @media (prefers-reduced-motion: reduce) { :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; } }
 @media (prefers-reduced-transparency: reduce) { :root:root { --glass: var(--surface-2); --glass-blur: none; --aur: 0%; } }
+@media (prefers-reduced-transparency: reduce) { :root:root[data-look][data-look] { --glass: var(--surface-2); --glass-blur: none; } }
 @media (prefers-contrast: more) { :root:root { --border: var(--border-strong); --glass: var(--surface-2); --glass-blur: none; --aur: 0%; --rim: inset 0 0 0 transparent; --hair: var(--border-strong); --lum: 0; } }
+@media (prefers-contrast: more) { :root:root[data-look][data-look] { --border: var(--border-strong); --veil: var(--border-strong); --veil-1: transparent; --veil-2: var(--text); --hair: var(--border-strong); --glass: var(--surface-2); --glass-blur: none; } }

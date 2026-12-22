@@ -1,0 +1,177 @@
+/* ==========================================================================
+   Projekt 2027 — wygląd „Horyzont” (D-125). Warstwa kaskady `horyzont` (tools/build.mjs) nad `legacy` i `instrument`; działa wyłącznie
+   z atrybutem data-look="horyzont" na <html> (Ustawienia → Wygląd → Styl, per urządzenie). Bez atrybutu żadna reguła nie obowiązuje.
+   Zasady: światło zamiast farby (zrobione świeci, plan jest ciemnym szkłem, „teraz” jest źródłem światła), kolor tylko w danych i na
+   niebie, sterowanie białe na czarnym (w jasnym motywie odwrotnie), bez wersalików, bez animacji nieskończonych i bez zmian układu.
+   Wartości wyłącznie z tokenów (tokens.css, sekcja D-125); --lum: 1 w ciemnym, 0 w jasnym motywie.
+   ========================================================================== */
+:root[data-look="horyzont"] {
+  --mod: var(--dc, var(--text));
+  &[data-domain="mpw"] { --mod: var(--mpw); } &[data-domain="cfa"] { --mod: var(--cfa); } &[data-domain="train"] { --mod: var(--train); }
+  &[data-domain="diet"], &[data-domain="prep"] { --mod: var(--success); } &[data-domain="care"], &[data-mod="suplementy"] { --mod: var(--care); }
+  &[data-mod="dzis"], &[data-mod="kalendarz"] { --mod: var(--mpw); } &[data-mod="dane"], &[data-mod="ustawienia"], &[data-mod="wiecej"] { --mod: var(--text); }
+
+  /* ---------- Pismo: jeden krój w trzech szerokościach — tekst 100%, nagłówki 109%, duże liczby 115% ---------- */
+  body { font-weight: 430; }
+  h1, h2, .nowcard-t, .dz-now .nowcard-t, .dz-plan-h, .dz-dayface-h, .fx-name, .fx-done-all h2, .sp-next, .pg-hero-t, .cfa-row.is-next .cfa-topic, .brand-t { font-stretch: 109%; font-weight: 620; }
+  h1, .hero-tr h1 { font-weight: 640; letter-spacing: -.026em; }
+  .hero-tr h1 { font-stretch: 103%; letter-spacing: -.032em; }
+  h3, .cfa-topic, .cfa-body .cfa-topic, .tl-head .tl-title, .slot-title, .inv-head h3, .meal-n { font-weight: 620; }
+  .stat-v, .mt .stat-v, .dash-v, .dz-prog strong, .hero-kcal strong, .dz-sum-pct, .dl-v, .fx-in, .fx-rest-t, .tr-rest-t, .pg-timer-t, .tm-clock, .sp-dial-c strong, .sp-reg-sum strong, .cf-tempo-v, .zp-big, .dz-kpi .stat-v {
+    font-stretch: 115%; font-weight: 490; letter-spacing: var(--track-num); font-variant-numeric: normal; }
+  .fx-in, .fx-rest-t, .tr-rest-t, .pg-timer-t, .tm-clock, .dl-v { font-variant-numeric: tabular-nums; }   /* odczyty zmieniające się na żywo */
+  .mt.is-text .stat-v { font-stretch: 109%; font-weight: 560; letter-spacing: var(--track-tight); }
+  .hero-kcal strong { font-size: calc(var(--fs-kpi) * 1.16); }
+  .stat-v .unit, .dash-v .unit, .dl-v small { font-stretch: 100%; }
+  button, .btn, .seg-b { font-weight: 580; }
+
+  /* Bez wersalików: etykiety zwykłym zdaniem, hierarchia wielkością i jasnością */
+  :is(.dl-k, .stat-l, .fx-k, .fx-l, .fx-rest-n, .sp-k, .cf-kick, .cf-cu-day h3, .cf-week, .cf-est, .nowcard-l, .now-tag, .eyebrow, .set-h, .rule-t, .rk-h4, .rk-box-h, .seg-label, .side-gl, .dz-dl, .pg-group h3, .kl-wd li, .prep-phase),
+  .sf-facts dt, .dz-now .nowcard-l, .dz-kpi .stat-l, .mt .stat-l, .fx-ex .fx-k, table.data th { text-transform: none; letter-spacing: 0; }
+  :is(.dl-k, .fx-k, .fx-l, .fx-rest-n, .sp-k, .cf-kick, .nowcard-l, .eyebrow, .seg-label, .side-gl, .cf-week, .prep-phase), .dz-now .nowcard-l { font-weight: 560; }
+  .eyebrow, .dz-now .nowcard-l, .cf-kick, .sp-k { font-size: var(--t-2); }
+
+  /* ==========================================================================
+     Niebo i horyzont: linia światła pod nagłówkiem widoku, źródło tam, gdzie „teraz” (--hf). Dwa pseudoelementy pod treścią
+     (z-index −1 w głównym kontekście), szersze niż kolumna treści; barwy --k0…--k5 z rampy modułu, w „Dziś” z prawdziwego nieba.
+     ========================================================================== */
+  --hz-gap: 4px; --hz-x: calc(100vw + (100% - 200vw) * var(--hf));
+  .hero-tr, .dz-now, .hero { isolation: auto; } .dz-now { overflow: visible; }
+  :is(.hero-tr-main, .dt-head, .sp-head, .zp-head, .pg-head, .sf-head, .dn-head, .st-head, .kl-head, .tr-head, .dz-now-dial, .dz-dayface > .dl), .main > h1:first-child, .dz-head:has(~ .wk-grid), .fx-rest-dial, .fx:not(:has(.fx-rest-dial)) .fx-ex { position: relative; }
+  :is(.hero-tr-main, .dt-head, .sp-head, .zp-head, .pg-head, .sf-head, .dn-head, .st-head, .kl-head, .tr-head, .dz-now-dial, .dz-dayface > .dl, .fx-rest-dial), .main > h1:first-child, .dz-head:has(~ .wk-grid), .fx:not(:has(.fx-rest-dial)) .fx-ex {
+    &::before, &::after { content: ""; position: absolute; z-index: -1; left: -100vw; right: -100vw; pointer-events: none; }
+    &::before { bottom: calc(-1 * var(--hz-gap)); height: 1200px; background: var(--grain),
+      radial-gradient(270px 34px at var(--hz-x) 100%, color-mix(in oklab, var(--k4) 78%, transparent), color-mix(in oklab, var(--k4) 26%, transparent) 52%, transparent),
+      radial-gradient(440px 190px at var(--hz-x) 100%, color-mix(in oklab, var(--k3) 90%, transparent), color-mix(in oklab, var(--k3) 38%, transparent) 50%, transparent),
+      radial-gradient(46vw 330px at calc(100% - 104vw) calc(100% - 210px), var(--kz), transparent),
+      linear-gradient(to top, var(--k2), var(--k1) 120px, var(--k0) 330px, var(--bg) 620px); }
+    &::after { top: calc(100% + var(--hz-gap)); height: 640px; background:
+      radial-gradient(max(420px, 34vw) 1.5px at var(--hz-x) 0, var(--k5), color-mix(in oklab, var(--k4) 86%, transparent) 42%, transparent),
+      linear-gradient(to bottom, color-mix(in oklab, var(--k4) 46%, var(--k1)), color-mix(in oklab, var(--k4) 46%, var(--k1))) 0 0 / 100% 1px no-repeat, var(--grain),
+      radial-gradient(280px 13px at var(--hz-x) 0, color-mix(in oklab, var(--k4) 66%, transparent), transparent),
+      radial-gradient(420px 150px at var(--hz-x) 0, color-mix(in oklab, var(--k3) 50%, transparent), transparent),
+      linear-gradient(to bottom, color-mix(in oklab, var(--k2) 60%, var(--k1)), color-mix(in oklab, var(--k1) 62%, var(--k0)) 90px, var(--k0) 260px, var(--bg) 620px); }
+  }
+  /* wschód i zachód: w „Dziś” tarcza dnia stoi na horyzoncie; w trybach skupienia horyzont przechodzi pod pierścieniem odliczania */
+  &[data-mod="dzis"], .fx { --hz-gap: 6px; }
+  /* tekst na niebie: mocniejszy drugi plan (kontrast ≥ 4,5:1 także przy linii światła — tests/e2e/horyzont.py mierzy piksele) i nadtytuł w jasnym odcieniu dziedziny */
+  --sky-2: color-mix(in oklab, var(--text) 66%, var(--text-2));
+  :is(.hero-tr-main, .hero-tr-side, .dt-head, .sp-head, .zp-head, .pg-head, .sf-head, .dn-head, .st-head, .kl-head, .tr-head, .dz-head, .fx-top, .fx-ex, .controls, .dz-now, .dz-dayface, .sf-count, .cfa-row.is-next, .ds.is-on, .pg-ring.is-now, .cf-track, .side-gl) { --muted: var(--sky-2); --text-2: var(--sky-2); }
+  .hero-tr .eyebrow, .fx-ex .fx-k { color: var(--kicker); }
+  :is(.hero-tr-main, .dt-head, .sp-head, .zp-head, .pg-head, .sf-head, .dn-head, .st-head, .kl-head) { padding-bottom: 10px; } .main > h1:first-child { padding-bottom: 14px; }
+  .hero-tr { border-bottom: 0; padding-bottom: var(--s-2); }
+  .hero-tr > .cf-pace { margin-top: 0; }
+  .hero-tr.rk-hero { padding-bottom: var(--s-4); }
+
+  /* ---------- Powierzchnie: ciemne szkło — światło z góry na krawędzi, głębia zamiast płaskiej plamy ---------- */
+  .panel, .stat, .hero, .meal, .ex, .prep-card, .sf-card, .rk-sec, .dash-box, .daycard, .tl-card, .gd-card, .rule, .slot-body, .inv-item, .log-item, .hist-item, .dz-card, .more-list, .dz-attn, .dz-kpi, .dz-summary, .sp-hero, .sp-reg, .pg-hero, .fx-set, .topic, .wk-day, .ds,
+  .hero-tr .tr-next, .hero-tr .hero-tr-map {
+    background-image: linear-gradient(to bottom, var(--veil-1), transparent 72px); box-shadow: var(--rim); }
+  .panel, .dz-attn, .dz-summary, .sp-hero, .pg-hero, .hero { border-radius: var(--r-xl); }
+  .dz-now, .dz-dayface { background: none; border-color: transparent; box-shadow: none; }
+  .dz-now, .dz-dayface { padding-inline: 0; }
+  .fx-rest { background: none; border-color: transparent; }
+
+  /* ---------- Sterowanie: przycisk główny jest źródłem światła, pozostałe są szkłem ---------- */
+  :is(button, .btn).primary, .btn.primary, .fx-go, .pg-start, .sp-take, .actions .zp-act.primary, .toast-act { background: var(--cta); color: var(--cta-ink); border-color: transparent; box-shadow: var(--cta-glow); font-weight: 640;
+    transition: filter var(--dur-1) var(--ease), transform var(--dur-2) var(--ease-spring); }
+  :is(button, .btn).primary:hover:not(:disabled), .fx-go:hover, .pg-start:hover, .sp-take:hover { background: var(--cta); filter: brightness(1.08); }
+  :is(button, .btn).primary .ico, .actions .zp-act.primary .ico { color: inherit; }
+  :is(button, .btn):not(.primary, .fx-go, .pg-start, .sp-take, .toast-act, .danger, .ghost, .ck, .seg-b, .ts-b, .fx-nav, .set-toggle, .dose-ck, .chip-b, .pill-b, .counter, .tb-icon, .gs-open, .side-toggle, .fx-undo) { background-color: var(--btn); border-color: var(--veil); box-shadow: var(--rim); }
+  :is(button, .btn):not(.primary, .fx-go, .pg-start, .sp-take, .toast-act, .danger, .ghost, .ck, .seg-b, .ts-b, .fx-nav, .set-toggle, .dose-ck, .chip-b, .pill-b, .counter, .tb-icon, .gs-open, .side-toggle, .fx-undo):hover:not(:disabled) { background-color: var(--btn-hover); }
+  .quicklinks .ql, .actions .zp-act:not(.primary), .chip, .pills .pill-b, .chip-b, .counter, .dz-nav.btn.btn.btn, .dz-now .btn, .dz-dayface .btn { background-color: color-mix(in oklab, var(--bg) 46%, transparent); border-color: var(--veil); color: var(--text); }
+  .quicklinks .ql .ico { color: var(--text-2); }
+  .topline .chip { background: none; border-color: transparent; color: var(--text-2); }
+  .topline a.chip { color: var(--text); text-decoration: underline; text-decoration-color: var(--veil-2); text-underline-offset: .22em; }
+  :is(.chip-b, .pill-b)[aria-pressed="true"], .pills .pill-b.is-on, .counter.is-on { background-color: var(--accent-soft); border-color: var(--veil-2); color: var(--text); }
+  :focus-visible { outline-color: var(--text); }
+
+  /* Przełączniki: wybrana pozycja to jaśniejsze szkło; w pasku widoków i w nawigacji — linia światła pod nazwą */
+  .seg { background: color-mix(in oklab, var(--sunken) 78%, transparent); box-shadow: inset 0 0 0 1px var(--veil); border-color: transparent; }
+  .seg-b[aria-pressed="true"], .ts-b[aria-pressed="true"] { background: color-mix(in oklab, var(--accent-soft) calc(var(--lum) * 100%), var(--surface)); box-shadow: var(--e-raise); font-weight: 640; }
+  @media (max-width: 420px) { .set-row :is(.seg-b, .ts-b) { font-stretch: 94%; padding-inline: var(--s-2); } }
+  .seg-wrap.is-view .seg { background: none; box-shadow: none; border-bottom-color: transparent; }
+  .seg-wrap.is-view .seg-b { color: var(--text-2); font-weight: 540; font-size: var(--t-3); }
+  .seg-wrap.is-view .seg-b[aria-pressed="true"] { position: relative; background: none; box-shadow: none; color: var(--text); font-weight: 640; }
+  .seg-wrap.is-view .seg-b[aria-pressed="true"]::after, .tabs a[aria-current="page"]::before { content: ""; position: absolute; left: -6px; right: -6px; bottom: 3px; height: 2px; border-radius: 2px;
+    background: radial-gradient(closest-side, var(--text), color-mix(in oklab, var(--mod) 84%, transparent) 54%, transparent); }
+  .tabs a[aria-current="page"]::before { inset: auto 14% 2px; box-shadow: none; z-index: 0; }
+  .tabs a[aria-current="page"] { color: var(--text); font-weight: 660; }
+  .tabs a { font-weight: 520; }
+  :is(.side-a, .more-list a)[href="#/suplementy"] { --dc: var(--care) !important; } :is(.side-a, .more-list a)[href="#/dane"] { --dc: var(--text) !important; }   /* nadpisuje zmienną wpisaną w elemencie (app.js) */
+
+  /* ---------- Światło w danych: pasek świeci coraz mocniej ku końcowi, reszta skali jest ciemna ---------- */
+  .dz-bar > span, .dz-now-bar > span, .hm-fill, .cf-track-f, .cf-bl-f, .cf-tm-bar > span, .fx-sc.is-done, .ex-bar > span, .mt-strip .s-OK, .mt-strip .s-WARNING, .mt-strip .s-CRITICAL, .zp-hbar > span, .pg-tl-bar:not(.is-past) {
+    --beam: var(--dc, var(--success));
+    background: linear-gradient(90deg, color-mix(in oklab, var(--beam) 62%, var(--sunken)), var(--beam) 64%, color-mix(in oklab, var(--beam) 48%, var(--glint))); }
+  .dz-now-bar > span { --beam: var(--hc); } .cf-track-f, .cf-bl-f, .cf-tm-bar > span { --beam: var(--cfa); } .pg-tl-bar:not(.is-past) { --beam: var(--care); } .fx-sc.is-done { --beam: var(--dc); }
+  .hm--p .hm-fill { --beam: var(--p-col); } .hm--c .hm-fill { --beam: var(--c-col); } .hm--f .hm-fill { --beam: var(--f-col); }
+  :is(.mt-strip, .zp-hbar) .s-OK { --beam: var(--success); } :is(.mt-strip, .zp-hbar) .s-WARNING { --beam: var(--warning); } :is(.mt-strip, .zp-hbar) .s-CRITICAL { --beam: var(--danger); }
+  .hm-bar, .dz-bar, .dz-now-bar { background: color-mix(in oklab, var(--text) 9%, transparent); }
+  .cf-track-bar { background: color-mix(in oklab, var(--cfa) 20%, var(--sunken)); }
+  .cf-track-m { width: 2px; background: var(--text); box-shadow: 0 0 calc(var(--lum) * 12px) 1px var(--cfa); }
+  .ring .rg-a { stop-color: color-mix(in oklab, var(--ring) 40%, var(--glint)); }
+  .ring-t { font-weight: 640; }
+  .donut .dn-t { font-weight: 560; }
+
+  /* Odhaczanie: plan jest ciemnym szkłem z obwódką w kolorze dziedziny, zrobione zapala się od dołu */
+  .set-toggle.ck, input[type="checkbox"].ck-in { --ckb: color-mix(in oklab, var(--sunken) calc(var(--lum) * 100%), var(--surface)); background-color: color-mix(in oklab, var(--ck, var(--success)) 7%, var(--ckb)); border-color: color-mix(in oklab, var(--ck, var(--success)) 58%, var(--ckb)); }
+  .set-toggle.ck[aria-pressed="true"], input[type="checkbox"].ck-in:checked { --ckl: color-mix(in oklab, var(--ck, var(--success)) calc(100% - var(--lum) * 46%), var(--glint));
+    background: radial-gradient(120% 120% at 50% 104%, var(--ckl), var(--ck, var(--success)) 74%) var(--ck, var(--success)); border-color: transparent; color: var(--on-success); box-shadow: 0 0 calc(var(--lum) * 16px) -3px var(--ck, var(--success)); }
+
+  /* ---------- „Dziś” ---------- */
+  .dl-face { fill: color-mix(in oklab, var(--face) 84%, transparent); stroke: var(--veil); }
+  .dl-arc { opacity: .92; } .dl-arc.is-past { opacity: .3; } .dl-arc.is-now { opacity: .5; }
+  .dl-v { text-shadow: none; font-size: calc(var(--dial) * .185); }
+  .dl-k { color: var(--text-2); }
+  .dz-now .nowcard-l { color: var(--text); } .dz-now .nowcard-l::before { background: var(--hc); }
+  .dz-kpi .stat-v { text-shadow: none; }
+  /* pigułka „na żywo”: nazwa ważniejsza niż minuty */
+  .lv-v { font-size: var(--t-2); font-weight: 560; font-stretch: 100%; letter-spacing: 0; color: var(--text-2); }
+
+  /* ---------- Nauka: następny blok jako okno na niebo dziedziny ---------- */
+  .cfa-row.is-next { border-color: transparent; background: radial-gradient(120% 120px at 12% 100%, color-mix(in oklab, var(--k3) 74%, transparent), transparent), linear-gradient(to top, var(--k2), var(--k1) 90%); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--k4) 34%, transparent); }
+  .cf-kick { color: var(--kicker); }
+  .now-tag { background: var(--text); color: var(--bg); box-shadow: none; font-weight: 640; }   /* „teraz” — najjaśniejszy punkt */
+  .mode, .ex-n, .ev, .dose-badge { background: color-mix(in oklab, currentColor 9%, color-mix(in oklab, var(--sunken) calc(var(--lum) * 100%), var(--surface))); }
+  .cf-week { border-left-color: var(--cfa); color: var(--text); font-weight: 620; }
+
+  /* ---------- Suplementacja: miniona pora przygaszona, ale czysta (w jasnym motywie bez szarej plamy); przycisk pory w jednym wierszu ---------- */
+  .tl-item.is-past .tl-card { background-color: color-mix(in oklab, var(--surface) 64%, var(--bg)); }
+  .sp-take { white-space: nowrap; padding-inline: var(--s-4); }
+
+  /* ---------- Trening: dzień wybrany w tygodniu ---------- */
+  .ds.is-on { border-color: transparent; background: linear-gradient(to top, var(--k2), var(--k1)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--k4) 60%, transparent); }
+  .fx-chip[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+
+  /* ---------- Pielęgnacja: pora trwająca teraz ---------- */
+  .pg-ring.is-now { border-color: transparent; background: linear-gradient(to top, var(--k2), color-mix(in oklab, var(--k1) 70%, transparent)); }
+
+  /* ---------- Meal Prep, Dieta: przyklejony spis kart bez własnego tła (karty przewijają się pod wypełnionymi przyciskami) ---------- */
+  .mp-jump, .dt-nav { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; }
+  .mp-jump .chip-b, .dt-nav .chip-b { background-color: var(--btn); }
+
+  /* ---------- Okna i komunikaty: światło na górnej krawędzi ---------- */
+  dialog { background-image: radial-gradient(60% 1.5px at 50% 0, color-mix(in oklab, var(--k5) 90%, transparent), color-mix(in oklab, var(--k4) 60%, transparent) 40%, transparent), radial-gradient(78% 90px at 50% 0, color-mix(in oklab, var(--k3) 46%, transparent), transparent); background-repeat: no-repeat; }
+  dialog.sheet .sheet-head { background: color-mix(in oklab, var(--surface-2) 72%, transparent); }
+
+  /* ---------- Komputer: niebo na całą szerokość okna, panel boczny i pasek górny jako szkło ---------- */
+  @media (min-width: 900px) {
+    .app { overflow-x: clip; }
+    .main { overflow-x: visible; }
+    .topbar { background: color-mix(in oklab, var(--bg) 34%, transparent); border-bottom-color: transparent; }
+    .side { background: color-mix(in oklab, var(--surface) 84%, transparent); border-color: var(--veil); }
+    .side .side-a[aria-current="page"] { background: linear-gradient(90deg, color-mix(in oklab, var(--dc) 20%, transparent), transparent); font-weight: 640; }
+    .side .side-a[aria-current="page"]::before { width: 2px; border-radius: 2px; background: linear-gradient(to bottom, transparent, var(--dc), var(--text) 50%, var(--dc), transparent); }
+    &[data-mod="dzis"] { --hz-gap: 22px; }
+  }
+  /* gwiazda „teraz” na osi planu i w kalendarzu */
+  .kl-day.is-today, .cal-d.is-today { box-shadow: inset 0 0 0 1.5px var(--text); }
+  .kl-month h2 { text-transform: capitalize; }
+}
+
+/* Druk, kolory wymuszone i „więcej kontrastu”: bez nieba i poświat */
+@media print, (forced-colors: active), (prefers-contrast: more) {
+  :root[data-look="horyzont"] :is(.hero-tr-main, .dt-head, .sp-head, .zp-head, .pg-head, .sf-head, .dn-head, .st-head, .kl-head, .tr-head, .dz-now-dial, .dl, .dz-head, .fx-rest-dial, .fx-ex, .main > h1)::before,
+  :root[data-look="horyzont"] :is(.hero-tr-main, .dt-head, .sp-head, .zp-head, .pg-head, .sf-head, .dn-head, .st-head, .kl-head, .tr-head, .dz-now-dial, .dl, .dz-head, .fx-rest-dial, .fx-ex, .main > h1)::after { content: none; }
+}

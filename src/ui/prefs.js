@@ -1,9 +1,16 @@
 // Preferencje interfejsu PER URZĄDZENIE (motyw, zwinięty panel). Celowo poza dziennikiem zdarzeń i plikiem synchronizacji:
 // nie są danymi użytkownika i nie powinny nadpisywać wyboru na innym urządzeniu. Brak dostępu do localStorage = wartości domyślne.
 const KEY = { theme: 'p2027.theme', side: 'p2027.sidebar', sound: 'p2027.sound', accent: 'p2027.accent', density: 'p2027.density', text: 'p2027.text', start: 'p2027.start',
-  oled: 'p2027.oled', sfx: 'p2027.sfx', tabs: 'p2027.tabs', cards: 'p2027.cards' };
+  oled: 'p2027.oled', sfx: 'p2027.sfx', tabs: 'p2027.tabs', cards: 'p2027.cards', look: 'p2027.look' };
 const get = (k, d) => { try { return localStorage.getItem(KEY[k]) ?? d; } catch { return d; } };
 const set = (k, v) => { try { localStorage.setItem(KEY[k], v); } catch { /* tryb prywatny — tylko bieżąca sesja */ } };
+
+// D-125: styl aplikacji na tym urządzeniu — obecny („Instrument”) albo „Horyzont” (data-look na <html>; tokens.css, horyzont.css). Nieznana wartość = obecny.
+export const LOOKS = [['instrument', 'Obecny'], ['horyzont', 'Horyzont']];
+export const lookPref = () => (get('look', 'instrument') === 'horyzont' ? 'horyzont' : 'instrument');
+export const isHoryzont = () => lookPref() === 'horyzont';
+export function setLook(v) { set('look', v === 'horyzont' ? 'horyzont' : 'instrument'); applyTheme(); }
+const BAR = { instrument: { dark: '#090a0d', light: '#f5f7fa' }, horyzont: { dark: '#050508', light: '#f3f4f8' } };   // kolor paska przeglądarki (= --bg)
 
 export const THEMES = [['dark', 'Ciemny', 'moon'], ['light', 'Jasny', 'sun'], ['system', 'Systemowy', 'monitor']];
 export const themePref = () => get('theme', 'dark');               // domyślnie ciemny
@@ -11,9 +18,10 @@ export function applyTheme(pref = themePref()) {
   const root = document.documentElement;
   if (pref === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', pref === 'light' ? 'light' : 'dark');
   const dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (isHoryzont()) root.setAttribute('data-look', 'horyzont'); else root.removeAttribute('data-look');
   // D-114: głęboka czerń (OLED) — atrybut data-oled działa tylko w motywie ciemnym (tokens.css); kolor paska = --bg
   if (oledOn()) root.setAttribute('data-oled', ''); else root.removeAttribute('data-oled');
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.setAttribute('content', !dark ? '#f5f7fa' : oledOn() ? '#000000' : '#090a0d'); m.removeAttribute('media'); });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.setAttribute('content', dark && oledOn() ? '#000000' : BAR[lookPref()][dark ? 'dark' : 'light']); m.removeAttribute('media'); });
 }
 export const saveTheme = pref => set('theme', pref);
 export function setTheme(pref) { saveTheme(pref); applyTheme(pref); }

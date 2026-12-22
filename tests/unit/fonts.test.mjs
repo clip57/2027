@@ -24,10 +24,11 @@ function usedText() {
 const ignorable = ch => { const c = ch.codePointAt(0); return c < 0x20 || c === 0x7f || (c >= 0xfe00 && c <= 0xfe0f) || /\p{Cf}/u.test(ch); };
 
 const covered = new Set(Object.values(M.files).flatMap(f => [...ranges(f.ranges)]));
+const HZ = M.horyzont, ALL = { ...M.files, ...HZ.files };   // D-125: „Horyzont Sans” (podzbiór Mona Sans pod własną nazwą — warunek licencji OFL)
 
 test('pliki fontu odpowiadają opisowi w tools/fonts.json (sumy SHA-256)', () => {
-  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'public/fonts')).filter(f => f.endsWith('.woff2')).sort(), Object.keys(M.files).sort());
-  for (const [name, f] of Object.entries(M.files)) {
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'public/fonts')).filter(f => f.endsWith('.woff2')).sort(), Object.keys(ALL).sort());
+  for (const [name, f] of Object.entries(ALL)) {
     const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'public/fonts', name))).digest('hex');
     assert.equal(sha, f.sha256, `${name}: plik różni się od wygenerowanego skryptem — uruchom python3 tools/fonts.py`);
   }
@@ -36,7 +37,7 @@ test('pliki fontu odpowiadają opisowi w tools/fonts.json (sumy SHA-256)', () =>
 test('unicode-range w tokens.css obejmuje znaki każdego pliku', () => {
   const css = fs.readFileSync(path.join(ROOT, 'src/ui/tokens.css'), 'utf8');
   const rules = Object.fromEntries([...css.matchAll(/@font-face\s*\{[^}]*?url\("fonts\/([^"]+)"\)[^}]*?unicode-range:\s*([^;]+);/g)].map(m => [m[1], ranges(m[2])]));
-  for (const [name, f] of Object.entries(M.files)) {
+  for (const [name, f] of Object.entries(ALL)) {
     assert.ok(rules[name], `brak reguły @font-face dla ${name}`);
     const out = [...ranges(f.ranges)].filter(c => c > 0x20 && !rules[name].has(c));
     assert.deepEqual(out.map(hex), [], `${name}: znaki poza unicode-range (przeglądarka ich z tego pliku nie użyje)`);
@@ -55,4 +56,13 @@ test('każdy znak ze źródeł aplikacji: w podzbiorze Inter albo na liście fon
 test('podzbiór: ASCII, polskie litery, typografia i symbole interfejsu', () => {
   const need = ' AZaz09ąćęłńóśźżĄĆĘŁŃÓŚŹŻ–—„”’…•·×€§²→←≤≥≈≠✓⌘';
   assert.deepEqual([...need].map(c => c.codePointAt(0)).filter(c => !covered.has(c)).map(hex), []);
+});
+
+test('D-125: „Horyzont Sans” — własna nazwa, licencja obok pliku, litery, cyfry i polskie znaki; reszta z Inter', () => {
+  const have = new Set(Object.values(HZ.files).flatMap(f => [...ranges(f.ranges)]));
+  assert.deepEqual([...' AZaz09ąćęłńóśźżĄĆĘŁŃÓŚŹŻ–—„”’…•·×€§²−'].map(c => c.codePointAt(0)).filter(c => !have.has(c)).map(hex), []);
+  assert.deepEqual([...have].filter(c => c > 0x20 && !covered.has(c)).map(hex), [], 'znak tylko w „Horyzont Sans” — zniknąłby po powrocie do obecnego wyglądu');
+  const lic = fs.readFileSync(path.join(ROOT, 'public/fonts/OFL-MonaSans.txt'), 'utf8'); assert.match(lic, /SIL OPEN FONT LICENSE/i); assert.match(lic, /Reserved Font Name/i); assert.ok(!/mona/i.test(HZ.name));
+  const css = fs.readFileSync(path.join(ROOT, 'src/ui/tokens.css'), 'utf8'), look = css.slice(css.indexOf(':root[data-look="horyzont"] {'));
+  assert.match(look, /--font: "Horyzont Sans", "Inter"/); assert.ok(!/--font:[^;]*Horyzont/.test(css.slice(0, css.indexOf(':root[data-look'))), 'obecny wygląd nie używa (i nie pobiera) nowego kroju');
 });

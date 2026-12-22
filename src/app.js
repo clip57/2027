@@ -8,7 +8,9 @@ import { autoRound, autoCheck, describeError, cloudStatus } from './core/sync/cl
 import { setCustomItems } from './core/calc/inventory.js';
 import { GROUPS, byId, modulesOn } from './modules/registry.js';
 import { icon } from './ui/icons.js';
-import { THEMES, themePref, applyTheme, saveTheme, sideCollapsed, setSideCollapsed, startPref, tabsPref } from './ui/prefs.js';
+import { THEMES, themePref, applyTheme, saveTheme, sideCollapsed, setSideCollapsed, startPref, tabsPref, isHoryzont } from './ui/prefs.js';
+import { paintSky, clearSky } from './ui/sky.js';
+import { toMin, hhmmNow } from './core/calc/now.js';
 import { renderSettings } from './ui/settings.js';
 import { PLAN_START, PLAN_END, DAY_ZERO, setPrivateDoses, PRIVATE_DOSES_KEY } from './core/resolver.js';
 import { diffDays, dayShort, shortDate } from './core/dates.js';
@@ -230,7 +232,11 @@ function nav(current) {
 // np. „Teraz” w „Dziś”. Co 30 s, przy powrocie do aplikacji i przy powrocie do okna — tylko gdy strona jest widoczna. To nie jest
 // synchronizacja danych (bez zapytań do sieci i bez zapisów).
 let renderedDay = null, tick = null;
+// D-125: niebo i światło „Horyzontu” z daty i godziny — przy przerysowaniu i razem z zegarem widoku (co 30 s); w obecnym wyglądzie zmienne usunięte
+function skyTick() { if (isHoryzont()) paintSky(document.documentElement, today(), toMin(hhmmNow())); else clearSky(document.documentElement); }
+
 function clockTick() {
+  skyTick();
   if (document.visibilityState === 'hidden' || !renderedDay) return;
   if (today() !== renderedDay) { softRender(); return; }
   try { tick?.(); } catch (e) { console.error(e); }
@@ -257,6 +263,8 @@ async function render(keepFocus = false) {
   clear(app).append(...nav(id), topbar(id), main);   // D-113: pasek górny (komputer) — poza <main>, w kolumnie treści
   // D-110: poświata tła w kolorze modułu (moduł może ją zmienić, np. „Dziś” — kolor bieżącego punktu planu)
   document.documentElement.dataset.domain = byId[id]?.domain || 'regen';
+  document.documentElement.dataset.mod = id;   // D-125: barwy nieba wg modułu („Dziś”, Suplementacja i strony ustawień mają własne)
+  skyTick();
   app.classList.toggle('side-min', sideCollapsed());
   const health = ctx.store?.health;
   if (!ctx.store || !health?.ok) main.append(h('div', { class: 'banner err', role: 'alert' },
