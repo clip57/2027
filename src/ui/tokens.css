@@ -160,7 +160,7 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 /* ==========================================================================
-   D-125: wygląd „Horyzont” (data-look="horyzont" na <html>, Ustawienia → Wygląd; per urządzenie, domyślnie wyłączony). Kolor jest światłem:
+   D-125: wygląd „Horyzont” (data-look="horyzont" na <html>, Ustawienia → Wygląd; per urządzenie, domyślny od D-127). Kolor jest światłem:
    tło niemal czarne, sterowanie białe na czarnym (w jasnym motywie odwrotnie), nasycony kolor tylko w danych i na niebie nad horyzontem.
    Ten sam zestaw nazw co wyżej (moduły bez zmian) + tokeny światła: rampy --g0…--g4, niebo --k0…--k5, --cta (przycisk główny), --veil* (szkło).
    Reguły wyglądu: src/ui/horyzont.css (warstwa kaskady nad „instrument”). Akcent z Ustawień dotyczy tylko obecnego wyglądu.

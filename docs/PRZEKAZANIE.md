@@ -75,11 +75,12 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 - Po zmianie planów: pakiet prywatny (`private_pack_lib.py`, `UPGRADE`) — bez zmian (plany nauki nie są w pakiecie).
 
 ## 3g. Kierunek „Horyzont” (D-124, 22.12.2026)
-- Audyt graficzny i prototyp — prywatne artefakty rozmowy z użytkownikiem (nie w repozytorium). Decyzje, dwanaście poprawek etapu 0 i plan etapów 1–5: `docs/RAPORT_D124.md`.
-- **D-123, D-124, D-125 i D-126 opublikowane na `main` 22.12.2026** (`445b605`, przebieg „Publikacja 2027” zakończony powodzeniem). „Horyzont” jest do włączenia w Ustawieniach; domyślnie obecny wygląd.
+- **Przejmujesz projekt? Zacznij od `docs/HORYZONT.md`** — decyzje i uwagi użytkownika, zasady wyglądu, stan kodu, dokładny opis etapów 3–5, testy, publikacja. Prototyp do uruchomienia: `docs/horyzont/prototyp`, zrzuty wzorcowe: `docs/horyzont/wzory`.
+- Decyzje, dwanaście poprawek etapu 0 i plan etapów 1–5: `docs/RAPORT_D124.md`.
+- **D-123, D-124, D-125 i D-126 opublikowane na `main` 22.12.2026** (`445b605`, przebieg „Publikacja 2027” zakończony powodzeniem). Od D-127 „Horyzont” jest stylem domyślnym, a wcześniejszy wygląd („Poprzedni”) można wybrać w Ustawieniach.
 - Etapy 1–5 zmieniają cały wygląd: zaczynaj po akceptacji prototypu przez użytkownika, etapami, z przełącznikiem w Ustawieniach (obecny wygląd / Horyzont).
   Od 20.02.2027 do egzaminu MPW (20.03.2027) bez zmian układu.
-- **Etap 1 (D-125, 22.12.2026) wykonany i opublikowany:** drugi styl obok obecnego, przełącznik w Ustawieniach, domyślnie obecny (`docs/RAPORT_D125.md`). Układ z prototypu — dopiero etapy 2–5, wyłącznie pod `data-look="horyzont"`.
+- **Etap 1 (D-125, 22.12.2026) wykonany i opublikowany:** drugi styl obok obecnego, przełącznik w Ustawieniach (`docs/RAPORT_D125.md`). Układ z prototypu — dopiero etapy 2–5, wyłącznie pod `data-look="horyzont"`.
 - **Etap 2 (D-126, 22.12.2026) wykonany i opublikowany:** „Dziś” i dolny pasek w „Horyzoncie” (`docs/RAPORT_D126.md`). Następny: etap 3 — Nauka, Trening, Zapasy, tryb skupienia; do zrobienia przy nim także: liczba stron „(13 s.)” łamiąca się w wierszach Nauki, odstępy przed przecinkami w „Nieprzyjęte” (Suplementacja), „Za chwilę synchronizacja” na pasku bez skonfigurowanej chmury, „Realizacja, 14 dni” zamiast `tempo.js`.
 - Szczegóły planów (strony, zadania, serie, powtórzenia, przerwy, RIR) mają zostać w nowym wyglądzie w całości — uwaga użytkownika do pierwszego prototypu.
 

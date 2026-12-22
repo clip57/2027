@@ -123,4 +123,6 @@ Tabela bez zmian. Część pułapek pilnują teraz automaty — nie trzeba ich p
 | Klawisz obsłużony w elemencie na końcu zakresu bez `preventDefault` (D-126) | strzałka na końcu linii dnia zmieniała datę globalnym skrótem | element zatrzymuje swoje klawisze zawsze, także na krańcach |
 | Element z `min-width` pozycjonowany procentem przy prawej krawędzi (D-126) | znacznik ostatnich stron ucięty przez maskę | `left: min(x%, 100% - szerokość)` |
 | `z ${blocksText(n)}` (D-126) | „0 z 394 bloki” | po „z” dopełniacz: `gen(n, 'bloku', 'bloków')`; pilnuje część `jezyk` w `horyzont_dzis.py` |
+| Skrypt testowy zapisujący `localStorage` przy każdym starcie strony `file://` (D-127) | na początku przeładowanej strony odczyt bywa pusty, więc zapis kasował ustawienia („zwinięcie panelu nie zapamiętane”) — usterka testu, nie aplikacji | zapis tylko przy zmianie stylu, ostatnia wartość w `sessionStorage` (`look.py`) |
+| Nowy zestaw testów bez wybranego stylu (D-127) | startuje w „Horyzoncie” i nie znajduje elementów „Dziś” z poprzedniego układu | dołącz skrypt z `tests/e2e/look.py` do każdego kontekstu przeglądarki |
 | Budżet czasu startu mierzony razem z innymi testami (D-126) | 4856 ms zamiast ok. 2100–2600 ms | `npm run budget` zawsze osobno |

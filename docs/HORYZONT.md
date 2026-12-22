@@ -27,6 +27,8 @@ Stan na 22.12.2026. Po każdym etapie zaktualizuj §2, §5 i właściwy rozdzia�
 17. [Pułapki](#17-pułapki)
 18. [Otwarte sprawy i pomysły na później](#18-otwarte-sprawy-i-pomysły-na-później)
 19. [Słownik: prototyp i aplikacja](#19-słownik-prototyp-i-aplikacja)
+20. [Wymiary zmierzone w prototypie](#20-wymiary-zmierzone-w-prototypie)
+21. [Lista odbioru etapu](#21-lista-odbioru-etapu)
 
 ---
 
@@ -193,13 +195,13 @@ Jeden krój „Horyzont Sans” (podzbiór Mona Sans 2.000, licencja OFL, plik `
 
 | Rola | Telefon | Komputer | Szerokość / grubość |
 |---|---|---|---|
-| największa liczba ekranu | 104 px (92 przy 4 znakach, 76 przy 5 i więcej) | tak samo | 119% / 470, odstęp liter −0,05 em |
-| liczba w panelu „Teraz” (`--z-num`) | 76 px | 80 px | 115% |
-| odczyt stron (`--z-read`) | 36 px | 38 px | 112% |
+| największa liczba modułu | 104 px (92 przy 4 znakach, 76 przy 5 i więcej) | 148 px | 119% / 470, odstęp liter −0,05 em |
+| liczba w panelu „Teraz” (`--z-num`) | 76 px | 80 px | 114% / 470 |
+| odczyt stron (`--z-read`) | 36 px | 38 px | 96% / 540, odstęp −0,03 em |
 | tytuł bieżącej pozycji (`--z-now`) | 32 px (`is-dlt` powyżej 56 znaków: mniejszy) | 40 px | 109% / 600 |
 | tytuł widoku (`--z-title`) | 26 px | 42 px | 108% / 640 |
-| nagłówek sekcji (`--z-h2`) | 24 px | 24 px | 108% / 650 |
-| wiersz planu (`--z-row`) | 18 px | 18 px | 100% / 600 |
+| nagłówek sekcji (`--z-h2`) | 24 px | 24 px | 110% / 600 |
+| wiersz planu (`--z-row`) | 18 px | 18 px | 104% / 600 |
 | tekst, fakty (`--z-text`, `--z-lead`) | 15 i 17 px | tak samo | 100% |
 | najmniejszy tekst (`--t-1`) | 13 px | 13 px | 100% |
 
@@ -284,6 +286,33 @@ Bez animacji nieskończonych (sprawdza to test), bez kodu w zdarzeniu `scroll` (
 - Podgląd innej godziny niczego nie zapisuje i sam wraca. Bloki nauki można odhaczyć z wyprzedzeniem, dawek i treningu nie.
 - Dolny pasek: kapsuła (niebo o tej godzinie, pierścień upływu punktu), w „Dziś” podpis z datą, w innych modułach nazwa punktu i „do HH:MM”. Zastępuje tam pigułkę „na żywo”; pigułka zostaje dla przerw i
   minutników. „Nauka” otwiera bieżący plan, a MPW i CFA przełącza się na górze widoku.
+
+### 5.4. Zakres wykonanych etapów
+
+**Etap 0 — dwanaście poprawek (D-124, oba style).** Nie cofaj ich w nowych widokach:
+
+| # | Poprawka | Reguła na przyszłość |
+|---|---|---|
+| 1 | nazwy zakładek na środku przycisku | zawartość przycisku wyśrodkowana w pionie |
+| 2 | „Poprzedni / Następny” w jednym rzędzie, z odstępem | cel 44 px, na telefonie strzałki i „Dziś” |
+| 3 | pełny ciężar „52,5” w skupieniu | pole liczby na całą kolumnę |
+| 4 | przecinek dziesiętny | teksty źródłowe tylko przez `plain`/`rich`, dane bez zmian |
+| 5 | jeden zapis procentów, postępu, dat, makroskładników | `pct`, `ratio`, `headDate`, `listDate`, `spanDate`, `macroText` |
+| 6 | własne pola wyboru | zawsze `checkInput()` albo `checkBtn()` |
+| 7 | jeden kolor MPW, CFA i studiów | `data-domain`, nigdy kolor wpisany ręcznie |
+| 8 | ikony zamiast emoji | ikona z nazwą dla czytnika |
+| 9 | wykresy na szerokość karty | `viewBox` dopasowany do miejsca, bez pustych boków |
+| 10 | odstęp panelu zapasu w Suplementacji | odstępy z siatki 4 px |
+| 11 | strzałka w wierszu tytułu | ikona nie spada do nowego wiersza |
+| 12 | znaczniki planu w jednym rzędzie | rząd przewijany w bok, także klawiaturą |
+
+W „Horyzoncie” postęp zapisuj „4 z 6”, a „4 / 6” zostaje w stylu „Poprzedni”.
+
+**Etap 1 — fundament (D-125).** Atrybut `data-look`, warstwa `horyzont`, tokeny (rampy, niebo, szkło, cień, promienie 8 / 12 / 18 / 24 px, rozmiary), krój „Horyzont Sans” z `tools/fonts.py`, niebo pod nagłówkiem każdego modułu (`--hf`: 06:00 po lewej, północ po prawej), biały przycisk główny, dwa style w strażniku wizualnym i a11y.
+
+**Etap 2 — „Dziś” i pasek (D-126).** Linia dnia, panel „Teraz” dla każdego rodzaju punktu (nauka, posiłek, trening, sauna, basen, rower, meal prep, pielęgnacja, zakupy, studia, praca zawodowa, praca dyplomowa, egzamin, sen, czas własny), „Dalej”, „Wymaga uwagi”, „Dziś w liczbach”, zapasy, plany nauki, aktywność, jutro, podgląd innej godziny, kapsuła.
+
+**D-127.** „Horyzont” domyślny, testy modułów w obu stylach, ten dokument.
 
 ## 6. Prototyp i zrzuty wzorcowe
 
@@ -372,14 +401,14 @@ Moduły `mpw` i `cfa` (wspólny widok `src/modules/study.js`, konfiguracje `CFA_
 - **Panorama całego planu** (na horyzoncie): kolumna = dzień od pierwszego bloku do egzaminu, komórka = blok (wysokość 10 px na telefonie, 13 px na komputerze, odstęp 2 px). Wykonane jasne, zaplanowane z ciemnego szkła, zaległe sam kontur, nad dniem z arkuszem biały znacznik 4 px.
   Ostatnia kolumna to egzamin (pełna wysokość), dzisiejszy dzień to biała kreska. Suwak: „Dziś, 12.01 · 6 bloków, wykonane 4”, dla dnia z arkuszem także nazwa sesji. Kliknięcie otwiera ten dzień. Legenda pod spodem: wykonane, zaplanowane, zaległe, arkusz.
 - **Bieżący blok** (telefon i widok Dzień; na komputerze zamiast tego panel po prawej): trwający albo najbliższy niewykonany. Zdanie: „**Teraz, do 17:33**, blok Q, lektura, 10 stron”, „**Dziś, 18:00** …” albo „**śr 13.01, 06:45** …”. Pod nim czytanie: strony największą cyfrą, akt lub rozdział,
-  miejsce w książce, przepisy, zadania. Rozwijane „Zadania, wskazówka, kryterium”. Przyciski: „Blok wykonany” i okrągły „Tryb skupienia”; dla bloku z innego dnia „Zobacz śr 13.01”.
+  miejsce w książce, przepisy, zadania. Rozwijane „Zadania, wskazówka, kryterium” (tabela: Zadania, Wskazówka, Kryterium, Powroty, Materiały z odsyłaczami). Przyciski: „Blok wykonany” i okrągły „Tryb skupienia”; dla bloku z innego dnia „Zobacz śr 13.01”.
 - **Fakty:** Bloki „102 z 394”, Godziny „90,1 z 349,9 h”, Zaległe „2” z dopiskiem „1,8 h” albo „na bieżąco”, „Realizacja, 14 dni” (§8.4).
 
 ### 8.2. Widoki
 
 | Widok | Telefon | Komputer (od 1000 px) |
 |---|---|---|
-| **Dzień** | nagłówek dnia ze strzałkami; podsumowanie „4 z 6 bloków, 5 h 18 min, 41 stron”; wiersze bloków z rozwijaniem; „Oznacz cały dzień”, „Wyczyść dzień”; „Następny dzień z blokami” z tematami i „Otwórz” | lista po lewej, po prawej pełny panel wybranego bloku (parametr `b`), ten sam co „Teraz” w „Dziś” |
+| **Dzień** | nagłówek dnia ze strzałkami; podsumowanie „4 z 6 bloków, 5 h 18 min, 60 stron”; wiersze bloków z rozwijaniem; „Oznacz cały dzień”, „Wyczyść dzień”; „Następny dzień z blokami” z tematami i „Otwórz” | lista po lewej, po prawej pełny panel wybranego bloku (parametr `b`), ten sam co „Teraz” w „Dziś” |
 | **Zaległe** | „Do nadrobienia: 7 bloków”, suma czasu i stron, od najstarszych, grupy według dat; wiersze od razu do odhaczenia; przycisk „Plan nadrabiania” otwiera obecne okno | to samo w szerszej kolumnie |
 | **Harmonogram** | od bieżącego tygodnia; „Pokaż minione tygodnie: n”, „Pokaż kolejne tygodnie: n” (po 1–2 tygodnie); tydzień z liczbą wykonanych, dzień z liczbą bloków i czasem; filtry: szukanie, status, kategoria, tryb | jw., filtry w jednym rzędzie |
 | **Kalendarz** | miesiące od bieżącego, siatka pn–nd; pole dnia ma barwy prawdziwego nieba tej daty o 17:00, w nim kreski bloków; podpisy „arkusz”, „egz.”; pod siatką bloki wybranego dnia; „Pokaż minione miesiące: n” | siatki po dwie, wybrany dzień po prawej, przyklejony |
@@ -396,7 +425,7 @@ Recall i jego wiersz; „Plan do wczoraj” i „Z wyprzedzeniem”; „Szacunek
 
 ### 8.4. „Realizacja, 14 dni”
 
-Zastępuje w „Horyzoncie” tempo z `calc/tempo.js`, które przy nierównych planach D-123 bywa mylące (dni z 3 i z 9 blokami liczą się tak samo).
+Zastępuje w „Horyzoncie” tempo z `calc/tempo.js`, które zakłada równe tempo w każdym dniu kalendarzowym. Plany D-123 mają dni gęste, luźne i wolne, więc taki szacunek bywa mylący.
 
 - Bierze bloki zaplanowane od 14 dni wstecz **do wczoraj**. Wynik: „97%”, dopisek „70 z 72 bloków”.
 - Blok liczy się jako wykonany, gdy jest odhaczony teraz (także z opóźnieniem). Blok z dzisiaj nie obniża wyniku.
@@ -450,7 +479,7 @@ Moduł `zapasy` (`src/modules/zapasy.js`, obliczenia `src/core/calc/inventory.js
 - **Przycisk główny:** „Lista zakupów”.
 - **Fakty:** Pilne, Średnie, W normie, Brak teraz, Braki przed zakupami.
 - **Pozycja w jednym wierszu:** nazwa, stan z jednostką (pole do edycji), pasek dni z kreską zakupów, „do śr 20.01” albo „brak od 10.01”, znak ostrzeżenia, gdy skończy się przed zakupami, przycisk „+1 opakowanie”. Rozwijane: wykres 14 dni wstecz i 14 naprzód, zużycie, opakowanie, limit, notatka, ±porcja, przechowywanie (link tylko przy identycznej nazwie), edycja i usuwanie własnych pozycji.
-- **Lista:** pierwsze 18, potem „Pokaż pozostałe: n”. Szukanie, kategorie, stan, sortowanie. **Pierwszy produkt musi być widoczny najpóźniej na drugim ekranie telefonu** (dziś 1,6 ekranu i 208 px na pozycję; cel: do 72 px na pozycję).
+- **Lista:** pierwsze 18, potem „Pokaż pozostałe: n”. Szukanie, kategorie, stan, sortowanie. **Pierwszy produkt musi być widoczny najpóźniej na drugim ekranie telefonu** (dziś 1,6 ekranu i 208 px na pozycję; cel: najwyżej 145 px, a bez pola „Stan” ok. 75 px).
 
 ### 10.2. Zakupy
 
@@ -514,20 +543,75 @@ Kurtyna i wschód według §4.6. Zamiast `startViewTransition` na trasach (zakaz
 
 ## 13. Etap 5
 
-Dla każdego modułu: nagłówek z jedną liczbą, dane na horyzoncie, wiersze zamiast kart, komplet obecnych funkcji. Najpierw spisz funkcje obecnego pliku, dopiero potem pisz widok.
+Dla każdego modułu: nagłówek z jedną liczbą, dane na horyzoncie, wiersze zamiast kart, komplet obecnych funkcji. Najpierw spisz funkcje obecnego pliku, dopiero potem pisz widok. Kolejność: Dieta, Suplementacja, Meal Prep (jedna rodzina, wspólne zakładki), Kalendarz, Pielęgnacja, Więcej i Ustawienia,
+Bezpieczeństwo, Rekompozycja, na końcu Dane.
 
-| Moduł i wzór | Liczba i wykres nagłówka | Treść | Musi zostać |
-|---|---|---|---|
-| **Dieta** `dieta.js` / `dieta-posilki` | kcal dnia; kolumna na każdy posiłek z podziałem białko, węglowodany, tłuszcz; światło przy bieżącym lub następnym | następny posiłek (nazwa, godzina, kcal, skład); fakty B, W, T z udziałem energii; posiłki z gramami i ostrzeżeniem o stanie; Składniki na wyczerpaniu; Różnice między fazami; Zamienniki; Przyprawy | podgląd faz i typu dnia, dni bez diety, wydruk, teksty źródłowe co do znaku |
-| **Suplementacja** `dieta.js` (`suplementy`) / `suplementacja` | „3 z 9 dawek”; kolumna na każdą porę | „Przyjmij 17:00” z listą; każda pora: „Przyjęte wszystkie”, „Cofnij całą porę”; Regularność 28 dni; Na ile wystarczy (60 dni); Wszystkie preparaty | dawki prywatne z pliku, terminy i odstępy, kolory preparatów `--sp-*`, liczenie zapasu. Popraw odstęp przed przecinkiem w „Nieprzyjęte: 07:00 , 09:00” |
-| **Meal Prep** `dieta.js` (`mealprep`), `kroki.js` / `mealprep` | „4 z 21 kroków”; kolumna na kartę | karty Rano, Popołudnie, Wieczór; krok = kafel z numerem i minutnikiem; notatki bezpieczeństwa; Składniki na jutro; Sprzęt i testy; Dlaczego tak | tryb gotowania, testy (`prep.test`), klucze `prepKey`, fragmenty prywatne `{private:n}`, wieczór według planu jutra |
-| **Pielęgnacja** `pielegnacja.js` / `pielegnacja` | „2 z 8 kroków”; kolumna na porę | widoki Dzień, Tydzień (siatka kroków), Produkty, Plan; krok z produktem, uwagą, ostrzeżeniem i odczekaniem; Zmiany w planie, 14 dni | tryb rutyny, edycja i import planu, `care.def`, `care.done`. **Treść planu tylko w danych użytkownika; w testach wyłącznie `synthetic_care_plan()`** |
-| **Kalendarz** `kalendarz.js` / `kalendarz` | miesiąc jako siatka; pole dnia = wieże dziedzin (okno = blok lub ćwiczenie) na niebie o 17:00 | sumy miesiąca jako legenda i filtr; pod siatką wybrany dzień: sylwetka, fakty, wiersze, „Cały plan” | granice planu, święta, studia, egzaminy, zakupy, eksport `.ics` tam, gdzie jest dziś |
-| **Bezpieczeństwo** `wiedza.js` / `bezpieczenstwo` | liczba produktów; termometr od −18 do 75°C z pięcioma progami | Limity (karty z czasem na wspólnej skali logarytmicznej i poziomem dowodów), Tabela, Poradnik; szukanie z podpowiedzią najbliższych | wszystkie kolumny i oznaczenia źródeł, filtr kategorii i miejsca, dane wczytywane przez `loadModuleData` |
-| **Rekompozycja** `wiedza.js`, `tablice.js` / `rekompozycja` | faza; kalorie dzień po dniu z podziałem na fazy | spis sekcji i treść; tabele jako przyrządy (harmonogram, jadłospis, ćwiczenia, światła, porównania) — **każda wartość ze źródła zostaje** | szukanie w całym planie, sekcje z pakietu prywatnego, decyzje użytkownika, numery i odsyłacze |
-| **Dane** `wiecej.js` (`dane`) / `dane` | liczba zdarzeń; zapisy dzień po dniu | dziennik według rodzaju i wszystkie obecne sekcje w nowych wierszach | chmura, plik, kopie, przywracanie, aktualizacja za zgodą, kontrola stanów, `.ics`, pliki prywatne, diagnostyka, dziennik błędów. Bez zmian w logice — tu ryzyko jest największe, rób na końcu z `e2e:sync` i `e2e:cloud` |
-| **Więcej** `wiecej.js`, `sceny.js` / `wiecej` | — | pola modułów z bieżącą wartością i małym rysunkiem: kapsułki dawek, promienie zapasów, termometr, teren faz | wszystkie wejścia i kolejność grup |
-| **Ustawienia** `wiecej.js` (`ustawienia`) / `ustawienia` | — | motyw z żywym podglądem sylwetki; styl; rozmiar tekstu, odstępy, ruch, sygnał, dźwięk odhaczania, ekran startowy, dolny pasek (trzy miejsca) | wszystkie obecne opcje, karty w „Dziś”, wersja aplikacji |
+W prototypie Dieta, Suplementy, Zapasy i Meal prep mają wspólne zakładki główne („Posiłki, Suplementy, Zapasy, Meal prep”). W aplikacji to osobne moduły z własnymi adresami: zakładki są odsyłaczami do `#/dieta`, `#/suplementy`, `#/zapasy`, `#/mealprep`, adresy się nie zmieniają.
+
+### 13.1. Dieta (`dieta.js`; wzór `dieta.js`, zrzut `dieta-posilki`)
+
+- **Liczba:** kcal dnia („2817 kcal”). Identyfikacja: dzień, rodzaj („dzień treningowy”), faza.
+- **Wykres:** kolumna na posiłek z godziną i nazwą pod spodem; wysokość = kcal, trzy części: białko, węglowodany, tłuszcz; nad kolumną kcal. Najbliższy posiłek w świetle. Kolumna jest przyciskiem przewijającym do posiłku.
+- **Pod wykresem:** następny posiłek (nazwa, „20:15, 230 kcal, B 22,7 · W 28 …”, skład w jednym wierszu), przycisk „Kroki przygotowania” (link do Meal Prep). Fakty: Białko, Węglowodany, Tłuszcz w gramach z „27,8% energii”.
+- **Podgląd:** przełącznik fazy i typu dnia; wyraźny napis, że to podgląd, i powrót do dzisiejszego planu.
+- **Posiłek:** godzina, nazwa, kcal, makroskładniki; widmo składników (`spectrum`, wysokość 26 px, przerwy 2 px); lista składników: znacznik koloru, nazwa, gramy, kcal, ostrzeżenie „w domu 40 g, brakuje 25 g”.
+- **Niżej:** Składniki na wyczerpaniu, Różnice między fazami, Zamienniki, Przyprawy i dodatki.
+- **Musi zostać:** wydruk, dni bez diety (Dzień zero), noty i zasady źródłowe co do znaku, odsyłacze do Zapasów.
+
+### 13.2. Suplementacja (`suplementy.js`; wzór `dieta.js` → `suplementy`, zrzut `suplementacja`)
+
+- **Liczba:** „3 z 9 dawek”. Wykres: kolumna na każdą porę dnia na osi godzin, kapsułki w kolorze preparatu (`--sp-*`), przyjęte świecą. Tytuł: „Przyjmij 17:00” z listą nazw i dawek, przycisk „Przyjęte wszystkie”.
+- **Pory:** każda jako grupa: godzina, kontekst posiłku, preparaty z dawką i formą, kafel przy każdej dawce, „Przyjęte wszystkie” i „Cofnij całą porę”.
+- **Niżej:** Regularność (28 dni, liczona tylko z zapisów), Na ile wystarczy (do 60 dni, z linią zakupów), Wszystkie preparaty (tabela z terminami i przerwami).
+- **Musi zostać:** dawki prywatne z pliku użytkownika (nigdy w kodzie), daty początku i końca, oznaczenie „pominięte”, liczenie zapasu. Popraw odstęp przed przecinkiem w „Nieprzyjęte: 07:00 , 09:00”.
+
+### 13.3. Meal Prep (`mealprep.js`; wzór `dieta.js` → `mealprep`, `kroki.js`, zrzut `mealprep`)
+
+- **Liczba:** „4 z 21 kroków”. Wykres: kolumna na kartę (pora), piętro = krok. Fakty: Rano, Popołudnie, Wieczór (wykonane z wszystkich), Składniki na jutro.
+- **Karta:** nazwa, godzina, kroki jako kafle z numerem; pogrubione gramy i czasy; minutnik przy kroku z minutami; noty bezpieczeństwa i krytyczne z ikoną i podpisem.
+- **Niżej:** Składniki na jutro (sumy, sprawdzenie stanu), Sprzęt i testy (`prep.test`), Dlaczego tak.
+- **Musi zostać:** tryb gotowania, przejście do dnia, klucze `prepKey`, wieczór według planu jutra, fragmenty prywatne `{private:n}`, gest przesunięcia.
+
+### 13.4. Kalendarz (`kalendarz.js`; wzór `kalendarz.js`, zrzut `kalendarz`)
+
+- **Siatka miesiąca** pn–nd. Pole dnia: numer, niebo tej daty o 17:00, na dole wieże dziedzin (jedno okno = jeden blok albo ćwiczenie), krótki znak: „egz.”, „zj. III”, „×2”. Dziś z pierścieniem, dzień poza planem pusty.
+- **Sumy miesiąca** są legendą i filtrem: MPW, CFA, praca dyplomowa, studia, trening, zakupy. Kliknięcie zostawia tylko jedną dziedzinę.
+- **Pod siatką** (na komputerze obok): wybrany dzień — sylwetka, fakty (bloki i czas, trening, kcal, zakupy), wiersze bloków i ćwiczeń, „Cały plan” → `#/dzis?d=…`.
+- **Musi zostać:** `#/kalendarz?m=rrrr-mm`, granice planu, święta z nazwą, zjazdy, wydruk.
+
+### 13.5. Pielęgnacja (`pielegnacja.js`; wzór `pielegnacja.js`, zrzut `pielegnacja`)
+
+- **Liczba:** „2 z 8 kroków”. Wykres: rano, dzień, wieczór; jeden punkt światła na krok. Tytuł: następny krok, „Krok wykonany”.
+- **Dzień:** pory jako grupy, krok: kafel, nazwa, produkt i ilość, uwaga, ostrzeżenie, odczekanie z minutnikiem, „Odhacz całą porę”, „Cofnij całą porę”. **Tydzień:** siatka kroków (kolumna = dzień). **Produkty:** użycie i „na ile wystarczy”. **Plan:** reguły i daty, „Zmiany w planie, 14 dni”.
+- **Musi zostać:** tryb rutyny, edycja planu, import i eksport, `care.def`, `care.done`, stan bez planu.
+- **Treść planu jest wyłącznie w danych użytkownika.** W kodzie, testach i zrzutach tylko `synthetic_care_plan()`.
+
+### 13.6. Więcej i Ustawienia (`app.js`, `ui/settings.js`; wzór `wiecej.js`, `sceny.js`, zrzuty `wiecej`, `ustawienia`)
+
+- **Więcej:** duże pola modułów w grupach, każde z bieżącą wartością i małym rysunkiem z danych: godziny w ciągu 14 dni (Kalendarz), kapsułki dawek, kroki pielęgnacji, promienie zapasów, kroki gotowania, termometr, teren faz, godziny pisania, zapisy (Dane). Bez danych — sama nazwa.
+- **Ustawienia:** motyw jako trzy podglądy żywej sylwetki dnia; styl; rozmiar tekstu; odstępy; ruch (od etapu 4); sygnał minutników i dźwięk odhaczania z „Sprawdź”; ekran startowy; dolny pasek (trzy miejsca wokół „Dziś” i „Więcej”); karty w „Dziś”; wersja aplikacji.
+- **Dźwięki** (`dzwiek.js`): koniec minutnika to trzy tony 659, 880, 1175 Hz; odhaczenie 1320 i 1980 Hz, domyślnie wyłączone. W aplikacji jest `ui/signal.js` — zmień najwyżej brzmienie.
+
+### 13.7. Bezpieczeństwo żywności (`bezpieczenstwo.js`; wzór `wiedza.js`, zrzut `bezpieczenstwo`)
+
+- **Nagłówek:** termometr od −18 do 75°C: mrożenie, lodówka, strefa zagrożenia, podgrzewanie, zabicie bakterii; pod nim pole szukania „Produkt, miejsce albo ryzyko”.
+- **Limity:** karta produktu z czasem na wspólnej skali logarytmicznej (od 1 godziny do 2 lat, „bezterminowo” na końcu), miejsce, warunek, poziom dowodów. **Tabela:** wszystkie kolumny źródła. **Poradnik:** rozdziały z tabelami jako przyrządami.
+- **Bez trafień:** najbliższe produkty według nazwy zamiast pustej strony.
+- **Musi zostać:** `loadModuleData`, filtry kategorii i miejsca, wszystkie oznaczenia źródeł i dowodów, teksty bez zmian.
+
+### 13.8. Rekompozycja (`rekompozycja.js`; wzór `wiedza.js`, `tablice.js`, zrzut `rekompozycja`)
+
+- **Nagłówek:** faza jako liczba, wykres kalorii dzień po dniu z pasmami faz (24 tygodnie), fakty: Dzień treningowy, Dzień bez treningu, Średnio, Dokument (liczba sekcji).
+- **Treść:** po lewej spis sekcji z liczbą trafień szukania, po prawej artykuł, na dole poprzednia i następna sekcja. Sekcja dotycząca dzisiejszej sesji jest zaznaczona.
+- **Tabele jako przyrządy** (`tablica()` rozpoznaje rodzaj): harmonogram dnia, jadłospis, zmiany między fazami, ćwiczenia w fazach (wieże F0–F2), światła (zielone, żółte, czerwone), ustalenia, decyzje, przebieg, etapy, porównania, odczyty. Kolumna z liczbami w jednej jednostce (co najmniej 80% wierszy) dostaje paski.
+- **Każda wartość ze źródła musi zostać** — porównaj tekst tabeli przed i po w teście. Nierozpoznana tabela zostaje zwykłą tabelą.
+- **Musi zostać:** szukanie w całym planie, sekcje i fragmenty z pakietu prywatnego z komunikatem, gdy go nie ma, numery sekcji, odsyłacze, wydruk.
+
+### 13.9. Dane (`dane.js`, `dane-cloud.js`; wzór `wiecej.js` → `dane`, zrzut `dane`)
+
+- **Liczba:** zdarzenia w dzienniku. Wykres: zapisy dzień po dniu z ostatnich 60 dni. Lista zdarzeń według rodzaju z polskimi nazwami.
+- **Musi zostać w całości:** synchronizacja w chmurze ze wszystkimi przełącznikami i statusami, plik (wyślij, pobierz), kopie i przywracanie, aktualizacja kodu za zgodą, kontrola stanów, eksport `.ics`, pliki prywatne, diagnostyka, dziennik błędów, wersja, baner „Niepełne przetwarzanie”.
+- Bez zmian w logice i kolejności kroków. Ryzyko jest tu największe, dlatego ten moduł jest ostatni, z pełnym `e2e:sync` i `e2e:cloud`. Popraw przy okazji „Za chwilę synchronizacja” w górnym pasku, gdy chmura nie jest skonfigurowana.
 
 ## 14. Po etapie 5
 
@@ -639,3 +723,94 @@ Prototyp ma polskie nazwy, aplikacja angielskie. Nie przenoś nazw z prototypu d
 | `ctx.flash(txt, cofnij)` | `ctx.flash()` | komunikat z „Cofnij” |
 | `.mp`, `.sc`, `.mp-zi`, `.is-kurt` | klasy `hz-…` | bez przenoszenia nazw |
 | `--tlo`, `--tek`, `--k`, `--pod`, `--f` | `--bg`, `--text`, rampa dziedziny, `under`, `light` | zmienne |
+
+## 20. Wymiary zmierzone w prototypie
+
+Zmierzone w przeglądarce 22.12.2026 (390 × 844 i 1440 × 900). Pismo: rozmiar / grubość / szerokość. Jedna kreska oznacza to samo co na telefonie. Zaokrąglaj do siatki 4 px tylko wtedy, gdy nic się przez to nie zawija.
+
+### 20.1. Nagłówek modułu
+
+| Element | Telefon | Komputer |
+|---|---|---|
+| margines strony | 16 px | 40 px |
+| zakładki główne | wysokość 48 px, 20 px / 640 / 108% (aktywna) i 500, odstęp 18 px | odstęp 30 px |
+| zakładki widoku | wysokość 44 px, 15 px / 540–620, pole wewnątrz 0 10–12 px, licznik 13 px / 650 | pod nagłówkiem, w jednym rzędzie, odstęp 4 px |
+| największa liczba | 104 px / 470 / 119%, wiersz 88 px | 148 px, wiersz 118 px, kolumna 400 px |
+| jednostka | 20 px / 560, 9 px od liczby | 21 px |
+| identyfikacja | nazwa 15 px / 680, fakty 15 px / 480, odstęp 14 px | 17 px i 16 px, w kolumnie pod horyzontem |
+| wykres (panorama nauki) | 114 px | 144 px |
+| wykres (tydzień treningu) | 187 px razem z podpisami | — |
+| wykres (zapasy) | 206 px | — |
+| odczyt pod wykresem | 14 px, wartość główna 650 | — |
+| tytuł bieżącej pozycji | 30 px / 600 / 109% | — |
+| zdanie pod tytułem | 15 px / 500, wyróżnienie 650 | — |
+| odstęp między częściami ziemi | 18 px, od horyzontu 12 px | 22 px w pionie, 64 px między kolumnami |
+| fakty | dwie kolumny (trzy, gdy są trzy), odstęp 16 × 20 px; podpis 14 px / 480, wartość 24 px / 540 / 104%, dopisek 14 px | jeden rząd |
+| dół nagłówka | 26 px | — |
+
+### 20.2. Treść
+
+| Element | Wymiary |
+|---|---|
+| nagłówek dnia | 24 px: pierwsza część / 600 / 110%, druga / 500; strzałki 44 px, odstęp 6 px |
+| kolumna godziny w wierszu | 42 px; początek 16 px / 640 / 88%, koniec 13 px / 480 / 84% |
+| wiersz bloku | siatka: godzina, kafel 44 px, treść, odstęp 12 px; dół 26 px; tytuł 18 px / 600 / 104%; wartość 16 px / 640; podpis 14 px |
+| kod aktu | 13 px / 680 / 96%, pole 0 7 px, promień 6 px |
+| strony w nagłówku i skupieniu | 36 px / 540 / 96%, podpis „PDF” 14 px / 520 |
+| strony w wierszu | 18 px / 600 / 96% |
+| miejsce w książce | 30 px wysokości w nagłówku, 14 px w wierszu |
+| kafel | 44 × 44 px, promień 12 px; litera 18 px / 700 / 112%, znacznik 24 px |
+| przycisk główny | 54 px, promień 27, pole 0 24 px, tekst 17 px / 650, ikona 20 px, odstęp 9 px |
+| przycisk cichy w treści | 44 px, pole 0 18 px |
+| blok wyróżniony („Następny dzień z blokami”) | pole 14 × 16 px, promień 16 px, odstęp 8 px |
+| rozwijany wiersz | 44 px, tekst 15 px / 560, strzałka 20 px |
+| tabela opisu bloku | dwie kolumny 104 px i reszta, odstęp 14 px, wiersz 9 px góra i dół |
+| odstęp między sekcjami | 32 px, na komputerze 44–64 px |
+| szukanie i wybór | 50 px, promień 14 px; lista 48 px, promień 12 px, podpis nad polem 14 px / 550 |
+
+### 20.3. Trening, zapasy, dieta
+
+| Element | Wymiary |
+|---|---|
+| kolumna dnia w tygodniu treningu | 46 px, odstęp 6 px; komórka serii 8 px wysokości, przerwa 2 px, promień 1,5 px; pole `20′` 19 px, `55′` 38 px; dzień 16 px, nazwa 13 px / 500 / 76% |
+| słupki serii (`setsGauge`) | 84 px w nagłówku; słupek 28 px, odstęp 6 px, promień 8 px; ostatnia sesja jako kreska |
+| tarcze (RIR, przerwa, zakres) | podpis 14 px, znak 24 px, wartość 17 px / 620 / 98% |
+| ćwiczenie | góra 22 px, odstęp części 20 px; numer 44 px, nazwa 22 px / 600 / 106%, serie × powtórzenia 28 px / 540 / 98% |
+| wiersz serii | 46 px, odstęp 8 px; pole promień 12 px, jednostka 14 px |
+| pozycja zapasu | góra 16 px, nazwa 19 px / 650, stan ze znakiem 14 px / 600; pasek dni 12 px, promień 3 px, kreska zakupów 20 px; razem 145 px (z ostrzeżeniem 167 px) |
+| kolumna posiłku | 46–51 px, części z przerwą 2 px; kcal nad kolumną 16 px, godzina 15 px / 660 / 88%, nazwa 13 px / 480 / 80% |
+| posiłek w treści | godzina i kcal 21 px / 620, nazwa 20 px / 600 / 105%, widmo 26 px; składnik: nazwa 16 px, gramy 18 px / 620 / 97%, znacznik 11 px, dopisek 14 px |
+
+### 20.4. Skupienie, tydzień, rok, pasek
+
+| Element | Telefon | Komputer |
+|---|---|---|
+| czas w skupieniu | 107 px / 420 / 108%, cyfra w polu 70 px, dwukropek 32 px | 168 px, cyfra 110 px |
+| wykres minut | 124 px; wieża 5 px, przerwa 2 px, promień 1,5 px | 168 px; 21 px, przerwa 5 px, promień 3 px |
+| temat w skupieniu | 31 px / 600 / 109% | 46 px |
+| układ skupienia | jedna kolumna, odstęp 28 px | dwie kolumny, odstęp 72 px |
+| dzień w tygodniu | przycisk 44 px, sylwetka 112 px (wieże do 62 px, litera bloku 13 px), fakty 15 px | — |
+| wykres roku | 266 px, miesiące 34 px pod spodem | 326 px |
+| legenda roku | dwie kolumny, nazwa 16 px, godziny 19 px / 600 | jeden rząd |
+| „Przed Tobą” | wiersz 47 px, data 86 px / 16 px / 600, „za 25 dni” 15 px / 650 | — |
+| kapsuła | 134 × 56 px, promień 28, znak 42 px, nazwa 15 px / 640, „do 17:33” 13 px | w panelu bocznym |
+| pozycja paska | 59 × 56 px, ikona 24 px, podpis 13 px / 520 / 90% | — |
+
+## 21. Lista odbioru etapu
+
+Etap jest gotowy, gdy **każdy** punkt jest spełniony i zapisany w raporcie:
+
+1. **Zgodność ze wzorem:** zrzuty 390 i 1440 px w obu motywach leżą obok wzorów; różnice są nazwane i uzasadnione.
+2. **Komplet funkcji:** każda pozycja z listy „Musi zostać” sprawdzona działaniem, nie wzrokiem.
+3. **Zapisy:** odhaczenie, cofnięcie, wpis i operacja zbiorcza tworzą te same zdarzenia co w stylu „Poprzedni” (porównanie w teście). Brak nowych typów.
+4. **Styl „Poprzedni”:** strażnik wizualny pokazuje 0 różnic.
+5. **Dni brzegowe:** Dzień zero, dzień wolny, zjazd, arkusz, egzamin, ostatni dzień planu, dzień poza planem, dwie sauny, basen, urlop.
+6. **Brak danych:** pusta baza, plan bez zadań (pliki `plan-*` niedostępne), brak pakietu prywatnego, brak historii ćwiczenia.
+7. **Rozmiary:** 320, 375, 390, 768, 1000, 1280, 1440 i 1920 px bez przewijania w bok; duży tekst; długie tematy bloków (ponad 56 znaków).
+8. **Dostępność:** axe 0 naruszeń, kontrast z pikseli, cała obsługa z klawiatury, sensowna kolejność fokusu, wartości wykresów w tekście, cele 44 px.
+9. **Ruch:** nic nie rusza się bez końca; przy ograniczeniu ruchu zmiana jest natychmiastowa.
+10. **Offline i jeden plik:** widok działa w `2027.html` i bez sieci; nowe pliki są w `SHELL`.
+11. **Wydajność:** budżety zaliczone, przewijanie listy bez zacięć, odhaczenie bez przerysowania całej strony.
+12. **Język:** odmiana po liczbach („1 blok”, „2 bloki”, „5 bloków”, „z 1 bloku”), zapis zdaniowy, bez emoji i dat technicznych.
+13. **WebKit:** zestaw Safari zaliczony w obu stylach; w raporcie napisane wprost, czego nie sprawdzono na prawdziwym iPhonie.
+14. **Dokumenty** z §16 zaktualizowane, gałąź wypchnięta, użytkownik dostał raport i pytanie o publikację.

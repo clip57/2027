@@ -251,3 +251,10 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
 - **Scena ciemna także w jasnym motywie** — niebo i światło potrzebują tła; wiersze poniżej są jasne.
 - **Kapsuła zamiast ikony „Dziś”:** pokazuje porę dnia i upływ bieżącego punktu; w innych modułach zastępuje pigułkę ze slotem, więc nic nie jest pokazane dwa razy.
 - **„Nauka” zamiast dwóch pozycji:** jedna pozycja paska dla MPW i CFA, plan przełącza się w nagłówku.
+
+## C19. „Horyzont” stylem domyślnym (D-127, 22.12.2026)
+
+- **Domyślnie „Horyzont”, do wyboru „Poprzedni”.** Powód: po etapie 2 użytkownik dalej widział stary wygląd, bo nowy trzeba było włączyć ręcznie. Kto świadomie wybrał „Poprzedni”, zostaje przy nim.
+- **Nazwa „Poprzedni”** zamiast „Obecny” — „obecny” przestał być prawdą. W dokumentach sprzed D-127 „obecny wygląd” oznacza styl „Poprzedni” („Instrument”).
+- **Do końca etapu 5 moduły mają nowe kolory i stary układ.** To stan przejściowy; układ zmienia się modułami, według `docs/HORYZONT.md`.
+- **Kolor startowy** (`theme-color`, manifest) `#050508`, żeby start aplikacji nie migał innym odcieniem. Obrazy startowe iOS mają jeszcze `#090a0d` — wymiana przy etapie 4.
