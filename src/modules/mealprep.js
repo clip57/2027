@@ -51,6 +51,14 @@ const ORDER = [...SRC.mealprep.phases.keys()].filter(i => i !== EVE && SRC.mealp
   .concat(EVE, [...SRC.mealprep.phases.keys()].filter(i => i !== EVE && !SRC.mealprep.phases[i].cards.some(Boolean)));
 // D-124: ikona karty z zestawu Lucide wg identyfikatora (emoji w `mealprep.json` bez zmian — tylko sposób wyświetlania)
 const CARD_IC = { k1: 'leaf', k2: 'moon', k3: 'zap', k4: 'soup', k5: 'wheat', k6: 'cup-soda', k7: 'coffee', k8: 'leafy-green', k9: 'drumstick', k10: 'cooking-pot', k11: 'salad' };
+/** Etapy dnia z krokami i gramaturą (D-126, „Dziś”): te same klucze odhaczeń, ilości i kolejność co w module. `phase` 0 — wieczór na jutro. */
+export function prepStages(date, done = {}, pack = null) {
+  const r = resolveDay(date), rt = resolveDay(addDays(date, 1)), byId = Object.fromEntries(SRC.mealprep.cards.map(c => [c.id, c]));
+  const order = r.noDiet ? (rt.noDiet ? [] : [EVE]) : ORDER;
+  return order.map(pi => { const d = pi === EVE ? rt : r;
+    return { phase: pi, title: SRC.mealprep.phases[pi].title, cards: SRC.mealprep.phases[pi].cards.map(id => byId[id]).filter(Boolean).map(c => ({ id: c.id, title: c.title.replace(/^\d+ · /, ''), time: c.time,
+      steps: c.blocks.flatMap((b, bi) => (b.items || []).map((it, i) => { const pk = prepKey(c.id, bi, i), key = prepKeyText(date, pk); return { pk, key, done: !!done[key], text: plain(resolveText(it, d.phase ?? 0, d.dietVariant, pack)), min: timerMin(it) }; })) })) }; });
+}
 const dietLabel = v => (v === 'T' ? 'dzień treningowy' : 'dzień nietreningowy');
 
 let prepPos = null;   // D-114: bieżący krok trybu gotowania { date, key }

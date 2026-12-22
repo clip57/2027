@@ -18,7 +18,9 @@ export const NAMES = ['sun', 'moon', 'monitor', 'utensils', 'dumbbell', 'graduat
   // D-114 (System 4.0): tryb skupienia, ikony zamiast emoji (M4), ustawienia OLED i dźwięków
   'focus', 'trophy', 'bone', 'thermometer-sun', 'lock-keyhole', 'volume-2', 'moon-star', 'bug',
   // D-124: ikony zamiast emoji — Meal Prep (karty), dziennik sesji (basen, rower), Poradnik (nie)
-  'leaf', 'leafy-green', 'wheat', 'cup-soda', 'coffee', 'drumstick', 'cooking-pot', 'salad', 'waves', 'bike', 'circle-x'];
+  'leaf', 'leafy-green', 'wheat', 'cup-soda', 'coffee', 'drumstick', 'cooking-pot', 'salad', 'waves', 'bike', 'circle-x',
+  // D-126 („Horyzont”, „Dziś” i dolny pasek): praca, dom, linki zewnętrzne, liczby
+  'briefcase', 'house', 'arrow-up-right'];
 const out = {};
 for (const n of NAMES) {
   const svg = fs.readFileSync(path.join(DIR, `${n}.svg`), 'utf8');

@@ -1,7 +1,7 @@
 // D-126: odczyt bloku nauki — pole „do_przeczytania” (oraz „zrodlo”, „klucz”) rozłożone na wiersze: co, które strony, ile, jaki zakres, zadania i klucz.
 // Wyłącznie pola obecne w pakiecie (bez listy DROP z plan-split.js). Nic nie jest dopowiadane: czego nie da się rozłożyć, zostaje w całości w `scope`.
 
-const RX = { law: /^(A\d+) PDF (.+?)(?: \((\d+) s\.\))?$/, vol: /^T(\d+) LM(\d+)$/, schweser: /^B(\d)$/, pdf: /^PDF (.+?)(?: \((\d+) s\.\))?$/, print: /^druk (.+?)(?: \((\d+) s\.\))?$/, toc: /^spis PDF (.+)$/, task: /^zad\. (.+)$/, les: /^R(\d+) × (\d+)$/, q: /^pytania (\d+–\d+)$/ };
+const RX = { law: /^(A\d+) PDF (.+?)(?: \((\d+) s\.\))?$/, vol: /^T(\d+) LM(\d+)$/, sch: /^B(\d)$/, pdf: /^PDF (.+?)(?: \((\d+) s\.\))?$/, print: /^druk (.+?)(?: \((\d+) s\.\))?$/, toc: /^spis PDF (.+)$/, task: /^zad\. (.+)$/, les: /^R(\d+) × (\d+)$/, q: /^pytania (\d+–\d+)$/ };
 const VOLS = { 1: 'Quantitative Methods', 2: 'Economics', 3: 'Corporate Finance', 4: 'Financial Statement Analysis', 5: 'Equities', 6: 'Fixed Income', 7: 'Derivatives', 8: 'Alternative Investments', 9: 'Portfolio Management', 10: 'Ethical and Professional Standards' };
 const BOOKS = { 1: 'Quantitative Methods, Economics, Corporate Finance', 2: 'Financial Statement Analysis, Equities', 3: 'Fixed Income, Derivatives', 4: 'Alternative Investments, Portfolio Construction, Ethics' };
 
@@ -54,7 +54,7 @@ export function readBlock(b) {
     /** @type {ReadRow | null} */ let w = null;
     for (const x of t) {
       if ((m = x.match(RX.vol))) { w = { code: x, what: `CFA Institute, tom ${m[1]}: ${VOLS[m[1]]}`, pages: [], n: 0, scope: [], ...(keys[x] ? { key: keys[x] } : {}) }; rows.push(w); }
-      else if ((m = x.match(RX.schweser))) { w = { code: x, what: `Schweser, tom ${m[1]}: ${BOOKS[m[1]]}`, pages: [], n: 0, scope: [] }; rows.push(w); }
+      else if ((m = x.match(RX.sch))) { w = { code: x, what: `Schweser, tom ${m[1]}: ${BOOKS[m[1]]}`, pages: [], n: 0, scope: [] }; rows.push(w); }
       else if (!w) { w = { what: x, pages: [], n: 0, scope: [] }; rows.push(w); }
       else if ((m = x.match(RX.print))) { w.pages.push(['druk', m[1]]); w.n = m[2] ? Number(m[2]) : w.n || rangeCount(m[1]); }
       else if ((m = x.match(RX.toc))) w.pages.push(['spis treści, PDF', m[1]]);

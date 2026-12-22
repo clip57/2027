@@ -35,9 +35,9 @@ const mmss = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padS
 // Licznik przerwy między seriami (D-068): stan wyłącznie interfejsu, w pamięci karty — nie trafia do dziennika zdarzeń
 // ani do pliku synchronizacji. Czas liczony od znacznika startu (poprawny także po wygaszeniu ekranu telefonu).
 // D-114: stan wspólny z pigułką „na żywo” (ui/live.js) — przerwa widoczna i sygnalizowana także w innych modułach.
-export function startRest(e, set, of, date, next) {
+export function startRest(e, set, of, date, next, href = location.hash) {   // D-126: z „Dziś” — odnośnik do trybu skupienia treningu
   const r = restSeconds(spec(e).rest);
-  setRest(r && next ? { key: `${date}|${e.id}|${set}`, date, name: e.name, set, of, next, start: Date.now(), ...r, label: spec(e).rest, href: location.hash } : null);
+  setRest(r && next ? { key: `${date}|${e.id}|${set}`, date, name: e.name, set, of, next, start: Date.now(), ...r, label: spec(e).rest, href } : null);
   if (restNow()) unlockAudio();   // odhaczenie serii = gest użytkownika — Safari odblokowuje dźwięk sygnału końca przerwy (F-T1)
 }
 function restBar() {
@@ -120,7 +120,7 @@ const muscleLegend = m => h('div', { class: 'bm-legend' },
   h('p', {}, h('span', { class: 'sw sw-p' }), h('strong', {}, 'Główne: '), m.primary.map(x => MUSCLE_PL[x] || x).join(', ') || '—'),
   m.secondary.length > 0 && h('p', {}, h('span', { class: 'sw sw-s' }), h('strong', {}, 'Pomocnicze: '), m.secondary.map(x => MUSCLE_PL[x] || x).join(', ')));
 
-function techniqueDialog(name) {
+export function techniqueDialog(name) {
   const i = T.info[name], m = M[name];
   sheetDialog(name,
     h('p', { class: 'muted' }, `${i.en} · ${i.p}${i.ft ? ` · ${i.ft}` : ''}`),
@@ -143,7 +143,7 @@ function infoDialog(text) {
 }
 
 // Ostatnie wyniki ćwiczenia z wcześniejszego dnia (do podpowiedzi „ostatnio”).
-function lastResult(train, exId, before) {
+export function lastResult(train, exId, before) {
   const byDate = {};
   for (const [k, v] of Object.entries(train)) {
     const [d, ex, set] = k.split('|');

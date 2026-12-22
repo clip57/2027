@@ -31,13 +31,20 @@ const STOPS = [[-18, '#02030d', '#060a26', '#0f1650', '#232a7d'], [-11, '#04061c
 /** @type {Stop[]} */
 const PALE = [[-18, '#e8eaf8', '#d8dbf6', '#c0c5f2', '#9fa6ec'], [-11, '#e8e6f8', '#d9d2f7', '#ddbdef', '#ea9fd0'], [-6, '#e8e8f9', '#dcd3f8', '#f5c0dc', '#ffab8c'],
   [-.8, '#e9edfb', '#e2dafa', '#fbbfca', '#ffc06c'], [6, '#e5effd', '#cbe0fb', '#aed1f9', '#ffdb98'], [17, '#deedfe', '#bddbfc', '#99c9f9', '#d3ecff']];
-const mix = (a, b, k) => `#${[1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
+export const mix = (a, b, k) => `#${[1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
 export function skyColors(alt, pale = false) {
   const S = pale ? PALE : STOPS, a = Math.max(S[0][0], Math.min(S[S.length - 1][0], alt));
   let i = 0; while (i < S.length - 2 && a > S[i + 1][0]) i++;
   const k = (a - S[i][0]) / (S[i + 1][0] - S[i][0]);
   return /** @type {const} */ ([1, 2, 3, 4]).map(j => mix(S[i][j], S[i + 1][j], k));
 }
+
+// D-126 (linia dnia): barwy nieba dla kolejnych chwil od–do (minuty doby) — pas dnia, sylwetka, wstęga planu
+export const skyRange = (date, a, b, n) => Array.from({ length: n + 1 }, (_, k) => skyColors(sunAlt(date, Math.round(a + (b - a) * k / n))));
+// Barwa pisma na niebie (biel albo czerń) — wyższy kontrast z barwą tła
+const lin = v => ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+const lumOf = c => [1, 3, 5].reduce((s, i, j) => s + lin(parseInt(c.slice(i, i + 2), 16)) * [.2126, .7152, .0722][j], 0);
+export const inkOn = c => { const l = lumOf(c); return 1.05 / (l + .05) > (l + .05) / .05 ? '#ffffff' : '#000000'; };
 
 // Położenie światła na horyzoncie: 06:00 przy lewej krawędzi, północ przy prawej (tak jak czas na wszystkich ekranach); noc przed 06:00 — przy lewej
 export const light = min => Math.round(Math.max(.04, Math.min(.96, (min - 360) / 1080)) * 1000) / 1000;
