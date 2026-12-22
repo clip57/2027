@@ -49,7 +49,7 @@ const minutes = l => l.reduce((a, q) => a + q.m1 - q.m0, 0);
 const defence = () => Object.entries(SRC.week.blocks).find(([, b]) => /Obrona/.test(b.title))?.[0];
 
 export function nowPanel(c, p) {
-  const then = (from = p.m1) => { const q = c.points.find(x => x.m0 >= from && isAct(x)); return q && h('p', { class: 'hz-then' }, 'Potem ', h('b', {}, nb(nameOf(q))), ` o\u00a0${q.mealTime || q.from}`); };
+  const then = (from = p.m1) => { const q = c.points.find(x => x.m0 >= from && isAct(x) && !(p.sl.block && x.sl.block === p.sl.block && x.kind === p.kind)); return q && h('p', { class: 'hz-then' }, 'Potem ', h('b', {}, nb(nameOf(q))), ` o\u00a0${q.mealTime || q.from}`); };
   const doses = p.doses.length > 0 && h('div', { class: 'hz-li' }, h('h3', {}, `Dawki o ${[...new Set(p.doses.map(d => d.time))].join(', ')}`), doseList(c, p.doses)), care = c.careOf(p), cares = care.length > 0 && h('div', { class: 'hz-li' }, h('h3', {}, careTitle(care)), careList(c, care)), lists = [doses, cares];
   if (p.b) return study(c, p, lists);
   if (p.kind === 'train' && p.sl.key === 'main' && c.exercises.length) return training(c, p, lists, then());
@@ -92,15 +92,16 @@ function training(c, p, lists, then) {
   if (draft?.key !== key) draft = { key };
   const own = f => (f in draft ? draft[f] : S[set - 1][f] ?? S[set - 2]?.[f] ?? same?.[f] ?? null), goal = (String(q.reps).match(/\d+/g) || []).map(Number), body = S.every(x => x.kg == null) && !!last && last.sets.every(x => x.kg == null);
   const field = (f, name, unit, step, first) => {
-    const show = () => { const v = own(f); input.value = v == null ? '' : fmt(v, 2); input.style.width = `${Math.max(1.4, input.value.length * .64)}em`; };
+    const show = () => { const v = own(f); input.value = v == null ? '' : fmt(v, 2); input.style.width = `${Math.max(.62, input.value.length * .64)}em`; };
     const input = h('input', { class: 'hz-num-in', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '–', 'aria-label': `${e.name}, seria ${set}: ${name}`, onfocus: ev => ev.target.select(), onchange: () => { const x = numberOf(input); if (Number.isNaN(x)) c.ctx.flash('Nie odczytano liczby — wpisz ją jeszcze raz (np. 62,5).'); else draft[f] = x == null ? null : f === 'reps' ? Math.round(x) : x; show(); } });
     const move = d => { const v = own(f); draft[f] = v == null ? first : Math.max(0, Math.round((v + d * step) * 100) / 100); show(); }; show();
     return h('div', { class: 'hz-num' }, h('p', { class: 'hz-num-v' }, input, h('span', {}, unit)), roundBtn('minus', `${name}: mniej`, () => move(-1)), roundBtn('plus', `${name}: więcej`, () => move(1)));
   };
   const text = lastText(c, e), finish = () => { const patch = {}; for (const f of ['kg', 'reps']) { const v = own(f); if (v != null) patch[f] = v; } draft = null; c.finishSet(e, set, patch); };
   return frame(c, p, { domain: 'train', title: e.name, id: [`Ćwiczenie ${i + 1} z ${l.length}, seria ${set} z ${e.seriesToday}`, `${c.setsDone} z ${n(c.setsTotal, 'serii', 'serii', 'serii')}`, c.r.sessionName],
-    main: [h('div', { class: 'hz-nums' }, !body && field('kg', 'Ciężar', 'kg', 2.5, 20), field('reps', isTimed(e) ? 'Czas' : 'Powtórzenia', isTimed(e) ? 's' : 'powt.', 1, goal[goal.length - 1] || 10), h('p', { class: 'hz-num-o' }, `Cel ${nb(q.reps)}`, text && [`, ostatnio ${text.date}: `, h('b', {}, text.text)])), dials(q), note && h('p', { class: 'hz-pp' }, nb(`${note}.`))],
-    acts: [btn('Seria wykonana', finish, { ic: 'check', cls: 'is-main', disabled: c.st ? null : true }), roundLink('focus', 'Tryb skupienia', `#/trening?v=fokus&d=${c.date}`), roundBtn('info', `Technika i mięśnie: ${e.name}`, () => techniqueDialog(e.name))], lists, rest: [list, then] });
+    main: [h('div', { class: 'hz-nums' }, !body && field('kg', 'Ciężar', 'kg', 2.5, 20), field('reps', isTimed(e) ? 'Czas' : 'Powtórzenia', isTimed(e) ? 's' : 'powt.', 1, goal[goal.length - 1] || 10), h('p', { class: 'hz-num-o' }, `Cel ${nb(q.reps)}`, text && [`, ostatnio ${text.date}: `, h('b', {}, text.text)]))],
+    acts: [btn('Seria wykonana', finish, { ic: 'check', cls: 'is-main', disabled: c.st ? null : true }), roundLink('focus', 'Tryb skupienia', `#/trening?v=fokus&d=${c.date}`), roundBtn('info', `Technika i mięśnie: ${e.name}`, () => techniqueDialog(e.name))],
+    lists: [h('div', { class: 'hz-tq' }, dials(q), note && h('p', { class: 'hz-pp' }, nb(`${note}.`))), ...lists], rest: [list, then] });
 }
 
 // Przygotowanie posiłków: bieżący krok z gramaturą dużym pismem, reszta karty pod spodem, obok postęp kart etapu

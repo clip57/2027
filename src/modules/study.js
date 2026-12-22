@@ -18,6 +18,7 @@ import { sha256 } from '../core/hash.js';
 import { cfaPace } from '../core/calc/cfa.js';
 import { icon } from '../ui/icons.js';
 import { region, swap } from '../ui/patch.js';
+import { isHoryzont } from '../ui/prefs.js';
 
 const KINDS = ['brak wiedzy', 'pomyłka rachunkowa', 'niezrozumienie pytania', 'błąd interpretacyjny', 'błąd pamięciowy', 'pośpiech', 'błędna strategia'];
 const VIEWS = [{ value: 'dzien', label: 'Dzień' }, { value: 'harmonogram', label: 'Harmonogram' }, { value: 'kalendarz', label: 'Kalendarz' },
@@ -75,6 +76,8 @@ export function renderStudy(root, ctx, P) {
   const hero = region(() => { const doneCount = done.size, hoursDone = Math.round(doneCount * 53 / 60 * 10) / 10;
   return h('section', { class: `hero-tr hero-cfa hero-${P.id}` },
     h('div', { class: 'hero-tr-main' },
+      // D-126 („Horyzont”): przejście między planami w nagłówku — dolny pasek ma wspólną zakładkę „Nauka”
+      other && isHoryzont() && h('nav', { class: 'hz-scales', 'aria-label': 'Plan nauki' }, [{ id: 'mpw', name: 'MPW' }, { id: 'cfa', name: 'CFA' }].map(x => h('a', { href: `#/${x.id}`, 'aria-current': x.id === P.id ? 'page' : null }, x.name))),
       h('p', { class: 'eyebrow' }, parts(P.eyebrow)),
       h('h1', {}, toExam == null ? (toEnd >= 0 ? `${toEnd} ${plural(toEnd, 'dzień', 'dni', 'dni')} do końca planu` : 'Po planie')
         : toExam > 0 ? `${toExam} ${plural(toExam, 'dzień', 'dni', 'dni')} do egzaminu` : toExam === 0 ? 'Egzamin dziś' : 'Po egzaminie'),
@@ -89,7 +92,7 @@ export function renderStudy(root, ctx, P) {
         : h('span', { class: 'chip cf-ok' }, icon('circle-check', { size: 16 }), 'Na bieżąco'),
       tm.ok && !tm.finished && h('span', { class: `chip cf-tempo${tm.delta > 0 ? ' is-late' : ''}`, title: 'Szacunek z tempa ostatnich dni (bloki odhaczone ÷ dni)' },
         icon('activity', { size: 16 }), `Szacunek: koniec ok. ${shortDate(tm.end)}${tm.end.slice(0, 4) === today.slice(0, 4) ? '' : `.${tm.end.slice(0, 4)}`}`),
-      other && h('a', { class: 'chip cf-other', href: `#/${other.id}` }, icon(other.id === 'mpw' ? 'landmark' : 'graduation-cap', { size: 16 }), `Równolegle: ${other.name}`),
+      other && !isHoryzont() && h('a', { class: 'chip cf-other', href: `#/${other.id}` }, icon(other.id === 'mpw' ? 'landmark' : 'graduation-cap', { size: 16 }), `Równolegle: ${other.name}`),
       h('span', { class: 'chip' }, `Plan do wczoraj: ${pace.doneDue} / ${pace.due}`),
       pace.ahead > 0 && h('span', { class: 'chip' }, `Z wyprzedzeniem: ${pace.ahead}`),
       rs?.due > 0 && h('span', { class: 'chip cf-recall-chip' }, `Recall: ${rs.doneDue} / ${rs.due}`)),

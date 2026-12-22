@@ -15,6 +15,7 @@ import { renderSettings } from './ui/settings.js';
 import { PLAN_START, PLAN_END, DAY_ZERO, setPrivateDoses, PRIVATE_DOSES_KEY } from './core/resolver.js';
 import { diffDays, dayShort, shortDate } from './core/dates.js';
 import { setupShortcuts, searchButton, setCommandExtras } from './ui/search.js';
+import { capsule, capsuleTick } from './ui/capsule.js';
 import { mountLive, liveRoute, liveTick } from './ui/live.js';
 import { keepAwake } from './ui/wakelock.js';
 import { attachSwipes } from './ui/gestures.js';
@@ -201,8 +202,11 @@ function nav(current) {
   // Zakładki i kolejność w grupach zależne od dnia (D-095: od 12.11.2026 MPW zamiast CFA)
   const MODULES = modulesOn(today());
   const tabs = tabModules(MODULES);
-  const moreActive = !tabs.some(m => m.id === current);
   const collapsed = sideCollapsed();
+  // D-126 („Horyzont”): zakładka „Dziś” jako kapsuła z niebem i bieżącym punktem planu; domyślna zakładka planu nauki nazywa się „Nauka” i jest bieżąca
+  // w obu planach (przejście między nimi — odnośnik w nagłówku planu). Własny wybór zakładek z Ustawień zostaje bez zmian.
+  const hz = isHoryzont(), cap = hz && tabs.some(m => m.id === 'dzis'), study = ['mpw', 'cfa'], one = hz && !tabsPref(MODULES.map(m => m.id)) && tabs.filter(m => study.includes(m.id)).length === 1;
+  const tab = m => { const both = one && study.includes(m.id); return h('a', { href: `#/${m.id}`, 'aria-current': m.id === current || (both && study.includes(current)) ? 'page' : null }, icon(both ? 'book-open' : m.icon, { size: 22 }), h('span', {}, both ? 'Nauka' : m.name)); };
   return [
     h('a', { class: 'skip-link', href: '#main' }, 'Przejdź do treści'),   // U-i: pominięcie panelu nawigacji
     // D-110: pasek tytułu na telefonie — widoczny po przewinięciu poza nagłówek strony (duplikat h1, ukryty dla czytników ekranu)
@@ -221,9 +225,9 @@ function nav(current) {
       h('div', { class: 'side-foot' }, themeSwitch(true),
         h('a', { class: `side-a side-set${current === 'ustawienia' ? ' is-on' : ''}`, href: '#/ustawienia', 'aria-current': current === 'ustawienia' ? 'page' : null, title: collapsed ? 'Ustawienia' : null, style: { '--dc': 'var(--accent)' } },
           icon('settings', { size: 20 }), h('span', { class: 'side-n' }, 'Ustawienia')))),
-    h('nav', { class: 'tabs', 'aria-label': 'Główne sekcje' },
-      tabs.map(m => h('a', { href: `#/${m.id}`, 'aria-current': m.id === current ? 'page' : null }, icon(m.icon, { size: 22 }), h('span', {}, m.name))),
-      h('a', { href: '#/wiecej', 'aria-current': moreActive ? 'page' : null }, icon('ellipsis', { size: 22 }), h('span', {}, 'Więcej'))),
+    h('nav', { class: `tabs${cap ? ' has-cap' : ''}`, 'aria-label': 'Główne sekcje' },
+      tabs.map(m => (cap && m.id === 'dzis' ? capsule(current === 'dzis') : tab(m))),
+      h('a', { href: '#/wiecej', 'aria-current': !tabs.some(m => m.id === current) && !(one && study.includes(current)) ? 'page' : null }, icon('ellipsis', { size: 22 }), h('span', {}, 'Więcej'))),
   ];
 }
 
@@ -240,7 +244,7 @@ function clockTick() {
   if (document.visibilityState === 'hidden' || !renderedDay) return;
   if (today() !== renderedDay) { softRender(); return; }
   try { tick?.(); } catch (e) { console.error(e); }
-  liveTick();   // D-114: pigułka „na żywo” — minuty do końca bieżącego punktu planu
+  capsuleTick(); liveTick();   // D-114: pigułka „na żywo” — minuty do końca bieżącego punktu planu
 }
 
 async function render(keepFocus = false) {

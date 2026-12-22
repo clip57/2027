@@ -5,7 +5,8 @@ import { h, add, fmt, pct, plural } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { btn, facts, link, nb, roundLink, scales } from '../ui/hz.js';
 import { arc, energyBar } from '../ui/gauges.js';
-import { hm, silhouette, skyline } from '../ui/skyline.js';
+import { hm, silhouette, skyBand, skyline } from '../ui/skyline.js';
+import { skyRange } from '../ui/sky.js';
 import { hiddenCards } from '../ui/prefs.js';
 import { SRC } from '../core/data.js';
 import { loadPlanTasks } from '../core/plan-tasks.js';
@@ -27,6 +28,9 @@ let film = null;   // skąd jedzie linia dnia po wybraniu punktu
 const PEEK_MS = 15 * 60e3;
 globalThis.addEventListener?.('hashchange', () => { peek = null; });
 
+// Górny pasek ma barwy sceny tylko wtedy, gdy pod nim jest scena (jasny motyw — niżej jest jasna treść)
+const past = 'IntersectionObserver' in globalThis ? new IntersectionObserver(es => { for (const e of es) e.target.parentElement?.classList.toggle('is-past', !e.isIntersecting && e.boundingClientRect.bottom < 56); }, { rootMargin: '-48px 0px 0px 0px' }) : null;
+
 const cap = s => s && s[0].toUpperCase() + s.slice(1);
 const dayUrl = (d, today) => (d === today ? '#/dzis' : `#/dzis?d=${d}`);
 
@@ -37,7 +41,7 @@ export function renderDzisHz(root, ctx) {
   if (r.outside) { outside(root, c); return; }
 
   const head = header(c, scale), hz = h('section', { class: `hz-top is-${scale}`, 'aria-label': 'Linia dnia' }, head), scene = h('div', { class: `hz-scene is-${scale}${live ? '' : ' is-other'}` }, hz);
-  add(root, scene); root.classList.add('is-hz');
+  add(root, scene); root.classList.add('is-hz'); past?.observe(scene);
   const line = skyline({ date, points: c.points, doses: r.slots.flatMap(s => s.doses), scale, t: live ? c.t : 720, live, now: c.now, state: c.state, taken: c.taken, windows: windowsOf(c), width: hz.clientWidth || innerWidth,
     onSky: (cols, f) => { scene.style.setProperty('--hx', f.toFixed(4)); cols.forEach((x, i) => scene.style.setProperty(`--n${i}`, x)); }, onPick: (m, byKey, from) => (now ? choose(m, byKey, from) : byKey ? line.set(m, true) : show(m)) });
   line.rail.id = 'hz-rail'; hz.append(line.el); line.fit();
@@ -148,11 +152,14 @@ function tomorrow(c) {
     facts([`${dayShort(D)} ${shortDate(D)}`, h('b', {}, j.sessionLabel)], ['Nauka', [M && `MPW: ${blocksText(M)}`, C && `CFA: ${blocksText(C)}`].filter(Boolean).join(', ') || j.blocks?.short || 'bez bloków'], j.thesis && ['Praca', j.thesis.short], z && ['Zakupy', z.from], ['Dieta', j.noDiet ? 'bez diety' : `${fmt(j.kcal)} kcal, ${j.dietVariant}`]), link('Plan jutra', `#/dzis?d=${D}`, { cls: 'is-small', ic: 'arrow-right' }));
 }
 
+// Niebo dnia bez punktów planu
+const emptySky = date => h('div', { class: 'hz-line is-day', style: { '--os': '0px' } }, h('div', { class: 'hz-sky', 'aria-hidden': 'true' }, skyBand(skyRange(date, 400, 1440, 46))));
+
 // Dzień poza planem: przed Dniem zero albo po końcu planu
 function outside(root, c) {
   const { r, date } = c, target = r.after ? PLAN_END : PLAN_START;
   root.classList.add('is-hz');
-  add(root, h('div', { class: 'hz-scene is-day is-other is-quiet', 'data-domain': 'home' }, h('section', { class: 'hz-top is-day' }, h('header', { class: 'hz-head' }, h('div', { class: 'hz-head-d' }, h('h1', {}, cap(dayName(date)), ' ', h('span', {}, longDate(date))), h('nav', { class: 'hz-step-n', 'aria-label': 'Zmiana dnia' }, link('Dziś', '#/dzis', { cls: 'is-small' }))), h('p', { class: 'hz-facts' }, h('span', {}, 'poza planem'))))),
+  add(root, h('div', { class: 'hz-scene is-day is-other is-quiet', 'data-domain': 'home' }, h('section', { class: 'hz-top is-day' }, h('header', { class: 'hz-head' }, h('div', { class: 'hz-head-d' }, h('h1', {}, cap(dayName(date)), ' ', h('span', {}, longDate(date))), h('nav', { class: 'hz-step-n', 'aria-label': 'Zmiana dnia' }, link('Dziś', '#/dzis', { cls: 'is-small' }))), h('p', { class: 'hz-facts' }, h('span', {}, 'poza planem'))), emptySky(date))),
     h('div', { class: 'hz-below' }, h('section', { class: 'hz-next dz-outside' }, h('h2', {}, 'Poza planem'), h('p', {}, r.after ? `Plan zakończył się ${longDate(PLAN_END)}. Dni późniejsze nie mają planu dnia, treningu, suplementacji ani zużycia w Zapasach.`
       : `Realny początek planu: ${longDate(PLAN_REAL_START)} (regularny trening i dieta od ${longDate(TRAIN_START)}). Dni wcześniejsze są historią: zapisane dane zostają, ale nie mają planu dnia, treningu, suplementacji ani zużycia w Zapasach.`), link(`Przejdź do ${shortDate(target)}`, `#/dzis?d=${target}`, { cls: 'is-main' }))));
 }

@@ -46,7 +46,7 @@ export function skyline(o) {
     if (p.kind === 'train' && wid > min) { const n = wid > guess(p.name, 1) ? p.name : short(p.name); return [icon('dumbbell', { size: Math.min(20, wid - 2) }), wid > guess(n, 1) && h('span', {}, n)]; }
     if (p.kind === 'meal' && wid > 15) return [icon(p.prep != null ? 'chef-hat' : 'utensils', { size: Math.min(20, wid - 2) }), wid > guess(p.name, 1) && h('span', {}, p.name)];
     if (p.kind === 'shop' && wid > 24) return [icon('shopping-cart', { size: 20 }), wid > guess('zakupy', 1) && h('span', {}, 'zakupy')];
-    const n = p.kind === 'sleep' ? 'Sen' : p.name; return [wid > guess(n) && h('span', {}, n)];
+    const n = { sleep: 'Sen', work: p.name }[p.kind]; return [n && wid > guess(n) && h('span', {}, n)];   // pozostałe wieże są za niskie na podpis
   }
   // Podpis, który mimo szacunku się nie mieści, znika — zostaje litera albo ikona
   function fit() {
@@ -103,7 +103,7 @@ export function skyline(o) {
     if (!s.moved) { const m = s.span[0] + (e.clientX - rail.getBoundingClientRect().left) / W * (s.span[1] - s.span[0]), p = P.find(q => q.m0 <= m && m < q.m1); if (!p) return; t = o.live && p.m0 <= o.now && o.now < p.m1 ? o.now : p.m0; }
     o.onPick(t, false, s.t); };
   rail.addEventListener('pointerup', end); rail.addEventListener('pointercancel', end);
-  rail.addEventListener('keydown', e => { if (!near && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.onPick(t, false, t); return; } const i = P.findIndex(p => p.m0 <= t && t < p.m1), n = { ArrowRight: i + 1, ArrowUp: i + 1, ArrowLeft: i - 1, ArrowDown: i - 1, Home: 0, End: P.length - 1 }[e.key]; if (n == null || !P[n]) return; e.preventDefault(); o.onPick(P[n].m0, true, t); });
+  rail.addEventListener('keydown', e => { if (!near && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.onPick(t, false, t); return; } const i = P.findIndex(p => p.m0 <= t && t < p.m1), n = { ArrowRight: i + 1, ArrowUp: i + 1, ArrowLeft: i - 1, ArrowDown: i - 1, Home: 0, End: P.length - 1 }[e.key]; if (n == null) return; e.preventDefault(); if (P[n]) o.onPick(P[n].m0, true, t); });
   size(); draw();
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const w = el.clientWidth; if (!w || Math.abs(w - W) < 1) return; W = w; size(); draw(); }) : null; ro?.observe(el);
   globalThis.document?.fonts?.ready?.then(fit);

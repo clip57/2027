@@ -9,6 +9,7 @@ import { runningTimers, stopCountdown, onTimers, timersChanged, signal } from '.
 import { resolveDay } from '../core/resolver.js';
 import { currentSlot, slotClock, hhmmNow, minLabel } from '../core/calc/now.js';
 import { today } from '../core/dates.js';
+import { capsuleShown } from './capsule.js';
 
 // ---- Przerwa między seriami (D-068): od D-114 stan globalny — pigułka pokazuje ją w każdym module ----
 // { key, date, name, set, of, next: { e, set, of }, start, min, max, label, signaled, href }
@@ -61,7 +62,7 @@ function state() {
   if (!current) return null;
   const left = slotClock(current, hm).left;
   return { kind: 'slot', key: `slot:${d}:${current.id}`, href: `#/dzis`, label: current.title, sub: `do ${current.to}`, value: minLabel(left),
-    dom: current.own ? 'muted' : current.domain || 'accent', hidden: info.id === 'dzis' || ownBar() };
+    dom: current.own ? 'muted' : current.domain || 'accent', hidden: info.id === 'dzis' || ownBar() || capsuleShown() };   // D-126: na telefonie to samo pokazuje kapsuła „Dziś”
 }
 
 function build(st) {
