@@ -2,7 +2,7 @@
 // (cfa.done) i error log (cfa.err.*), eksport i import CSV zgodny z v3. Widok wspólny z planem MPW (D-095) — study.js.
 import { h, fmt, add, plural } from '../ui/dom.js';
 import { planTasks, loadPlanTasks } from '../core/plan-tasks.js';
-import { parts, ratio } from '../ui/text.js';
+import { gen, parts, ratio } from '../ui/text.js';
 import { section } from '../ui/components.js';
 import { SRC, cfaByDay } from '../core/data.js';
 import { longDate, shortDate, dayShort } from '../core/dates.js';
@@ -31,11 +31,11 @@ function plan(root, { done, pace, late, rs }) {
       return h('div', { class: 'topic' },
         h('div', { class: 'topic-h' }, h('strong', {}, `${t.kod}`), h('span', {}, t.tytul), t.waga && h('span', { class: 'muted' }, t.waga)),
         h('span', { class: 'prog-bar' }, h('span', { class: 'prog-fill', style: { width: `${nrs.length ? (k / nrs.length) * 100 : 0}%`, background: 'var(--cfa)' } })),
-        h('p', { class: 'muted small' }, parts(`${ratio(k, nrs.length)} bloków · ${t.strony} s. · ${shortDate(t.start)}–${shortDate(t.koniecd)}`)));
+        h('p', { class: 'muted small' }, parts(`${ratio(k, nrs.length)} ${gen(nrs.length, 'bloku', 'bloków')} · ${t.strony} s. · ${shortDate(t.start)}–${shortDate(t.koniecd)}`)));
     }))),
   section('h-mocks', 'Próby egzaminu (arkusze LES)', h('ul', { class: 'tech-list' }, D.mockCFA.map((d, i) => h('li', {},
     h('a', { href: `#/cfa?v=dzien&d=${d}` }, `Arkusz LES ${i + 1}: ${dayShort(d)} ${shortDate(d)}`),
-    ` — ${ratio((cfaByDay[d] || []).filter(b => done.has(b.nr)).length, (cfaByDay[d] || []).length)} bloków`)))),
+    ` — ${ratio((cfaByDay[d] || []).filter(b => done.has(b.nr)).length, (cfaByDay[d] || []).length)} ${gen((cfaByDay[d] || []).length, 'bloku', 'bloków')}`)))),
   // D-123: etapy planu (kolumna `etap` planu CFA 2027) — zakres dat, liczba bloków i wykonanie
   D.etapy?.length > 0 && section('h-phases', 'Etapy planu', h('dl', { class: 'kv' }, D.etapy.map(e => {
     const list = D.bloki.filter(b => b.etap === e.nazwa);

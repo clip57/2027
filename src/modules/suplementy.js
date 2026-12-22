@@ -2,7 +2,7 @@
 // okres ważności preparatów czasowych z D-015, cynk nieśledzony z D-016.
 // Faza 5 (D-075): minione / następna pora dnia, zapas suplementów z modułu Zapasy (pasek, „Kupione”).
 import { h, fmt, pct, add, clear } from '../ui/dom.js';
-import { parts, ratio } from '../ui/text.js';
+import { daysText, gen, parts, ratio } from '../ui/text.js';
 import { checkBtn, checkSvg, markToggled } from '../ui/check.js';
 import { segRing } from '../ui/rings.js';
 import { segmented } from '../ui/components.js';
@@ -178,7 +178,7 @@ export function renderSuplementy(root, ctx) {
             h('td', { class: 'num' }, s.daily ? `${fmt(s.daily, 2)} ${catalogById[s.id]?.unit || ''}` : '—'),
             h('td', {}, !s.tracked ? 'nieśledzony' : x?.st == null ? 'brak stanu' :
               [parts(`${fmt(x.st, 1)} ${catalogById[s.id]?.unit || ''}${x.fc?.lastCovered ? ` · do ${listDate(x.fc.lastCovered)}` : x.st <= 0 ? ' · brak' : ''}`),
-                x.rw && h('span', { class: `zp-run st-${x.info.code}`, role: 'img', 'aria-label': `Zapas na ${fmt(x.rw.days, 1)} dnia` },
+                x.rw && h('span', { class: `zp-run st-${x.info.code}`, role: 'img', 'aria-label': `Zapas na ${daysText(x.rw.days)}` },
                   h('span', { class: 'zp-run-f', style: { width: `${x.rw.pct}%` } }))]));
         }))))));
 }
@@ -232,6 +232,6 @@ function regularity(ctx, settings) {
       : h('p', { class: 'sp-reg-sum' }, 'Pierwszy dzień odhaczania — odsetek pojawi się od jutra.'),
     h('ul', { class: 'sp-reg-map', 'aria-label': `Regularność od ${shortDate(start)}: ${pct(share)} dawek przyjętych do wczoraj` },
       list.map(r => { const n = [...r.cells.values()].reduce((a, c) => a + c.n, 0), k = [...r.cells.values()].reduce((a, c) => a + c.k, 0);
-        return h('li', { 'aria-label': `${r.name}: ${k} z ${n} dawek` }, h('span', { class: 'sp-reg-n', 'aria-hidden': 'true' }, suppGlyph(r.id), h('span', {}, r.name)), rowSvg(r)); })),
+        return h('li', { 'aria-label': `${r.name}: ${k} z ${n} ${gen(n, 'dawki', 'dawek')}` }, h('span', { class: 'sp-reg-n', 'aria-hidden': 'true' }, suppGlyph(r.id), h('span', {}, r.name)), rowSvg(r)); })),
     h('p', { class: 'sp-reg-key muted' }, h('span', { class: 'k is-full' }), 'przyjęte', h('span', { class: 'k is-part' }), 'część', h('span', { class: 'k is-miss' }), 'nieodhaczone'));
 }

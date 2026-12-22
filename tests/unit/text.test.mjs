@@ -1,7 +1,7 @@
 // D-124: jeden zapis liczb, procentów, dat i odmiany w całym interfejsie (src/ui/text.js, src/ui/dom.js, src/core/dates.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain, macroText, ratio, kgReps, rich } from '../../src/ui/text.js';
+import { plain, macroText, ratio, kgReps, rich, gen, daysText } from '../../src/ui/text.js';
 import { pct, plural } from '../../src/ui/dom.js';
 import { headDate, listDate, spanDate } from '../../src/core/dates.js';
 import { SRC } from '../../src/core/data.js';
@@ -32,6 +32,11 @@ test('plural(): liczba pojedyncza tylko dla 1', () => {
   const f = n => plural(n, 'strona', 'strony', 'stron');
   assert.deepEqual([0, 1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 102, 112, 121].map(f),
     ['stron', 'strona', 'strony', 'strony', 'stron', 'stron', 'stron', 'stron', 'stron', 'strony', 'stron', 'stron', 'strony', 'stron', 'stron']);
+});
+
+test('gen(): rzeczownik po „z N” i „k / N”; daysText(): dni całe i z ułamkiem', () => {
+  assert.deepEqual([0, 1, 2, 5, 21, 22].map(n => gen(n, 'bloku', 'bloków')), ['bloków', 'bloku', 'bloków', 'bloków', 'bloków', 'bloków']);
+  assert.deepEqual([0, 1, 4, 4.5, 4.04, 22, 23.96].map(daysText), ['0 dni', '1 dzień', '4 dni', '4,5 dnia', '4 dni', '22 dni', '24 dni']);
 });
 
 test('daty: nagłówek, lista i zakres tygodnia', () => {

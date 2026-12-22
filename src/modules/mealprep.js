@@ -1,7 +1,7 @@
 // Moduł Meal Prep (Etap 4): procedury z MEAL_PREP z ilościami wyliczonymi dla aktywnej fazy i wariantu dnia (D-003),
 // progami z D-013, odhaczaniem kroków i zapisem testów kalibracyjnych. Fragmenty z wynikami badań: pakiet prywatny (D-035).
 import { h, clear, fmt, add, plural } from '../ui/dom.js';
-import { parts, plain, ratio } from '../ui/text.js';
+import { gen, parts, plain, ratio } from '../ui/text.js';
 import { checkInput } from '../ui/check.js';
 import { progressRing, timerChip } from '../ui/components.js';
 import { SRC, plan, catalogById } from '../core/data.js';
@@ -88,7 +88,7 @@ export function renderMealPrep(root, ctx) {
   const cardBars = {};
   const refresh = () => {
     const n = allSteps.filter(x => state[x.key]).length;
-    ringBox.replaceChildren(progressRing(n, allSteps.length, 'Wykonane kroki'), h('span', { class: 'muted' }, `${n} / ${allSteps.length} kroków`));
+    ringBox.replaceChildren(progressRing(n, allSteps.length, 'Wykonane kroki'), h('span', { class: 'muted' }, `${n} / ${allSteps.length} ${gen(allSteps.length, 'kroku', 'kroków')}`));
     const nx = allSteps.find(x => !state[x.key]);
     document.querySelectorAll('.prep-card.is-next').forEach(el => el.classList.remove('is-next'));
     if (nx) document.getElementById(`mp-${nx.card.id}`)?.classList.add('is-next');
@@ -157,7 +157,7 @@ export function renderMealPrep(root, ctx) {
     swipeRow(card, isDone(cur) ? { left: { label: 'Cofnij', ic: 'undo-2', tone: 'neutral', run: undo } } : { right: { label: 'Krok wykonany', ic: 'check', run: complete } });
     const n2 = steps[i + 1];
     add(wrap,
-      focusTop({ exit, title: 'Gotowanie', sub: `${dayShort(date)} ${shortDate(date)} · ${k} / ${steps.length} kroków` }),
+      focusTop({ exit, title: 'Gotowanie', sub: `${dayShort(date)} ${shortDate(date)} · ${k} / ${steps.length} ${gen(steps.length, 'kroku', 'kroków')}` }),
       focusScale(groups.map(g => g.items.map(x => ({ done: isDone(x), cur: x === cur }))), `Kroki: ${k} z ${steps.length} wykonanych`),
       mins && !isDone(cur) && focusTimer(`mp|${cur.key}`, mins, cur.card.title, ctx.flash),
       card,

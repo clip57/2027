@@ -26,9 +26,9 @@ dodatkowo `npm run e2e:sync`, jeśli zmiana dotyka `src/app.js`, `src/core/**`, 
 ### D-124 — etap 0 kierunku „Horyzont” (22.12.2026, konfiguracja B)
 | Zestaw | Wynik |
 |---|---|
-| `npm test` | 317 / 318 (1 pominięty — wymaga plików użytkownika) |
+| `npm test` | 318 / 319 (1 pominięty — wymaga plików użytkownika) |
 | `plan_check.mjs` / `day_check.mjs` / `cfa_smoke.py` | 0 błędów |
-| `npm run e2e` | 1814 / 1814 (`run_d124`: 16 kontroli na wariant) |
+| `npm run e2e` | 1816 / 1816 (`run_d124`: 17 kontroli na wariant) |
 | `npm run a11y` / `e2e:webkit` / `e2e:trening` | 0 naruszeń / 249 / 249 / 0 błędów |
 | `npm run e2e:sync` / `e2e:cloud` / `budget` / `pdf:smoke` | 23 / 23 / 100 / 100 / 9 / 9 / poprawny |
 

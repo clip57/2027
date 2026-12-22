@@ -2,7 +2,7 @@
 // Wartościowych w tej samej formie co CFA — wspólny widok study.js, postęp `mpw.done` (D-123: z wersją planu), error log `mpw.err.*`. W okresie planu
 // moduł zajmuje miejsce CFA na pasku zakładek (registry.js).
 import { h, fmt, add, plural } from '../ui/dom.js';
-import { parts, ratio } from '../ui/text.js';
+import { gen, parts, ratio } from '../ui/text.js';
 import { section } from '../ui/components.js';
 import { SRC, mpwByDay, mpwBloki } from '../core/data.js';
 import { headDate, longDate, shortDate, dayShort } from '../core/dates.js';
@@ -30,14 +30,14 @@ function plan(root, { done, pace, late }) {
       return h('div', { class: 'topic' },
         h('div', { class: 'topic-h' }, h('strong', {}, s.kategoria === 'Prawo MPW' ? 'Prawo' : 'Literatura'), h('span', {}, s.label)),
         h('span', { class: 'prog-bar' }, h('span', { class: 'prog-fill', style: { width: `${(k / s.nrs.length) * 100}%`, background: 'var(--cfa)' } })),
-        h('p', { class: 'muted small' }, parts(`${ratio(k, s.nrs.length)} bloków · ${range(s.start, s.end)}`)));
+        h('p', { class: 'muted small' }, parts(`${ratio(k, s.nrs.length)} ${gen(s.nrs.length, 'bloku', 'bloków')} · ${range(s.start, s.end)}`)));
     }))),
   section('h-knf', 'Obszary KNF — kolejność lektury',
     h('ol', { class: 'tech-list mw-areas' }, D.cfa.map(t => h('li', {},
       h('strong', {}, t.tytul), ' — ', parts(`${t.waga ? `${t.waga} · ` : ''}${t.bloki} ${plural(t.bloki, 'blok', 'bloki', 'bloków')} · ${range(t.start, t.koniecd)}`))))),
   section('h-mocks', 'Symulacje egzaminu (180 min)', h('ul', { class: 'tech-list' }, D.mockCFA.map((d, i) => h('li', {},
     h('a', { href: `#/mpw?v=dzien&d=${d}` }, `Symulacja ${i + 1}: ${dayShort(d)} ${shortDate(d)}${(x => (x ? `, ${x.from}–${x.to}` : ''))(mpwDaySpan(mpwByDay[d] || []).sim)}`),
-    ` — arkusz KNF z ${D.simTest[d]} · ${blocksOf(done, mpwByDay[d] || [])} bloków`)))),
+    ` — arkusz KNF z ${D.simTest[d]} · ${blocksOf(done, mpwByDay[d] || [])} ${gen((mpwByDay[d] || []).length, 'bloku', 'bloków')}`)))),
   section('h-phases', 'Etapy planu', h('dl', { class: 'kv' },
     (D.etapy || []).map(e => [h('dt', {}, e.nazwa),
       h('dd', {}, parts(`${range(e.od, e.do)} · ${e.bl} ${plural(e.bl, 'blok', 'bloki', 'bloków')} · wykonane ${blocksOf(done, D.bloki.filter(b => b.etap === e.nazwa))}`))]))),

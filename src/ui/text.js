@@ -1,7 +1,7 @@
 // D-124: jeden zapis liczb i znaków w całym interfejsie (daty — core/dates.js: headDate, listDate, spanDate; procent — `pct()` w dom.js).
 // – przecinek dziesiętny („66,5 g”), procent bez odstępu („28%”), postęp „4 / 6”, makroskładniki „B 31 · W 66,5 · T 27,4 g”;
 // – teksty źródłowe (src/data) wyłącznie przy wyświetlaniu: kropka dziesiętna → przecinek, „35 %” → „35%”, emoji → ikona. Dane bez zmian.
-import { h, fmt } from './dom.js';
+import { h, fmt, plural } from './dom.js';
 import { icon } from './icons.js';
 
 /** Makroskładniki w jednej linii: „B 31 · W 66,5 · T 27,4 g”. @param {{ p: number, c: number, f: number }} m */
@@ -9,6 +9,12 @@ export const macroText = (m, d = 1) => `B ${fmt(m.p, d)} · W ${fmt(m.c, d)} · 
 
 /** Postęp „4 / 6” (zawsze z odstępami). */
 export const ratio = (k, n) => `${k} / ${n}`;
+
+/** Rzeczownik po „z N” i „k / N”: „0 / 1 bloku”, „2 z 6 bloków”. */
+export const gen = (n, one, many) => (n === 1 ? one : many);
+
+/** Liczba dni z ułamkiem: „1 dzień”, „4 dni”, „4,5 dnia”. */
+export const daysText = n => { const v = Math.round(n * 10) / 10; return `${fmt(v, 1)} ${Number.isInteger(v) ? plural(v, 'dzień', 'dni', 'dni') : 'dnia'}`; };
 
 /** Tekst dzielony wyłącznie przy kropce „ · ” — data, „Faza 2” i makroskładniki nie rozrywają się między wierszami (treść bez zmian). */
 export const parts = t => String(t).split(' · ').flatMap((x, i) => [i ? ' · ' : null, h('span', { class: 'nw' }, x)]).filter(Boolean);

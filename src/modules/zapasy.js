@@ -6,7 +6,7 @@ import { stockAt, stockInfo, forecast, statusInfo, shoppingList, nextShopping, a
 import { shopKey, shopChecked, settingEvents } from '../core/calc/checks.js';
 import { areaChart } from '../ui/charts.js';
 import { checkInput } from '../ui/check.js';
-import { parts } from '../ui/text.js';
+import { daysText, parts } from '../ui/text.js';
 import { randomId } from '../core/ids.js';
 import { icon } from '../ui/icons.js';
 import { sheet as dialog, statusBadge } from '../ui/components.js';
@@ -246,7 +246,7 @@ export function renderZapasy(root, ctx) {
               return [icon('triangle-alert', { size: 14 }), `Skończy się ${d} ${plural(d, 'dzień', 'dni', 'dni')} przed zakupami`];
             })())),
         // Pasek zapasu: dni pokrycia na tle 14 dni (suplementy 30) z kreską dnia zakupów
-        rw && h('span', { class: 'zp-run', role: 'img', 'aria-label': `Zapas na ${fmt(rw.days, 1)} dnia, zakupy za ${shop.inDays} ${plural(shop.inDays, 'dzień', 'dni', 'dni')}` },
+        rw && h('span', { class: 'zp-run', role: 'img', 'aria-label': `Zapas na ${daysText(rw.days)}, zakupy za ${shop.inDays} ${plural(shop.inDays, 'dzień', 'dni', 'dni')}` },
           h('span', { class: 'zp-run-f', style: { width: `${rw.pct}%` } }), h('span', { class: 'zp-run-s', style: { left: `${rw.shopPct}%` } })),
         it.tracked === false ? h('p', { class: 'muted' }, 'Pozycja nieśledzona (zapas wieloletni).') :
           h('div', { class: 'inv-actions' },

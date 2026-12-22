@@ -1,7 +1,7 @@
 // Widok „Dziś” (Etap 2+): wynik resolvera czytelnie podzielony na sloty i podpunkty.
 // Suplementy pochodzą wyłącznie z SUPLEMENTACJI (D-001) — tekst źródłowy PLAN_DNIA ich nie powtarza.
 import { h, add, pct, plural } from '../ui/dom.js';
-import { macroText, parts, ratio } from '../ui/text.js';
+import { gen, macroText, parts, ratio } from '../ui/text.js';
 import { metric, statusBadge } from '../ui/components.js';
 import { dayDial, dayEnd } from '../ui/dial.js';
 import { swipeRow } from '../ui/gestures.js';
@@ -62,7 +62,7 @@ function slotView(s, now, care) {
       items.length > 0 && h('ul', { class: 'slot-items' }, items.map(i => h('li', { class: i.kind === 'meal' ? 'is-meal' : null },
         i.text, i.kind === 'meal' && i.kcal != null && h('span', { class: 'kcal' }, `${i.kcal} kcal`)))),
       // Pielęgnacja (D-094): tylko postęp kroków przypiętych do slotu i odnośnik — treść kroków w module (bez dublowania, jak D-041)
-      care?.[s.id] && h('a', { class: 'slot-care', href: `#/pielegnacja?d=${care.date}`, 'aria-label': `Pielęgnacja: ${care[s.id].done} z ${care[s.id].total} kroków — otwórz moduł` },
+      care?.[s.id] && h('a', { class: 'slot-care', href: `#/pielegnacja?d=${care.date}`, 'aria-label': `Pielęgnacja: ${care[s.id].done} z ${care[s.id].total} ${gen(care[s.id].total, 'kroku', 'kroków')} — otwórz moduł` },
         icon('sparkles', { size: 14 }), h('span', {}, `Pielęgnacja ${care[s.id].done} / ${care[s.id].total}`)),
       s.doses.length > 0 && h('div', { class: 'slot-supps' },
         h('p', { class: 'supps-h' }, 'Suplementy'),
@@ -140,7 +140,7 @@ function mpwCard(r, ctx) {
   return h('section', { class: 'panel dz-mpw', 'aria-labelledby': 'dz-mpw-h' },
     h('div', { class: 'dz-mpw-h' },
       h('h2', { id: 'dz-mpw-h' }, icon('landmark', { size: 20 }), r.mpw.isSim ? (bl.length > 3 ? 'Nauka MPW i symulacja egzaminu' : 'Symulacja egzaminu MPW') : 'Nauka MPW'),
-      h('span', { class: 'muted' }, `${bl.map(b => b.godz.slice(0, 5)).sort()[0]}–${bl.map(b => b.godz.slice(-5)).sort().at(-1)} · ${k} / ${bl.length} bloków`),   // D-120: bloki nie muszą iść po kolei
+      h('span', { class: 'muted' }, `${bl.map(b => b.godz.slice(0, 5)).sort()[0]}–${bl.map(b => b.godz.slice(-5)).sort().at(-1)} · ${k} / ${bl.length} ${gen(bl.length, 'bloku', 'bloków')}`),   // D-120: bloki nie muszą iść po kolei
       h('a', { class: 'dz-more', href: `#/mpw?v=dzien&d=${r.date}`, 'aria-label': 'Nauka MPW — otwórz moduł' }, icon('chevron-right', { size: 18 }))),
     h('div', { class: 'cfa-list' }, bl.map(b => h('div', { class: `cfa-row${done.has(b.nr) ? ' is-done' : ''}` },
       checkBtn({ key: `mpw|${b.nr}`, on: done.has(b.nr), label: b.blok, disabled: !ctx.store,
@@ -401,15 +401,15 @@ export function renderDzis(root, ctx) {
         kpi('Trening', 'dumbbell', 'train', D.planned ? `${D.done} / ${D.planned}` : (r.training?.length ? r.sessionLabel : 'Bez treningu'), null,
           D.planned ? `serii · ${r.sessionLabel}` : (r.sauna ? `sauna: ${r.sauna} ${r.sauna === 1 ? 'runda' : 'rundy'}` : r.sessionLabel),
           null, '', sparkline(D.trainSpark, { label: `Serie wykonane w ostatnich 14 dniach: ${D.trainSpark.map(v => v ?? 0).reduce((a, b) => a + b, 0)}` }), `#/trening?d=${date}`),
-        both ? kpi('Nauka', 'graduation-cap', 'mpw', `${D.cfaToday + D.mpwToday} / ${r.cfa.blocks.length + r.mpw.blocks.length}`, 'bloków',
+        both ? kpi('Nauka', 'graduation-cap', 'mpw', `${D.cfaToday + D.mpwToday} / ${r.cfa.blocks.length + r.mpw.blocks.length}`, gen(r.cfa.blocks.length + r.mpw.blocks.length, 'bloku', 'bloków'),
           parts(`CFA ${ratio(D.cfaToday, r.cfa.blocks.length)} · MPW ${ratio(D.mpwToday, r.mpw.blocks.length)}`), null, '',
           D.mpwSpark.days.length ? sparkline(D.mpwSpark.done, { max: D.mpwSpark.max, label: `Bloki MPW wykonane w ostatnich ${D.mpwSpark.days.length} dniach planu` }) : null,
           r.cfa.blocks.length ? `#/cfa?v=dzien&d=${date}` : `#/mpw?v=dzien&d=${date}`) :
         mpwNow ? kpi('MPW', 'landmark', 'mpw', r.mpw.blocks.length ? `${D.mpwToday} / ${r.mpw.blocks.length}` : r.mpw.inPlan ? 'dzień wolny' : date < MD.stat.start ? `od ${shortDate(MD.stat.start)}` : 'po planie',
-          r.mpw.blocks.length ? 'bloków' : null, r.mpw.blocks.length ? mpwHint(r.mpw.blocks) : null,
+          r.mpw.blocks.length ? gen(r.mpw.blocks.length, 'bloku', 'bloków') : null, r.mpw.blocks.length ? mpwHint(r.mpw.blocks) : null,
           null, '', D.mpwSpark.days.length ? sparkline(D.mpwSpark.done, { max: D.mpwSpark.max, label: `Bloki MPW wykonane w ostatnich ${D.mpwSpark.days.length} dniach planu` }) : null, `#/mpw?v=dzien&d=${date}`) :
         kpi('CFA', 'graduation-cap', 'cfa', r.cfa.inPlan ? `${D.cfaToday} / ${r.cfa.blocks.length}` : date < SRC.cfa.D.stat.start ? `od ${shortDate(SRC.cfa.D.stat.start)}` : 'po planie',
-          r.cfa.inPlan ? 'bloków' : null,
+          r.cfa.inPlan ? gen(r.cfa.blocks.length, 'bloku', 'bloków') : null,
           // D-116: plan CFA 2027 bez sesji recall — bez dopisku „bez recall”
           r.cfa.inPlan ? `${cfaMin} min${r.cfa.recall ? ` + 53 min recall${recallDone(ctx.store?.state?.settings, date) ? ' ✓' : ''}` : SRC.cfa.D.nightRecall?.length ? ' · bez recall' : ''}` : null,
           null, '', D.cfaSpark.days.length ? sparkline(D.cfaSpark.done, { max: D.cfaSpark.max, label: `Bloki CFA wykonane w ostatnich ${D.cfaSpark.days.length} dniach planu` }) : null, `#/cfa?v=dzien&d=${date}`),
@@ -424,9 +424,9 @@ export function renderDzis(root, ctx) {
             : h('div', { class: 'dz-prog' }, h('strong', {}, String(allDoses.length)), h('span', { class: 'muted' }, `${plural(allDoses.length, 'dawka', 'dawki', 'dawek')} w ${new Set(allDoses.map(x => x.time)).size} porach`)),
           suppFoot.el),
         careP && card('Pielęgnacja', 'sparkles', `#/pielegnacja?d=${date}`,
-          h('div', { class: 'dz-prog' }, h('strong', {}, `${careP.done} / ${careP.total}`), h('span', { class: 'muted' }, 'kroków dziś')), bar(careP.done, careP.total, 'care')),
+          h('div', { class: 'dz-prog' }, h('strong', {}, `${careP.done} / ${careP.total}`), h('span', { class: 'muted' }, `${gen(careP.total, 'kroku', 'kroków')} dziś`)), bar(careP.done, careP.total, 'care')),
         card('Meal prep', 'chef-hat', '#/mealprep',
-          h('div', { class: 'dz-prog' }, h('strong', {}, `${D.prepDone} / ${D.prepTotal}`), h('span', { class: 'muted' }, 'kroków dziś')), bar(D.prepDone, D.prepTotal, 'prep')),
+          h('div', { class: 'dz-prog' }, h('strong', {}, `${D.prepDone} / ${D.prepTotal}`), h('span', { class: 'muted' }, `${gen(D.prepTotal, 'kroku', 'kroków')} dziś`)), bar(D.prepDone, D.prepTotal, 'prep')),
         D.inv && card('Zapasy', 'package', '#/zapasy',
           D.inv.critical.length ? h('ul', { class: 'dz-list' }, D.inv.critical.slice(0, 4).map(x => h('li', {}, h('span', { class: 'dz-flag' }, icon('triangle-alert', { size: 14 })), h('span', {}, x.it.name), statusBadge(x.info.code, x.info.label))))
             : h('p', { class: 'muted' }, D.inv.known ? 'Brak pilnych braków.' : 'Wczytaj kopię zapasów w module Dane albo ustaw stany w Zapasach.'),

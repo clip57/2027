@@ -3,7 +3,7 @@
 // Daty lokalne (naprawa błędu UTC z v1/v2).
 import { h, clear, fmt, plural, add } from '../ui/dom.js';
 import { checkBtn, checkInput } from '../ui/check.js';
-import { parts, ratio } from '../ui/text.js';
+import { gen, parts, ratio } from '../ui/text.js';
 import { segmented, progressRing, section, timerChip, sheet } from '../ui/components.js';
 import { segRing } from '../ui/rings.js';
 import { completionDates, tempo } from '../core/calc/tempo.js';
@@ -169,7 +169,7 @@ export function renderStudy(root, ctx, P) {
       return h('div', { class: 'panel' },
         h('div', { class: 'cfa-dayhead' },
           h('div', {}, h('h2', {}, headDate(date)),
-            h('p', { class: 'muted' }, `${blocks.length ? `${dDone} / ${blocks.length} bloków` : 'bez bloków'}${isMock ? ` · ${P.mock.day(date)}` : ''}${R ? (recall ? ' · recall 22:00' : ' · bez recall') : ''}`),
+            h('p', { class: 'muted' }, `${blocks.length ? `${dDone} / ${blocks.length} ${gen(blocks.length, 'bloku', 'bloków')}` : 'bez bloków'}${isMock ? ` · ${P.mock.day(date)}` : ''}${R ? (recall ? ' · recall 22:00' : ' · bez recall') : ''}`),
             nextBlock && h('p', { class: 'cf-next' }, `Następny: blok ${nextBlock.blok} · ${nextBlock.godz} · ${nextBlock.temat}`)),
           // D6 (audyt 31.10): dzień bez bloków — znacznik „wolne” zamiast pierścienia 0 / 1 (0 %)
           blocks.length ? h('span', { class: 'cf-dayring' }, segRing(blocks.map(b => ({ v: done.has(b.nr) ? 1 : 0, tone: done.has(b.nr) ? 'done' : b === nextBlock ? 'next' : 'todo' })),
@@ -228,7 +228,7 @@ export function renderStudy(root, ctx, P) {
     // U-b: harmonogram zaczyna się od dziś; minione dni zwinięte i budowane dopiero po rozwinięciu (bez filtrów „zaległe” / wyszukiwania)
     const days = Object.entries(byDay), past = zal || q ? [] : days.filter(([d]) => d < today);
     const pastHead = region(() => { const pb = past.flatMap(([, bl]) => bl);
-      return h('h2', {}, `Minione dni (${past.length}) · wykonane ${pb.filter(b => done.has(b.nr)).length} z ${pb.length} bloków`); });
+      return h('h2', {}, `Minione dni (${past.length}) · wykonane ${pb.filter(b => done.has(b.nr)).length} z ${pb.length} ${gen(pb.length, 'bloku', 'bloków')}`); });
     if (past.length) {
       const box = h('div', {});
       add(root, h('details', { class: 'panel fold cf-past', open: harmoPast[P.id] || null, ontoggle: e => {
@@ -243,7 +243,7 @@ export function renderStudy(root, ctx, P) {
       const w = weekOf(x[0]), out = [];
       if (w !== wk && !q && !zal) { wk = w;
         const head = region(() => { const wb = D.bloki.filter(b => b.data >= w && b.data <= addDays(w, 6));
-          return h('h2', { class: 'cf-week' }, h('span', {}, `Tydzień ${shortDate(w)}–${shortDate(addDays(w, 6))}`), h('span', { class: 'muted' }, `${wb.filter(b => done.has(b.nr)).length} / ${wb.length} bloków`)); });
+          return h('h2', { class: 'cf-week' }, h('span', {}, `Tydzień ${shortDate(w)}–${shortDate(addDays(w, 6))}`), h('span', { class: 'muted' }, `${wb.filter(b => done.has(b.nr)).length} / ${wb.length} ${gen(wb.length, 'bloku', 'bloków')}`)); });
         weekHead.set(w, head); out.push(head.el); }
       out.push(dayPanel(x));
       return out;
@@ -391,7 +391,7 @@ export function renderStudy(root, ctx, P) {
     for (let w = first; w <= last; w = addDays(w, 7)) weeks.push([...Array(7)].map((_, i) => { const d = addDays(w, i), l = by.get(d);
       if (d < days[0] || d > last) return null;
       return { date: d, today: d === today, v: !l ? null : d > today ? null : l.filter(b => done.has(b.nr)).length / l.length,
-        title: `${dayShort(d)} ${shortDate(d)}: ${l ? `${l.filter(b => done.has(b.nr)).length} / ${l.length} bloków` : 'bez bloków'}` }; }));
+        title: `${dayShort(d)} ${shortDate(d)}: ${l ? `${l.filter(b => done.has(b.nr)).length} / ${l.length} ${gen(l.length, 'bloku', 'bloków')}` : 'bez bloków'}` }; }));
     return h('section', { class: 'panel cf-progress', 'aria-labelledby': 'cf-prog-h', style: { '--ch': 'var(--cfa)' } },
       h('div', { class: 'cf-prog-head' }, h('h2', { id: 'cf-prog-h' }, 'Postęp względem planu'),
         h('p', { class: 'muted' }, mark == null ? `Plan zaczyna się ${dayShort(days[0])} ${shortDate(days[0])}.` : `Do dziś wg planu: ${dueNow} ${plural(dueNow, 'blok', 'bloki', 'bloków')} · wykonane z nich: ${doneNow} (${dueNow ? Math.round((doneNow / dueNow) * 100) : 0}%)`)),

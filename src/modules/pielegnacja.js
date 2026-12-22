@@ -4,7 +4,7 @@
 // Widoki: Dzień (lista kontrolna wg pór, licznik „odczekaj”), Tydzień, Produkty, Plan (edycja, eksport).
 import { h, clear, add, plural } from '../ui/dom.js';
 import { checkInput } from '../ui/check.js';
-import { parts, ratio } from '../ui/text.js';
+import { gen, parts, ratio } from '../ui/text.js';
 import { segmented, sheet } from '../ui/components.js';
 import { segRing } from '../ui/rings.js';
 import { focusTop, focusScale, focusTimer, focusKeys } from '../ui/focus.js';
@@ -127,7 +127,7 @@ export function renderPielegnacja(root, ctx) {
         h('nav', { class: 'pg-rings', 'aria-label': 'Pory dnia' }, poras.map(x => {
           const pr = progress(x.steps, done, date), st = req(x);
           return h('a', { class: `pg-ring${x.id === curPora ? ' is-now' : ''}${pr.total && pr.done === pr.total ? ' is-done' : ''}`, href: `#pg-${x.id}`,
-            'aria-label': `${x.label}: ${pr.done} z ${pr.total} kroków`,
+            'aria-label': `${x.label}: ${pr.done} z ${pr.total} ${gen(pr.total, 'kroku', 'kroków')}`,
             onclick: e => { e.preventDefault(); document.getElementById(`pg-${x.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
             h('span', { class: 'pg-ring-d' },
               segRing(st.length ? st.map(sx => ({ v: isDone(done, date, sx.id) ? 1 : 0, tone: isDone(done, date, sx.id) ? 'done' : x.id === curPora ? 'next' : 'todo' })) : [{ v: 0 }],
@@ -192,7 +192,7 @@ export function renderPielegnacja(root, ctx) {
     h('section', { class: 'panel pg-mx', 'aria-label': `Tydzień ${shortDate(mon)} – ${shortDate(addDays(mon, 6))}` },
       h('ol', { class: 'pg-week' }, grid.map(d => h('li', {},
         h('a', { class: `pg-wday${d.date === today ? ' is-today' : ''}${!inPlan(d.date) ? ' is-out' : ''}`, href: `#/pielegnacja?d=${d.date}`,
-          'aria-label': `${DAY_SHORT[weekday(d.date) - 1]} ${shortDate(d.date)}: ${inPlan(d.date) ? `${d.done} z ${d.total} kroków` : 'poza planem'}` },
+          'aria-label': `${DAY_SHORT[weekday(d.date) - 1]} ${shortDate(d.date)}: ${inPlan(d.date) ? `${d.done} z ${d.total} ${gen(d.total, 'kroku', 'kroków')}` : 'poza planem'}` },
           h('span', { class: 'pg-wd' }, h('strong', {}, dayShort(d.date)), h('span', {}, shortDate(d.date))),
           inPlan(d.date) ? [h('span', { class: 'pg-wprog' }, `${d.done} / ${d.total}`),
             h('span', { class: 'dz-bar', role: 'presentation' }, h('span', { style: { width: `${d.total ? (d.done / d.total) * 100 : 0}%`, background: 'var(--care)' } }))]

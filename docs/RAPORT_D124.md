@@ -34,7 +34,7 @@ Uwagi do prototypu: **intensywniejsze kolory** w wizualizacjach i **więcej szcz
 | 11 | Strzałka „Nauka MPW” w „Dziś” spadała do nowego wiersza | Zawsze w wierszu tytułu |
 | 12 | Znaczniki planu w module Nauki w czterech rzędach na telefonie | Jeden rząd, najważniejsze pierwsze, reszta po przesunięciu w bok (klawiaturą też) |
 
-Przy okazji: „101 stron” zamiast „101 strona” (`plural`), a daty, „Faza 2”, „4 / 6” i makroskładniki nie rozrywają się między wierszami.
+Przy okazji: „101 stron” zamiast „101 strona” (`plural`), „0 / 1 bloku” i „0 z 1 kroku” zamiast „bloków” i „kroków” (`gen`), „Zapas na 4 dni” zamiast „4 dnia” (`daysText`), a daty, „Faza 2”, „4 / 6” i makroskładniki nie rozrywają się między wierszami.
 
 ## 3. Kolory planów
 
@@ -50,7 +50,7 @@ Wspólne reguły Nauki czytają `--cfa`; w widokach MPW (`data-plan="mpw"`, `.dz
 
 ## 4. Zapis liczb i dat — jedno miejsce
 
-- `src/ui/text.js`: `macroText`, `ratio`, `kgReps`, `parts` (tekst dzielony tylko przy „ · ”), `plain` (tekst źródłowy → przecinek i „35%”),
+- `src/ui/text.js`: `macroText`, `ratio`, `kgReps`, `parts` (tekst dzielony tylko przy „ · ”), `gen` (rzeczownik po „z N” i „k / N”), `daysText`, `plain` (tekst źródłowy → przecinek i „35%”),
   `rich` (jak `plain`, a emoji jako ikony).
 - `src/ui/dom.js`: `pct`, `plural`. `src/core/dates.js`: `headDate`, `listDate`, `spanDate`.
 - Bez zmian: ułamki i numery części tematu („3/3”), jednostka „/d”, numery KNF, aktów prawnych i DOI, format plików i eksportów.
@@ -72,8 +72,8 @@ Wspólne reguły Nauki czytają `--cfa`; w widokach MPW (`data-plan="mpw"`, `.dz
 - Dwie reguły lintera (`eslint.config.js`): pole wyboru tylko w `checkInput(…)`, bez emoji w treści budowanej przez `h()`.
 - Zmienione: oczekiwane teksty w `e2e.py` („CFA 0 / 3 · MPW 0 / 3”, „Odtwórz”, „Start planu: nd 20.12 …”, nagłówek dnia); plakietki Zapasów —
   zakaz emoji także w podpowiedzi (wcześniej test wymagał ich w `title`).
-- Przebieg 22.12.2026: lint, typy, budowa; jednostkowe 317 z 318 (1 pominięty — wymaga plików użytkownika); `plan_check`, `day_check`, `cfa_smoke` — 0 błędów;
-  E2E 1814 / 1814; dostępność 0 naruszeń (390 i 1280 px, oba motywy); WebKit 249 / 249; Trening 0 błędów; synchronizacja 23 / 23; chmura 100 / 100;
+- Przebieg 22.12.2026: lint, typy, budowa; jednostkowe 318 z 319 (1 pominięty — wymaga plików użytkownika); `plan_check`, `day_check`, `cfa_smoke` — 0 błędów;
+  E2E 1816 / 1816; dostępność 0 naruszeń (390 i 1280 px, oba motywy); WebKit 249 / 249; Trening 0 błędów; synchronizacja 23 / 23; chmura 100 / 100;
   budżety 9 / 9; dokumenty PDF — wynik poprawny.
 
 ## 7. Co dalej

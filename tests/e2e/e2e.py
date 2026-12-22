@@ -2131,6 +2131,18 @@ D124_NAV = """() => { const n = document.querySelector('.daynav'), k = [...n.chi
   while (next && !next.getClientRects().length) next = next.nextElementSibling;
   return { rows: new Set(k.map(x => Math.round(x.top))).size, gap: next ? Math.round(next.getBoundingClientRect().top - r.bottom) : 99, high: Math.min(...k.map(x => Math.round(x.height))), fit: k.every(x => x.right <= innerWidth) }; }"""
 
+# odmiana po liczbie (mianownik: „3 bloki”; dopełniacz po „z”, „/”, „<”, „do”, „co”: „0 z 1 kroku”, „2 / 6 bloków”) — treść, podpowiedzi i nazwy dostępne
+D124_RZ = [('blok', 'bloki', 'bloków', 'bloku'), ('dawka', 'dawki', 'dawek', 'dawki'), ('krok', 'kroki', 'kroków', 'kroku'), ('pozycja', 'pozycje', 'pozycji', 'pozycji'),
+           ('strona', 'strony', 'stron', 'strony'), ('dzień', 'dni', 'dni', 'dnia')]
+D124_TEKST = "() => [document.body.innerText, ...[...document.querySelectorAll('[title],[aria-label]')].flatMap(e => [e.getAttribute('title') || '', e.getAttribute('aria-label') || ''])]"
+def odmiana_zla(t):
+    zle = []
+    for m in re.finditer(r'(?<![\d.,:/–-])(z |/ |< |do |co |od |ok\. )?(\d+)[ \u00a0](' + '|'.join(f for g in D124_RZ for f in g) + r')(?![a-ząćęłńóśźż])', t):
+        n, w = int(m[2]), m[3]; a, b = n % 100, n % 10
+        dobre = {(g[3] if n == 1 else g[2]) if m[1] else g[0] if n == 1 else g[1] if 2 <= b <= 4 and not 12 <= a <= 14 else g[2] for g in D124_RZ if w in g}
+        if w not in dobre: zle.append(f'„{t[max(0, m.start() - 18):m.end() + 6]}”'.replace('\n', ' '))
+    return zle
+
 async def run_d124(pw, name, url, mobile):
     """D-124 (etap 0 kierunku „Horyzont”): jeden zapis liczb, procentów i dat, ikony zamiast emoji i własne pola wyboru we wszystkich widokach;
     układ: nazwy przełączników na środku, odstępy pod przyciskami dni, znaczniki planu w jednym rzędzie, strzałka w nagłówku „Nauka MPW”,
@@ -2184,14 +2196,16 @@ async def run_d124(pw, name, url, mobile):
     views = ['dzis', 'dzis?v=tydzien', 'kalendarz', 'pielegnacja', 'pielegnacja?v=tydzien', 'pielegnacja?v=produkty', 'pielegnacja?v=plan', 'dieta', 'suplementy', 'zapasy', 'zapasy?a=zakupy',
              'mealprep', 'trening?d=2026-12-22', 'trening?v=stat', 'trening?v=historia', 'rekompozycja', *[f'{m}?v={v}' for m in ('cfa', 'mpw') for v in ('dzien', 'harmonogram', 'kalendarz', 'errorlog', 'plan')],
              'bezpieczenstwo', 'bezpieczenstwo?m=tabela', 'bezpieczenstwo?m=poradnik', 'dane', 'wiecej', 'ustawienia']
-    zle, przelaczniki = [], []
+    zle, przelaczniki, odmiana = [], [], []
     for v in views:
         await pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
         await pg.goto(url + '#/' + v); await wait_js(pg, "() => (document.querySelector('main')?.innerText || '').length > 80"); await pg.wait_for_timeout(120)
         await pg.evaluate("document.querySelectorAll('main details').forEach(d => { d.open = true })"); await pg.wait_for_timeout(60)
         zle += [f'{v}: {x}' for x in await pg.evaluate(D124_ZAPIS)]
         przelaczniki += [f'{v}: {x}' for x in await pg.evaluate(D124_SEG)]
+        odmiana += [f'{v}: {x}' for t in await pg.evaluate(D124_TEKST) for x in odmiana_zla(t)]
     ok(not zle, f'{tag} zapisy w {len(views)} widokach: przecinek dziesiętny, „28%”, daty słowne, ikony zamiast emoji, własne pola wyboru {zle[:4]}')
+    ok(not odmiana, f'{tag} odmiana po liczbie w {len(views)} widokach (treść i nazwy dla czytnika ekranu) {odmiana[:4]}')
     ok(not przelaczniki, f'{tag} przełączniki: nazwa na środku przycisku {przelaczniki[:4]}')
     # Statystyki: wykresy na szerokość kart (na komputerze dwa obok siebie)
     await pg.goto(url + '#/trening?v=stat'); await pg.wait_for_selector('.st-duo svg')
