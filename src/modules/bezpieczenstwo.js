@@ -1,6 +1,7 @@
 // Moduł Bezpieczeństwo żywności (Etap 6, odsłona 2): czytelne karty produktów zamiast gęstego zestawu pól.
 // Dane: Tabela bezpieczeństwa (70 pozycji) + termos (D-013); nazwy wg D-020; brokuły mrożone -> brokuły świeże (D-028).
 import { h, add, plural } from '../ui/dom.js';
+import { rich } from '../ui/text.js';
 import { segmented } from '../ui/components.js';
 import { icon } from '../ui/icons.js';
 import { loadModuleData } from '../core/module-data.js';   // T10: tabela i poradnik wczytywane przy wejściu do modułu
@@ -8,6 +9,8 @@ import { loadModuleData } from '../core/module-data.js';   // T10: tabela i pora
 const SHORT = s => s.split(' — ')[0];
 const EVID = { WYS: ['wysokie', 'ev-hi'], UMI: ['umiarkowane', 'ev-mid'], NIS: ['niskie', 'ev-lo'], PRX: ['przybliżenie', 'ev-px'] };
 const PREP = { '✔': ['nadaje się do meal prepu', 'ok'], '~': ['meal prep z zastrzeżeniami', 'mid'], '✘': ['nie do meal prepu', 'no'] };
+const PREP_IC = { ok: ['circle-check', 'mk-ok'], mid: ['triangle-alert', 'mk-warn'], no: ['circle-x', 'mk-no'] };   // D-124: znak w tabeli jako ikona z nazwą
+const prepIcon = p => icon(PREP_IC[p[1]][0], { size: 16, label: p[0], cls: `mk ${PREP_IC[p[1]][1]}` });
 // D-113 (V4): ikony Lucide zamiast emoji (miejsce przechowywania i reguły ogólne)
 const place = g => /zamraż/.test(g) && !/lodówka/.test(g) ? ['snowflake', 'zamrażarka'] : /lodówk/.test(g) ? ['refrigerator', 'lodówka'] : /szafk|ciemn|chlebak/.test(g) ? ['archive', 'szafka'] : /blat/.test(g) ? ['package', 'blat'] : /termos/.test(g) ? ['soup', 'termos'] : ['map-pin', g];
 
@@ -53,7 +56,7 @@ export async function renderBezpieczenstwo(root, ctx) {
   if (mode === 'tabela') {
     add(root, h('div', { class: 'scroll-x' }, h('table', { class: 'data safety-table' },
       h('thead', {}, h('tr', {}, S.columns.map(c => h('th', {}, c)))),
-      h('tbody', {}, rows.map(r => h('tr', { class: r.user_decision ? 'is-decision' : null }, S.columns.map(c => h('td', {}, r[c] || ''))))))),
+      h('tbody', {}, rows.map(r => h('tr', { class: r.user_decision ? 'is-decision' : null }, S.columns.map(c => (c === 'Prep' && PREP[r[c]] ? h('td', { title: PREP[r[c]][0] }, prepIcon(PREP[r[c]])) : h('td', {}, r[c] || '')))))))),
     h('button', { onclick: () => print() }, 'Drukuj (A4 poziomo)'));
     return;
   }
@@ -94,17 +97,18 @@ export async function renderBezpieczenstwo(root, ctx) {
 // ---------------- Poradnik (Bezpieczne v3 po zaakceptowanych zmianach) ----------------
 const TAGS = /(PRAWO|ORGAN|PARAMETR|MOJA REK\.|✅ bez zmian|⚠️ korekta)/;
 const TAG_CLS = { PRAWO: 'tg-law', ORGAN: 'tg-org', PARAMETR: 'tg-op', 'MOJA REK.': 'tg-me', '✅ bez zmian': 'tg-ok', '⚠️ korekta': 'tg-warn' };
-const tagged = t => String(t).split(TAGS).filter(Boolean).map(x => TAG_CLS[x] ? h('span', { class: `tg ${TAG_CLS[x]}` }, x) : x);
+// D-124: emoji w tekście poradnika → ikony, „50 %” → „50%” (tylko przy wyświetlaniu, `guide.json` bez zmian)
+const tagged = t => String(t).split(TAGS).filter(Boolean).map(x => TAG_CLS[x] ? h('span', { class: `tg ${TAG_CLS[x]}` }, rich(x)) : rich(x));
 
 function gblock(b) {
   switch (b.type) {
     case 'h3': return h('h3', { class: 'rk-h3' }, tagged(b.text));
     case 'h4': return h('h4', { class: 'gd-h4' }, tagged(b.text));
-    case 'old': return h('p', { class: 'gd-old' }, b.text);
+    case 'old': return h('p', { class: 'gd-old' }, rich(b.text));
     case 'small': return h('p', { class: 'rk-small' }, tagged(b.text));
     case 'list': return h(b.ordered ? 'ol' : 'ul', { class: 'rk-list' }, b.items.map(i => h('li', {}, tagged(i))));
     case 'table': return h('div', { class: 'scroll-x rk-tw' }, h('table', { class: 'data rk-table' },
-      h('thead', {}, h('tr', {}, b.head.map(c => h('th', {}, c)))), h('tbody', {}, b.rows.map(r => h('tr', {}, r.map(c => h('td', {}, tagged(c))))))));
+      h('thead', {}, h('tr', {}, b.head.map(c => h('th', {}, rich(c))))), h('tbody', {}, b.rows.map(r => h('tr', {}, r.map(c => h('td', {}, tagged(c))))))));
     case 'card': return h('article', { class: `gd-card gd-${b.kind}` }, b.kind === 'rt' && h('p', { class: 'eyebrow' }, 'Korekta'), b.blocks.map(gblock));
     default: return h('p', {}, tagged(b.text));
   }

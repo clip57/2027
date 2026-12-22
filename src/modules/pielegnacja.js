@@ -4,6 +4,7 @@
 // Widoki: Dzień (lista kontrolna wg pór, licznik „odczekaj”), Tydzień, Produkty, Plan (edycja, eksport).
 import { h, clear, add, plural } from '../ui/dom.js';
 import { checkInput } from '../ui/check.js';
+import { parts, ratio } from '../ui/text.js';
 import { segmented, sheet } from '../ui/components.js';
 import { segRing } from '../ui/rings.js';
 import { focusTop, focusScale, focusTimer, focusKeys } from '../ui/focus.js';
@@ -13,7 +14,7 @@ import { icon } from '../ui/icons.js';
 import { region } from '../ui/patch.js';
 import { SRC } from '../core/data.js';
 import { inPlan, PLAN_START, PLAN_END, templateFor } from '../core/resolver.js';
-import { addDays, longDate, shortDate, dayShort, weekday, range, diffDays } from '../core/dates.js';
+import { addDays, headDate, longDate, shortDate, dayShort, weekday, range, diffDays } from '../core/dates.js';
 import { careModel, stepsFor, progress, byPora, isDone, ruleText, productUse, weekGrid, slotOptions, slotDefs, PORY, AREAS, STATUS, DAY_SHORT } from '../core/calc/care.js';
 
 const VIEWS = [{ value: 'dzien', label: 'Dzień' }, { value: 'tydzien', label: 'Tydzień' }, { value: 'produkty', label: 'Produkty' }, { value: 'plan', label: 'Plan' }];
@@ -118,7 +119,7 @@ export function renderPielegnacja(root, ctx) {
       return h('section', { class: 'pg-hero', 'aria-labelledby': 'pg-hero-h' },
         h('div', { class: 'pg-hero-top' },
           h('div', {},
-            h('p', { class: 'eyebrow', id: 'pg-hero-h' }, `${dayShort(date)} ${longDate(date)}${date === today ? ' · dziś' : ''}`),
+            h('p', { class: 'eyebrow', id: 'pg-hero-h' }, parts(`${headDate(date)}${date === today ? ' · dziś' : ''}`)),
             h('p', { class: 'pg-hero-t' }, p.total ? `${p.done} z ${p.total} ${plural(p.total, 'kroku', 'kroków', 'kroków')} wykonanych` : 'Brak kroków tego dnia'),
             h('p', { class: 'muted' }, next ? `Następna pora: ${next.label} — ${left} do wykonania` : p.total ? 'Wszystkie kroki tego dnia wykonane' : '')),
           next && h('a', { class: 'btn primary pg-start', href: `#/pielegnacja?v=fokus&d=${date}&p=${next.id}` }, icon('play', { size: 18 }),
@@ -132,7 +133,7 @@ export function renderPielegnacja(root, ctx) {
               segRing(st.length ? st.map(sx => ({ v: isDone(done, date, sx.id) ? 1 : 0, tone: isDone(done, date, sx.id) ? 'done' : x.id === curPora ? 'next' : 'todo' })) : [{ v: 0 }],
                 { size: 76, stroke: 7, gap: 5, label: '' }),
               h('span', { class: 'pg-ring-c' }, icon(x.icon, { size: 18 }))),
-            h('span', { class: 'pg-ring-l' }, x.label), h('span', { class: 'pg-ring-n' }, `${pr.done}/${pr.total}`));
+            h('span', { class: 'pg-ring-l' }, x.label), h('span', { class: 'pg-ring-n' }, ratio(pr.done, pr.total)));
         })),
         nav);
     });
@@ -335,7 +336,7 @@ export function renderPielegnacja(root, ctx) {
       // Cykl (D-097): N dni kroku, M dni przerwy — liczony od daty „od”
       cycOn: h('input', { type: 'number', min: '0', step: '1', value: s?.cycle?.on || '', placeholder: 'dni' }),
       cycOff: h('input', { type: 'number', min: '0', step: '1', value: s?.cycle?.off ?? '', placeholder: 'dni' }),
-      asNeeded: h('input', { type: 'checkbox', checked: s?.asNeeded || null }),
+      asNeeded: checkInput(h('input', { type: 'checkbox', checked: s?.asNeeded || null })),
       warn: h('input', { value: s?.warn || '', placeholder: 'np. Nie płucz po szczotkowaniu' }),
       wait: h('input', { type: 'number', min: '0', step: '1', value: s?.wait || '', placeholder: 'min' }),
       note: h('input', { value: s?.note || '' }),
@@ -343,7 +344,7 @@ export function renderPielegnacja(root, ctx) {
       slot: h('select', {}, opts([['', '— bez powiązania —'], ...SLOTS(), ...(s?.slot && !SLOTS().some(x => x[0] === s.slot) ? [[s.slot, slotLabel(s.slot)]] : [])], s?.slot || '')),
     };
     const dayBoxes = DAY_SHORT.map((l, i) => h('label', { class: 'chk pg-day' },
-      h('input', { type: 'checkbox', checked: days.has(i + 1) || null, onchange: e => (e.target.checked ? days.add(i + 1) : days.delete(i + 1)) }), ` ${l}`));
+      checkInput(h('input', { type: 'checkbox', checked: days.has(i + 1) || null, onchange: e => (e.target.checked ? days.add(i + 1) : days.delete(i + 1)) })), ` ${l}`));
     const dlg = sheet(s ? 'Edytuj krok' : 'Nowy krok',
       field('Czynność', f.text), field('Pora dnia', f.pora), field('Grupa', f.group),
       h('datalist', { id: 'pg-groups' }, groups.map(g => h('option', { value: g }))),

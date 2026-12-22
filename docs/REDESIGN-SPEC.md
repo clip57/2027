@@ -52,7 +52,7 @@ wymagają weryfikacji, jeśli mają być dalej używane.
 | `--border` / `--border-strong` | `#232834` / `#687083` | `#e2e5eb` / `#8a909c` | ramki / pola formularzy (≥ 3:1) |
 | `--accent` / `--accent-ink` / `--accent-soft` / `--accent-hi` | `#a5a8ff` / `#090a0f` / `#252856` / `#c0c2ff` | `#4845d2` / `#ffffff` / `#ebebfb` / `#5d5ae6` | interakcja, fokus, aktywna nawigacja; `--accent-hi` — górny kraniec gradientu przycisku głównego |
 | `--success` / `--warning` / `--danger` / `--info` | `#7fe0a6` / `#f5bd6b` / `#ff9f97` / `#a5a8ff` | `#11632f` / `#8a4204` / `#9b1c16` / `#4845d2` | stany (zawsze z tekstem/ikoną) |
-| Domeny `--cfa` / `--train` / `--regen` | `#8ea2ff` / `#f08c78` / `#c9a0ff` | `#1e40af` / `#8a3324` / `#6b21a8` | sygnatura modułów |
+| Domeny `--cfa` / `--train` / `--regen` | `#8ea2ff` / `#f08c78` / `#c9a0ff` | `#1e40af` / `#8a3324` / `#6b21a8` | sygnatura modułów (D-124: `--mpw` osobno, `--cfa` cyjan, `--blue` poza nauką — wartości OKLCH w `tokens.css`, `RAPORT_D124.md` §3) |
 | Makro `--p-col` / `--c-col` / `--f-col` | `#9dbbff` / `#f3c06a` / `#d4b3ff` | `#1d4ed8` / `#92400e` / `#5b21b6` | białko / węglowodany / tłuszcz |
 | `--on-success` | `#090a0f` | `#ffffff` | tekst/ikona na wypełnieniu `--success` (odhaczona seria, blok CFA) — ≥ 4,5:1 |
 | `--btn` / `--btn-hover` | `#1b1f29` / `#222733` | `#ffffff` / `#f6f7fa` | przycisk domyślny (D-110) |
@@ -65,7 +65,7 @@ wymagają weryfikacji, jeśli mają być dalej używane.
 | `--e-raise` / `--scrim` | `0 1px 3px rgb(0 0 0/.5)` / `rgb(5 6 10/.6)` | `0 1px 3px rgb(20 20 30/.14)` / `rgb(5 6 10/.45)` | aktywny element toru (segment, motyw) / tło pod oknem |
 
 Akcenty posiłków (lewa krawędź `.meal`, kolor kcal): śniadanie `--warning`, lunch `--success`, przekąska `--org`,
-potreningowy `--train`, obiad `--cfa`, kolacja `--regen`, napoje `--text-2` — wszystkie z wariantem obu motywów.
+potreningowy `--train`, obiad `--blue` (D-124; wcześniej `--cfa`), kolacja `--regen`, napoje `--text-2` — wszystkie z wariantem obu motywów.
 Kontrast par tokenów i identyczność obu bloków motywu ciemnego pilnuje `tests/unit/tokens.test.mjs` (lista par `PAIRS`).
 
 Aliasy starych nazw (działają, nie usuwaj do końca Fazy 5): `--paper→--bg`, `--ink→--text`, `--ink-2→--text-2`,

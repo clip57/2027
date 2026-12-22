@@ -4,7 +4,7 @@ import { sheet } from './components.js';
 import { icon } from './icons.js';
 import { buildIndex, search, kindLabel } from '../core/search.js';
 import { moduleData, loadModuleData } from '../core/module-data.js';
-import { today, longDate, dayShort } from '../core/dates.js';
+import { headDate, today } from '../core/dates.js';
 import { PLAN_START, PLAN_END } from '../core/resolver.js';
 import { modulesOn, byId } from '../modules/registry.js';
 
@@ -47,7 +47,7 @@ export function commands(q, extra = {}) {
     { title: 'Skróty klawiaturowe', sub: '?', run: () => helpSheet(), ic: 'keyboard' },
   ].filter(Boolean);
   const d = q && dateOf(q);
-  const go = d ? [{ title: `Przejdź do dnia: ${dayShort(d)} ${longDate(d)}`, sub: 'Dziś — wybrany dzień', href: `#/dzis?d=${d}`, ic: 'calendar-clock' }] : [];
+  const go = d ? [{ title: `Przejdź do dnia: ${headDate(d)}`, sub: 'Dziś — wybrany dzień', href: `#/dzis?d=${d}`, ic: 'calendar-clock' }] : [];
   if (!q?.trim()) return list;
   const n = norm(q.trim());
   return [...go, ...list.filter(c => norm(`${c.title} ${c.sub}`).includes(n))];

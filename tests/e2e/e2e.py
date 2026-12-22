@@ -215,7 +215,7 @@ async def run_variant(pw, name, url, mobile):
     both = '2026-12-21'
     await pg.goto(url + f'#/dzis?d={both}'); await pg.wait_for_selector('.stats')
     st = ' '.join((await pg.inner_text('.stats')).split())
-    ok('0 / 6 bloków' in st and 'CFA 0/3 · MPW 0/3' in st, f'{tag} Dziś: kafelek „Nauka” — CFA i MPW razem w okresie obu planów (D-116): {st[-80:]}')
+    ok('0 / 6 bloków' in st and 'CFA 0 / 3 · MPW 0 / 3' in st, f'{tag} Dziś: kafelek „Nauka” — CFA i MPW razem w okresie obu planów (D-116): {st[-80:]}')
     await pg.goto(url + '#/dieta?f=0&w=T'); await pg.wait_for_selector('.meal')
     ok('2595' in await pg.inner_text('.hero'), f'{tag} Dieta: suma kcal 2595 (F0, T; skyr 75 g, D-104)')
     dt = await pg.inner_text('main')
@@ -268,7 +268,7 @@ async def run_variant(pw, name, url, mobile):
     await pg.locator('.ex-tech').first.click(); await pg.wait_for_selector('dialog .fig-svg')
     ok(await pg.locator('dialog .fig-svg .fg-head').count() == 1, f'{tag} Trening: animowana postać w oknie techniki')
     arm0 = await pg.locator('dialog .fig-svg polyline').last.get_attribute('points')
-    await pg.locator('dialog').get_by_role('button', name='▶ Odtwórz').click(); await pg.wait_for_timeout(900)
+    await pg.locator('dialog').get_by_role('button', name='Odtwórz').click(); await pg.wait_for_timeout(900)
     ok(await pg.locator('dialog .fig-svg polyline').last.get_attribute('points') != arm0, f'{tag} Trening: postać wykonuje ruch')
     await pg.locator('dialog input[type=range]').fill('100')
     ok('pozycja startowa' in await pg.inner_text('dialog .mv-phase'), f'{tag} Trening: suwak — pełny cykl wraca do pozycji startowej')
@@ -450,9 +450,10 @@ async def run_variant(pw, name, url, mobile):
     tags = await pg.inner_text('.inv')
     ok('ŚWIEŻE (≤7D)' in tags and 'TRWAŁE (>7D)' in tags and 'SUPLEMENT' in tags, f'{tag} Zapasy: klasyfikacja wg terminu przydatności')
     ok(any(b in tags for b in ['Pilne · < 2 dni', 'Niski · 2–4 dni', 'OK · ≥ 4 dni', 'Brak']), f'{tag} Zapasy: statusy świeżych wg progów 2/4 dni')
-    # D-113: plakietki stanu bez emoji (ikona + słowo); format v31 zostaje w podpowiedzi (title) i w raporcie tekstowym
-    ok(not any(e in tags for e in ['🚨', '⛔', '🟢']) and await pg.locator('.inv-item .sb[title]').count() == await pg.locator('.inv-item').count(),
-       f'{tag} Zapasy: plakietki stanu bez emoji, format v31 w podpowiedzi')
+    # D-113, D-124: plakietki stanu bez emoji (ikona + słowo), także w podpowiedziach; format v31 zostaje w raporcie tekstowym
+    ok(not any(e in tags for e in ['🚨', '⛔', '🟢']) and await pg.locator('.inv-item .sb').count() == await pg.locator('.inv-item').count()
+       and await pg.evaluate("[...document.querySelectorAll('.inv [title]')].every(e => !/\\p{Extended_Pictographic}/u.test(e.title))"),
+       f'{tag} Zapasy: plakietki stanu bez emoji, także w podpowiedziach')
     ok('Wystarczy do:' in tags and ('✓ Wystarczy do zakupów' in tags or 'przed zakupami' in tags), f'{tag} Zapasy: prognoza w formacie v31')
     await pg.get_by_role('button', name='Zakupy', exact=True).click(); await pg.wait_for_selector('dialog.sheet')
     ok(await pg.locator('dialog .shop-list li').count() > 0, f'{tag} Zapasy: okno planu zakupów z listą')
@@ -1177,8 +1178,8 @@ async def run_mpw(pw, name, url, mobile):
         ok(nauka == ['CFA', 'MPW'], f'{tag} 19.10: panel „Nauka” — CFA, potem MPW ({nauka})')
     await pg.goto(url + '#/mpw'); await pg.wait_for_selector('.cfa-row')
     hero = await pg.text_content('.hero-mpw')
-    ok('Start planu: nd 20 grudnia 2026 (za 62 dni)' in hero and '0 / 394 bloków' in hero and '20 marca 2027, 11:00' in hero, f'{tag} przed startem: odliczanie i podgląd ({hero[:60]!r})')
-    ok('nd 20 grudnia 2026' in await pg.inner_text('.cfa-dayhead') and await pg.locator('.cfa-row').count() == 3, f'{tag} przed startem: podgląd pierwszego dnia (3 bloki, start 20.12 — D-123)')
+    ok('Start planu: nd 20.12 (za 62 dni)' in hero and '0 / 394 bloków' in hero and '20 marca 2027, 11:00' in hero, f'{tag} przed startem: odliczanie i podgląd ({hero[:60]!r})')
+    ok('niedziela, 20 grudnia 2026' in await pg.inner_text('.cfa-dayhead') and await pg.locator('.cfa-row').count() == 3, f'{tag} przed startem: podgląd pierwszego dnia (3 bloki, start 20.12 — D-123)')
     # Zamiana od 12.11 (koniec planu CFA 11.11)
     await pg.clock.set_system_time(at(2026, 11, 12)); await pg.goto(url + '#/dane'); await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-outside')   # 12.11 — przed startem planu (D-121)
     if mobile:
@@ -1194,7 +1195,7 @@ async def run_mpw(pw, name, url, mobile):
     card = await pg.inner_text('.dz-mpw')
     ok(await pg.locator('.dz-mpw .cfa-row').count() == 3 and '15:30–22:53 · 0 / 3 bloków' in card and 'Regulamin Giełdy' in card and '.pdf' not in card, f'{tag} Dziś: karta „Nauka MPW” (3 bloki, 15:30–22:53 — blok Y o 22:00; źródło bez nazwy pliku, D-123)')
     kp = ' '.join((await pg.inner_text('.dz-kpis')).split())
-    ok('0 / 6 bloków' in kp and 'CFA 0/3 · MPW 0/3' in kp and 'Plan MPW' in await pg.inner_text('.dz-aside'), f'{tag} Dziś: kafel „Nauka” (CFA + MPW) i karta „Plan MPW” ({kp[-60:]})')
+    ok('0 / 6 bloków' in kp and 'CFA 0 / 3 · MPW 0 / 3' in kp and 'Plan MPW' in await pg.inner_text('.dz-aside'), f'{tag} Dziś: kafel „Nauka” (CFA + MPW) i karta „Plan MPW” ({kp[-60:]})')
     await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     ok(await pg.locator('.dz-plan .slot').count() == 34 and 'Nauka MPW' in await pg.inner_text('#slot\\.1530') and 'CFA blok G' in await pg.inner_text('#slot\\.1220'),
        f'{tag} Dziś: szablon godzin bez zmian (34 punkty; slot 15:30 nazywa blok MPW, 12:20 — blok CFA G)')
@@ -2112,6 +2113,95 @@ async def run_d114b(pw, name, url, mobile):
     ok(not errs, f'{tag} brak błędów JS {errs[:3]}')
     await b.close()
 
+# D-124: zapisy w widocznym tekście, podpowiedziach, nazwach dostępnych i wzorach pól oraz systemowe pola wyboru
+D124_ZAPIS = r"""() => {
+  const root = document.querySelector('dialog[open]') || document.body, bad = [];
+  const RULES = [['procent z odstępem', /\d[ \u00a0]%/], ['data w zapisie technicznym', /\b\d{4}-\d{2}-\d{2}\b/], ['emoji', /(?![↔↕™©®])\p{Extended_Pictographic}/u],
+    ['kropka dziesiętna', /(^|[^\d.])\d+\.\d+(?=[ \u00a0]?(?:kg|mg|µg|g|ml|l|h|cm|mm|min|łyż)(?![a-ząćęłńóśźż]))/]];
+  const check = (t, where) => { for (const [k, re] of RULES) if (re.test(t)) bad.push(`${k}: „${t.trim().slice(0, 60)}” (${where})`); };
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (!n.parentElement.closest('script,style,noscript')) check(n.data, n.parentElement.className || n.parentElement.tagName);
+  for (const e of root.querySelectorAll('[title],[aria-label],[placeholder]')) for (const a of ['title', 'aria-label', 'placeholder']) if (e.hasAttribute(a)) check(e.getAttribute(a), a);
+  for (const e of root.querySelectorAll('input[type=checkbox]:not(.ck-in)')) bad.push(`systemowe pole wyboru: „${(e.closest('label')?.textContent || '').trim().slice(0, 40)}”`);
+  return [...new Set(bad)]; }"""
+# nazwa na środku przycisku przełącznika (różnica środków treści i przycisku w pionie), postęp „4 / 6” w całości w jednym wierszu
+D124_SEG = """() => [...document.querySelectorAll('.seg-b')].filter(b => b.getClientRects().length).map(b => { const r = document.createRange(); r.selectNodeContents(b);
+  const a = b.getBoundingClientRect(), c = r.getBoundingClientRect(); return [b.textContent.trim(), Math.round(Math.abs((a.top + a.bottom - c.top - c.bottom) / 2) * 10) / 10]; }).filter(x => x[1] > 2.5)"""
+D124_NAV = """() => { const n = document.querySelector('.daynav'), k = [...n.children].map(e => e.getBoundingClientRect()), r = n.getBoundingClientRect(); let next = n.nextElementSibling;
+  while (next && !next.getClientRects().length) next = next.nextElementSibling;
+  return { rows: new Set(k.map(x => Math.round(x.top))).size, gap: next ? Math.round(next.getBoundingClientRect().top - r.bottom) : 99, high: Math.min(...k.map(x => Math.round(x.height))), fit: k.every(x => x.right <= innerWidth) }; }"""
+
+async def run_d124(pw, name, url, mobile):
+    """D-124 (etap 0 kierunku „Horyzont”): jeden zapis liczb, procentów i dat, ikony zamiast emoji i własne pola wyboru we wszystkich widokach;
+    układ: nazwy przełączników na środku, odstępy pod przyciskami dni, znaczniki planu w jednym rzędzie, strzałka w nagłówku „Nauka MPW”,
+    pełne „52,5” w trybie skupienia, wykresy na szerokość karty, jeden kolor MPW. Dane wyłącznie syntetyczne."""
+    vp = {'width': 390, 'height': 844} if mobile else {'width': 1280, 'height': 800}
+    tag = f'{name} {vp["width"]}px [D-124]'
+    b = await pw.chromium.launch()
+    ctx = await b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile, locale='pl-PL', timezone_id='Europe/Warsaw', color_scheme='dark')
+    pg = await ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    await pg.clock.install(time=at(2026, 12, 22, 16))   # wtorek: MPW 15:30–16:23 w toku, CFA o 22:00, LOWER 1, Faza 1
+    for obj, f in ((fixtures.synthetic_care_plan(), 'pielegnacja_d124.json'), (fixtures.synthetic_zapasy(_dt.date(2026, 12, 20))[0], 'zapasy_d124.json')):
+        await pg.goto(url + '#/dane'); await pg.wait_for_selector('text=Stan zapisu')
+        await pg.set_input_files('input[type=file]', str(fixtures.write(obj, f))); await pg.wait_for_selector('dialog[open]')
+        await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano'); await pg.goto(url + '#/wiecej'); await pg.wait_for_selector('.more-list, .more')
+    # układ: przyciski dni w jednym rzędzie, odstęp do następnego elementu
+    for v in ('mpw?v=dzien', 'cfa?v=dzien', 'mpw?v=dzien&d=2026-12-23', 'pielegnacja?v=tydzien', 'mealprep'):
+        await pg.goto(url + '#/' + v); await pg.wait_for_selector('.daynav'); await pg.wait_for_timeout(120)
+        n = await pg.evaluate(D124_NAV)
+        ok(n['rows'] == 1 and n['gap'] >= 12 and n['high'] >= 44 and n['fit'], f'{tag} {v}: przyciski dni w jednym rzędzie, odstęp pod nimi ({n})')
+    # znaczniki planu w jednym rzędzie, strona bez przewijania w poziomie; jeden kolor MPW w module, „Dziś” i Kalendarzu, inny niż CFA
+    kolor = {}
+    for m in ('mpw', 'cfa'):
+        await pg.goto(url + f'#/{m}?v=dzien'); await pg.wait_for_selector('.cf-pace')
+        c = await pg.evaluate("""[...document.querySelectorAll('.cf-pace > *')].map(e => { const r = e.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); })""")
+        ok(len(c) >= 3 and max(c) - min(c) <= 1 and await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{tag} {m}: znaczniki planu w jednym rzędzie ({c})')
+        kolor[m] = await pg.eval_on_selector('.hero-tr .eyebrow', 'e => getComputedStyle(e).color')
+    await pg.goto(url + '#/kalendarz'); await pg.wait_for_selector('.kl-legend .k-mpw')
+    kal = await pg.evaluate("['mpw', 'cfa'].map(k => getComputedStyle(document.querySelector(`.kl-legend .k-${k}`)).backgroundColor)")
+    await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-mpw-h')
+    dz = await pg.evaluate("""(() => { const t = document.getElementById('dz-mpw-h').getBoundingClientRect(), s = document.querySelector('.dz-mpw-h .dz-more').getBoundingClientRect();
+      return { ico: getComputedStyle(document.querySelector('.dz-mpw-h .ico')).color, wiersz: s.top < t.bottom && s.bottom > t.top && s.left > t.right }; })()""")
+    ok(dz['wiersz'], f'{tag} Dziś: strzałka w wierszu tytułu „Nauka MPW”')
+    ok(kolor['mpw'] == dz['ico'] == kal[0] and kolor['cfa'] == kal[1] != kal[0], f'{tag} jeden kolor MPW w module, w „Dziś” i w Kalendarzu, inny niż CFA ({kolor}, {dz["ico"]}, {kal})')
+    # Suplementacja: odstęp między panelami a tabelą „Preparaty”
+    await pg.goto(url + '#/suplementy'); await pg.wait_for_selector('.sp-cq')
+    gap = await pg.evaluate("""(() => { const a = document.querySelector('.sp-cq'); let n = a.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling;
+      return Math.round(n.getBoundingClientRect().top - a.getBoundingClientRect().bottom); })()""")
+    ok(gap >= 12, f'{tag} Suplementacja: odstęp nad tabelą preparatów ({gap} px)')
+    # tryb skupienia: pełne „52,5” w polu ciężaru (na komputerze ucinane do „52,”), zapis serii — dane do statystyk
+    await pg.goto(url + '#/trening?v=fokus&d=2026-12-22'); await pg.wait_for_selector('.fx-in')
+    await pg.locator('.fx-in').first.fill('52,5'); await pg.locator('.fx-in').first.press('Tab'); await wait_js(pg, "() => document.querySelector('.fx-in').value === '52,5' && !document.querySelector('.fx-in').classList.contains('is-sugg')")
+    kg = await pg.evaluate("(e => [e.value, e.scrollWidth <= e.clientWidth])(document.querySelector('.fx-in'))")
+    ok(kg == ['52,5', True], f'{tag} Tryb skupienia: ciężar „52,5” widoczny w całości ({kg})')
+    await pg.locator('.fx-in').nth(1).fill('11'); await pg.locator('.fx-in').nth(1).press('Tab'); await pg.wait_for_timeout(1200)
+    await pg.get_by_role('button', name='Seria wykonana').click(); await pg.wait_for_selector('.fx-rest')
+    await pg.goto(url + '#/trening?d=2026-12-22'); await pg.wait_for_selector('.ex')
+    czas = pg.get_by_label('Czas treningu w minutach'); await czas.fill('50'); await czas.press('Tab'); await pg.wait_for_timeout(600)   # drugi wykres Statystyk
+    # zapisy we wszystkich widokach
+    views = ['dzis', 'dzis?v=tydzien', 'kalendarz', 'pielegnacja', 'pielegnacja?v=tydzien', 'pielegnacja?v=produkty', 'pielegnacja?v=plan', 'dieta', 'suplementy', 'zapasy', 'zapasy?a=zakupy',
+             'mealprep', 'trening?d=2026-12-22', 'trening?v=stat', 'trening?v=historia', 'rekompozycja', *[f'{m}?v={v}' for m in ('cfa', 'mpw') for v in ('dzien', 'harmonogram', 'kalendarz', 'errorlog', 'plan')],
+             'bezpieczenstwo', 'bezpieczenstwo?m=tabela', 'bezpieczenstwo?m=poradnik', 'dane', 'wiecej', 'ustawienia']
+    zle, przelaczniki = [], []
+    for v in views:
+        await pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
+        await pg.goto(url + '#/' + v); await wait_js(pg, "() => (document.querySelector('main')?.innerText || '').length > 80"); await pg.wait_for_timeout(120)
+        await pg.evaluate("document.querySelectorAll('main details').forEach(d => { d.open = true })"); await pg.wait_for_timeout(60)
+        zle += [f'{v}: {x}' for x in await pg.evaluate(D124_ZAPIS)]
+        przelaczniki += [f'{v}: {x}' for x in await pg.evaluate(D124_SEG)]
+    ok(not zle, f'{tag} zapisy w {len(views)} widokach: przecinek dziesiętny, „28%”, daty słowne, ikony zamiast emoji, własne pola wyboru {zle[:4]}')
+    ok(not przelaczniki, f'{tag} przełączniki: nazwa na środku przycisku {przelaczniki[:4]}')
+    # Statystyki: wykresy na szerokość kart (na komputerze dwa obok siebie)
+    await pg.goto(url + '#/trening?v=stat'); await pg.wait_for_selector('.st-duo svg')
+    st = await pg.evaluate("""[...document.querySelectorAll('.st-duo > .panel')].map(p => { const s = getComputedStyle(p), w = p.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      return [Math.round(p.querySelector('svg').getBoundingClientRect().width / w * 100), Math.round(p.getBoundingClientRect().top)]; })""")
+    ok(len(st) == 2 and all(x[0] >= 85 for x in st) and (mobile or st[0][1] == st[1][1]), f'{tag} Statystyki: wykresy na szerokość kart{"" if mobile else ", dwa obok siebie"} ({st})')
+    ok('52,5 kg × 11' in await pg.inner_text('main'), f'{tag} Statystyki: seria „52,5 kg × 11” w jednym zapisie')
+    ok(not errs, f'{tag} brak błędów JS {errs[:3]}')
+    await b.close()
+
 async def main():
     srv = serve(8765)
     async with async_playwright() as pw:
@@ -2148,6 +2238,8 @@ async def main():
         await run_d114b(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
         await run_d115(pw, 'web', 'http://localhost:8765/index.html', True)
         await run_d115(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
+        await run_d124(pw, 'web', 'http://localhost:8765/index.html', True)
+        await run_d124(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
     srv.shutdown()
     bad = [m for c, m in results if not c]
     print(f'\nE2E: {len(results)} kontroli, zaliczonych: {len(results) - len(bad)}, błędów: {len(bad)}, pominiętych bloków: {len(skipped)}')

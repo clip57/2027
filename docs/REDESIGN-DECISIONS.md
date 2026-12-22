@@ -215,3 +215,14 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
 - D-123 (nowe plany nauki): „Zadania bloku” w częściach — zadania (bez etykiety), Wskazówka, Kryterium ukończenia, Pytanie kontrolne, Materiały
   (`.cf-task-part`, `.cf-task-l`, `.cf-links`; odsyłacz https — link, plik użytkownika — etykieta z nazwą pliku w podpowiedzi); linia źródła bez „.pdf”
   i bez adresów arkuszy KNF (pełna linia w podpowiedzi) — także w planie dnia i karcie „Nauka MPW” w „Dziś”; plan CFA — sekcja „Etapy planu”.
+
+## C16. Kierunek „Horyzont” i etap 0 (D-124, 22.12.2026)
+
+- Decyzje użytkownika po audycie graficznym i plan etapów 1–5: `docs/RAPORT_D124.md` §1 i §7. Do czasu przełącznika wyglądu (etap 1) obowiązuje
+  „Instrument” z poprawkami etapu 0.
+- **Kolory planów nauki:** MPW — niebieski `--mpw`, CFA — cyjan `--cfa`, studia — fiolet `--regen`; ten sam kolor w module, „Dziś”, Tygodniu
+  i Kalendarzu. Błękit poza nauką — `--blue`. Nowe miejsce z kolorem planu: `data-domain="mpw"` / `data-plan="mpw"`, bez wpisywania koloru.
+- **Zapis:** przecinek dziesiętny, „28%”, „4 / 6”, „B … · W … · T … g”, daty słowne w nagłówku i „wt 12.01” na liście; bez dat technicznych
+  i emoji w interfejsie. Funkcje: `ui/text.js`, `pct`/`plural` w `dom.js`, `headDate`/`listDate`/`spanDate` w `dates.js`.
+- Fragmenty rozdzielone „ · ” nie łamią się w środku (`parts()`, `.nw`); w wąskiej komórce tabeli — podział także przed „(” i „→”.
+- „Poprzedni / Następny”: zawsze jeden rząd, cel 44 px, odstęp pod spodem; znaczniki planu Nauki — jeden rząd przewijany w bok.

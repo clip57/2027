@@ -7,8 +7,9 @@ import { sha256 } from '../core/hash.js';
 import { stockAt, forecast, status, allItems, restoreRows } from '../core/calc/inventory.js';
 import { reduce } from '../core/storage/store.js';
 import { randomId } from '../core/ids.js';
+import { checkInput } from '../ui/check.js';
 import { sheet } from '../ui/components.js';
-import { shortDate } from '../core/dates.js';
+import { listDate, shortDate } from '../core/dates.js';
 import { icon } from '../ui/icons.js';
 import { cloudSection } from './dane-cloud.js';
 import { diagnose } from '../core/calc/diagnostics.js';
@@ -195,7 +196,7 @@ export async function renderDane(root, ctx) {
   // --- Przypomnienia w kalendarzu (I1): plik .ics z alarmami, generowany lokalnie z planu (bez serwera i bez kont)
   {
     const period = h('select', { 'aria-label': 'Okres' }, [[7, '7 dni'], [14, '14 dni'], [30, '30 dni'], [60, '60 dni']].map(([v, l]) => h('option', { value: String(v), selected: v === 14 || null }, l)));
-    const kinds = ICS_KINDS.map(([k]) => [k, h('input', { type: 'checkbox', checked: true, value: k })]);
+    const kinds = ICS_KINDS.map(([k]) => [k, checkInput(h('input', { type: 'checkbox', checked: true, value: k }))]);
     const icsMsg = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
     add(root, h('section', { class: 'panel dn-ics', 'aria-labelledby': 'h-ics' }, h('h2', { id: 'h-ics' }, icon('calendar-plus', { size: 18 }), 'Przypomnienia w kalendarzu'),
       h('p', { class: 'muted' }, 'Plik .ics z alarmami do Kalendarza (iPhone, Mac, zegarek) — od dziś na wybrany okres. Po zmianie planu wyeksportuj ponownie: te same wydarzenia zostaną zaktualizowane, nie zdublowane.'),
@@ -208,7 +209,7 @@ export async function renderDane(root, ctx) {
           const from = ctx.today < PLAN_START ? PLAN_START : ctx.today;
           const { text, count } = buildIcs(from, Number(period.value), chosen);
           const res = await shareOrDownload(text, `2027-plan-${from}.ics`, 'text/calendar');
-          icsMsg.textContent = res === 'cancel' ? 'Anulowano.' : `Plik z ${count} wydarzeniami (${from} – ${addDays(from, Number(period.value) - 1)}). Otwórz go w Kalendarzu i wybierz „Dodaj wszystkie”.`;
+          icsMsg.textContent = res === 'cancel' ? 'Anulowano.' : `Plik z ${count} wydarzeniami (${listDate(from)} – ${listDate(addDays(from, Number(period.value) - 1))}). Otwórz go w Kalendarzu i wybierz „Dodaj wszystkie”.`;
         } }, icon('download', { size: 18 }), 'Pobierz plik .ics')),
       icsMsg));
   }

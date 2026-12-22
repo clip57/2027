@@ -92,8 +92,8 @@ export function sparkline(values, { label = '', kind = 'bars', max = null, w = 1
 }
 
 // Wykres obszaru z osią (np. postęp nauki: wykonane vs plan). series: [{ values, cls }] — wspólna oś X (labels)
-export function areaChart(labels, series, { title = '', height = 140, max = null, fmt = v => String(v), mark = null, names = null } = {}) {
-  const W = 320, H = height, pad = 6, n = Math.max(2, labels.length);
+export function areaChart(labels, series, { title = '', width = 320, height = 140, max = null, fmt = v => String(v), mark = null, names = null } = {}) {
+  const W = width, H = height, pad = 6, n = Math.max(2, labels.length);
   const top = Math.max(1, max ?? Math.max(...series.flatMap(s => s.values.filter(v => v != null))));
   const x = i => pad + (i * (W - 2 * pad)) / (n - 1), y = v => H - 4 - (v / top) * (H - 14);
   const svg = sv('svg', { viewBox: `0 0 ${W} ${H + 16}`, class: 'chart ch-area', role: 'img', 'aria-label': title });

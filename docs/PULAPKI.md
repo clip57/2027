@@ -3,7 +3,7 @@
 Tabela bez zmian. Część pułapek pilnują teraz automaty — nie trzeba ich pamiętać, ale trzeba wiedzieć, skąd bierze się błąd:
 - **ESLint** (`npm run lint`, `eslint.config.js`): `append(cond && x)` i tablica w `append`, `innerHTML`/`outerHTML`/`insertAdjacentHTML`,
   automatyczny `location.reload()`, kod w zdarzeniu `scroll`, View Transitions poza zmianą motywu, `SRC.week.days[…]` poza `dayPlan()`,
-  `new Store` poza `attachStore()`, `String.replace(marker, kod)` w buildzie, stała użyta przed deklaracją (strefa martwa — „const po
+  `new Store` poza `attachStore()`, systemowe pole wyboru poza `checkInput()` i emoji w `h()` (D-124), `String.replace(marker, kod)` w buildzie, stała użyta przed deklaracją (strefa martwa — „const po
   return <widok>()”, „const show”).
 - **Kontrola typów** (`npm run typecheck`): literówka w typie zdarzenia przy `store.record()` (typ `EventType` w `src/core/types.d.ts`).
 - **Testy E2E / WebKit / budżety / strażnik wizualny** — pozostałe pozycje (opis przy każdej).
@@ -102,3 +102,9 @@ Tabela bez zmian. Część pułapek pilnują teraz automaty — nie trzeba ich p
 | Odczyt części osobnej planu (`plan-cfa`/`plan-mpw`) bez `unpackPart` (D-123) | odsyłacze z „@n” zamiast adresu, wskazówka i kryterium jako liczby | zawsze `planTasks`/`loadPlanTasks` (rozpakowują `unpackPart`); strażnik budowy sprawdza pola tekstowe pierwszego bloku |
 | Test E2E lub zegar testu przed startem planów nauki 2027 (D-123) | brak bloków CFA/MPW przed 19.12 / 20.12 — „Dzień zero” i 30.11 bez nauki | daty widoków nauki od 19.12.2026 (CFA) i 20.12.2026 (MPW); `TEST_NOW` 30.11 tylko dla diety, treningu i suplementów |
 | Treść zwiniętych „Zadań bloku” budowana od razu dla każdego wiersza (D-123) | pełny harmonogram ponad budżet węzłów DOM (15,5 tys.) | `taskDetails()` — treść przy pierwszym kliknięciu w `<summary>`; testy klikają `summary` przed odczytem |
+| Kolor domeny użyty jako „zwykły niebieski” (`var(--cfa)` w nocie, obiedzie, znaczniku źródła) (D-124) | po rozdzieleniu kolorów CFA i MPW zmienia się wygląd miejsc niezwiązanych z nauką | kolor planu tylko przy treści tego planu; pozostałe — `--blue` albo kolor stanu |
+| Liczba, procent, postęp lub data złożona z ręki w szablonie (`${a}/${b}`, `${x} %`, `toFixed`, `title: d`) (D-124) | w jednym ekranie kilka zapisów tego samego, kropka zamiast przecinka, data techniczna w podpowiedzi | `ui/text.js` (`ratio`, `macroText`, `kgReps`, `plain`, `rich`), `pct`, `fmt`, `headDate` / `listDate` / `spanDate`; pilnuje `run_d124` |
+| `white-space: nowrap` na całej komórce tabeli z długą treścią (D-124) | tabela wystaje poza ekran telefonu (o 334 px w „Co zmienia się między fazami”) | `.nw` na fragmentach (`parts()` albo podział przed „(” i „→”), nie na komórce |
+| Kolor wpisany w `instrument.css`, choćby `#000` w masce (D-124) | strażnik stylów zatrzymuje testy | zanikającą krawędź dopisz do wspólnej reguły w `system.css`; kolory tylko z tokenów |
+| Test E2E wpisujący wartość w nowym widoku zaraz po „Scal dane” (D-124) | obsługa importu kończy się przerysowaniem bieżącego widoku i czyści pole wpisane w ułamku sekundy | po imporcie przejdź przez inny widok, a po wpisaniu czekaj na stan (`wait_js`) |
+| Równoległe uruchamianie zestawów, które przebudowują `dist/` (`e2e:sync`, `e2e:cloud`) (D-124) | testy trafiają na wersję w trakcie budowy | osobne kopie katalogu projektu (bez `.git`, z dowiązaniem do `node_modules`) |

@@ -360,3 +360,16 @@ test('D-119: sourceText — tom, dział i strony drukowane zamiast nazwy pliku; 
   assert.equal(sourceText({ zrodlo: 'https://example.invalid/arkusz.pdf', do_przeczytania: 'Arkusz KNF z 30.03.2025' }), 'Arkusz KNF z 30.03.2025');
   assert.equal(sourceText({ zrodlo: 'Sobczyk / Podręcznik.pdf', do_przeczytania: 'druk 9–21' }), 'Sobczyk / Podręcznik · druk 9–21');
 });
+
+test('D-124: jeden kolor MPW — każdy slot z blokiem MPW ma dziedzinę „mpw”, slot CFA „cfa”; pisanie pracy, studia i praca bez zmian dziedziny', () => {
+  let mpw = 0, cfa = 0;
+  for (const d of range('2026-12-19', '2027-05-14')) {
+    for (const s of resolveDay(d).slots) {
+      const isMpw = !!s.mpw || /^(Nauka )?MPW\b/.test(s.title);
+      if (isMpw && !s.cfa?.length) { mpw++; assert.equal(s.domain, 'mpw', `${d} ${s.from} ${s.title}`); }
+      else if (s.cfa?.length) { cfa++; assert.equal(s.domain, 'cfa', `${d} ${s.from} ${s.title}`); }
+      else assert.notEqual(s.domain, 'mpw', `${d} ${s.from} ${s.title}`);
+    }
+  }
+  assert.ok(mpw > 200 && cfa > 200, `sloty nauki: MPW ${mpw}, CFA ${cfa}`);
+});

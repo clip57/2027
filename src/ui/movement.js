@@ -1,6 +1,7 @@
 // Interaktywna animacja ruchu: postać człowieka wykonująca ćwiczenie (figure.js), odtwarzanie, suwak, wskazówki krok po kroku.
 // Zastępuje abstrakcyjny schemat z TRENING.html na prośbę użytkownika (D-049); tor ruchu ze źródła pokazywany jako opis.
-import { h } from './dom.js';
+import { h, clear } from './dom.js';
+import { icon } from './icons.js';
 import { SRC } from '../core/data.js';
 import { specFor, figureSVG, drawFrame } from './figure.js';
 
@@ -23,13 +24,15 @@ export function movementPlayer(name) {
   };
   let raf = null, t0 = 0, pos = 0;
   const reduce = matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const face = on => { clear(play).append(icon(on ? 'pause' : 'play', { size: 16 }), h('span', {}, on ? 'Pauza' : 'Odtwórz')); };   // D-124: ikona zamiast znaku ▶ / ⏸
   const play = h('button', { class: 'mv-play', onclick: () => {
-    if (raf) { cancelAnimationFrame(raf); raf = null; play.textContent = '▶ Odtwórz'; return; }
-    play.textContent = '⏸ Pauza'; t0 = performance.now() - pos * 3600;
+    if (raf) { cancelAnimationFrame(raf); raf = null; face(false); return; }
+    face(true); t0 = performance.now() - pos * 3600;
     const step = now => { if (!svg.isConnected) { raf = null; return; } pos = ((now - t0) % 3600) / 3600; set(pos); raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
-  } }, '▶ Odtwórz');
-  slider.addEventListener('input', () => { if (raf) { cancelAnimationFrame(raf); raf = null; play.textContent = '▶ Odtwórz'; } pos = Number(slider.value) / 100; set(pos); });
+  } });
+  face(false);
+  slider.addEventListener('input', () => { if (raf) { cancelAnimationFrame(raf); raf = null; face(false); } pos = Number(slider.value) / 100; set(pos); });
   set(0);
 
   const cues = info.c || [];

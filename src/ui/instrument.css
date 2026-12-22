@@ -225,7 +225,7 @@ html[data-focus] .app > .main { grid-column: 1; grid-row: 1; max-width: 620px; m
   /* dwie kolumny: liczba, pod nią kroki − / + (bez sąsiadujących przycisków dwóch pól) */
   .fx-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
   .fx-num + .fx-num { border-left: 1px solid var(--hair); }
-  .fx-row { grid-template-columns: 52px 52px; grid-template-areas: "in in" "minus plus"; justify-content: center; row-gap: var(--s-3); column-gap: var(--s-4); }
+  .fx-row { grid-template-columns: minmax(0, 1fr) 52px 52px minmax(0, 1fr); grid-template-areas: "in in in in" ". minus plus ."; row-gap: var(--s-3); column-gap: var(--s-4); }
   .fx-row > .fx-in { grid-area: in; }
   .fx-row > .fx-step:first-child { grid-area: minus; }
   .fx-row > .fx-step:last-child { grid-area: plus; }
@@ -260,7 +260,7 @@ html[data-focus] .app > .main { grid-column: 1; grid-row: 1; max-width: 620px; m
    ========================================================================== */
 /* kolor modułu (sygnatura strony): nadtytuł, wskaźnik zakładki widoku */
 :root { --mod: var(--accent); }
-html[data-domain="train"] { --mod: var(--train); } html[data-domain="cfa"] { --mod: var(--cfa); } html[data-domain="diet"] { --mod: var(--success); }
+html[data-domain="train"] { --mod: var(--train); } html[data-domain="cfa"] { --mod: var(--cfa); } html[data-domain="mpw"] { --mod: var(--mpw); --amb: var(--mpw); } html[data-domain="diet"] { --mod: var(--success); }
 html[data-domain="prep"] { --mod: var(--warning); } html[data-domain="care"] { --mod: var(--care); } html[data-domain="regen"] { --mod: var(--accent); }
 
 /* Nagłówek strony: dawne karty-bohaterowie (Trening, Nauka, Meal Prep, Pielęgnacja, Rekompozycja) — tytuł strony bez karty, nadtytuł
@@ -383,7 +383,7 @@ input[type="checkbox"].ck-in.mo-uncheck { animation: ck-out var(--dur-3) var(--e
 .rg-f { fill: none; stroke: var(--rg-c, var(--success)); stroke-linecap: butt; }
 .rg-f.is-next { stroke: var(--accent); }
 .rg-f.is-miss { stroke: var(--warning); }
-.sp-cq { container-type: inline-size; }
+.sp-cq { container-type: inline-size; margin-bottom: var(--s-4); }
 .sp-grid { display: grid; gap: var(--s-4); grid-template-areas: "hero" "pory" "side"; }
 .sp-hero { grid-area: hero; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4); align-items: center; padding: var(--s-4);
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--rim), var(--e1); }
@@ -682,3 +682,68 @@ a.chip.cf-other:hover { border-color: var(--border-strong); }
 .cf-links { margin: 2px 0 0; padding-left: 18px; }
 .cf-links li { margin: 2px 0; overflow-wrap: anywhere; }
 .cf-links a { color: var(--cfa); }
+
+/* ==========================================================================
+   D-124 (etap 0 kierunku „Horyzont”): poprawki spójności bez zmiany działania i danych
+   ========================================================================== */
+/* Przełączniki: nazwa na środku przycisku (treść siatki stała przy górnej krawędzi) */
+.seg-b { align-content: center; }
+
+/* Odstęp pod parą „poprzedni / następny”; na telefonie oba przyciski w jednym rzędzie, przy trzech — same strzałki i „Dziś” */
+.main > .daynav { margin-bottom: var(--s-4); }
+.mp-daynav { margin-bottom: var(--s-3); }
+@media (max-width: 459px) {
+  :is(.main, .pg-hero) > .daynav:not(.tr-weeknav) .dz-nav { flex: 1 1 0; justify-content: center; padding-inline: var(--s-2); }
+  :is(.main, .pg-hero) > .daynav:not(.tr-weeknav):has(> :nth-child(3)) .dz-nav:not(:nth-child(2)) { flex: none; width: 44px; padding: 0; }
+  :is(.main, .pg-hero) > .daynav:not(.tr-weeknav):has(> :nth-child(3)) .dz-nav:nth-child(2) { flex: none; padding-inline: var(--s-4); }
+  :is(.main, .pg-hero) > .daynav:not(.tr-weeknav):has(> :nth-child(3)) .dz-nav:not(:nth-child(2)) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Jeden kolor MPW: moduł, karta w „Dziś”, punkty planu dnia i Kalendarz (--mpw); wspólne reguły Nauki czytają --cfa */
+[data-domain="mpw"] { --dc: var(--mpw); }
+[data-plan="mpw"], .dz-mpw { --cfa: var(--mpw); }
+[data-plan="cfa"] .mode.m-pr { color: var(--blue); background: color-mix(in oklch, var(--blue) 14%, transparent); }
+
+/* Znaczniki planu (Nauka) w jednym rzędzie na całą szerokość nagłówka; na telefonie przewijane w bok, z zanikającą krawędzią */
+.hero-tr > .cf-pace { grid-column: 1 / -1; flex-wrap: nowrap; align-items: center; margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-1)) calc(-1 * var(--s-1)); padding: var(--s-1); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hero-tr > .cf-pace::-webkit-scrollbar { display: none; }
+.hero-tr > .cf-pace > .chip { flex: none; min-height: 36px; }
+.hero-tr > .cf-pace > a.chip { min-height: 44px; }
+
+/* Nagłówek karty „Nauka MPW” w „Dziś”: strzałka zawsze w wierszu tytułu */
+.dz-mpw-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-2); }
+.dz-mpw-h > .muted { grid-area: 2 / 1; font-variant-numeric: tabular-nums; }
+.dz-mpw-h > .dz-more { grid-area: 1 / 2 / span 2; }
+@media (min-width: 600px) {
+  .dz-mpw-h { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .dz-mpw-h > .muted { grid-area: 1 / 2; text-align: right; }
+  .dz-mpw-h > .dz-more { grid-area: 1 / 3; }
+}
+
+/* Statystyki treningu: wykresy parami — każdy na szerokość swojej karty */
+@media (min-width: 900px) {
+  .st-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
+  .st-duo > .panel { margin: 0; }
+}
+
+/* Ikony zamiast emoji w tekstach źródłowych (ui/text.js: rich) i w nagłówkach kart */
+.mk { vertical-align: -.18em; }
+.mk-ok { color: var(--success); } .mk-no { color: var(--danger); } .mk-warn { color: var(--warning); }
+.lv-dot { display: inline-block; width: .7em; height: .7em; border-radius: var(--r-full); background: currentColor; }
+.lv-g { color: var(--success); } .lv-y { color: var(--warning); } .lv-r { color: var(--danger); }
+.prep-ico { color: var(--prep); }
+.prep-card.is-complete .prep-ico { color: var(--success); }
+.tl-st, .mv-play { display: inline-flex; align-items: center; gap: var(--s-2); }
+.tl-st .ico { flex: none; color: var(--train); }
+
+/* Pola wyboru w stylu aplikacji (checkInput) — barwa miejsca, w którym stoją */
+.prep-list, .shop-list { --ck: var(--prep); }
+.chk, .set-card { --ck: var(--accent); }
+.chk { min-height: 44px; }
+.prep-list label { align-items: center; }
+
+/* Zapisy nierozrywane między wierszami („4 / 6”, „B 196”, „52,5 kg × 11” — ui/text.js: parts), wykonanie planu w tygodniu */
+.wk-exec-t { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); }
+.wk-exec-t strong { font-weight: 650; color: var(--text); }
+.nw, .wk-exec-t > span, table.data td.num { white-space: nowrap; }
+@media (max-width: 599px) { table.data th, table.data td { padding-inline: 6px; } table.data th { letter-spacing: 0; } }

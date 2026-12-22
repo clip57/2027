@@ -11,7 +11,7 @@ export const MODULES = [
   { id: 'dieta', name: 'Dieta', group: 'Dieta', icon: 'utensils', domain: 'diet', tab: true, stage: 3, ready: true },
   { id: 'trening', name: 'Trening', group: 'Trening', icon: 'dumbbell', domain: 'train', tab: true, stage: 5, ready: true },
   { id: 'cfa', name: 'CFA', group: 'Nauka', icon: 'graduation-cap', domain: 'cfa', tab: true, tabUntil: '2026-11-11', tabFrom: '2027-03-21', stage: 5, ready: true },
-  { id: 'mpw', name: 'MPW', group: 'Nauka', icon: 'landmark', domain: 'cfa', tab: true, tabFrom: '2026-11-12', tabUntil: '2027-03-20', stage: 7, ready: true },   // D-095
+  { id: 'mpw', name: 'MPW', group: 'Nauka', icon: 'landmark', domain: 'mpw', tab: true, tabFrom: '2026-11-12', tabUntil: '2027-03-20', stage: 7, ready: true },   // D-095
   { id: 'rekompozycja', name: 'Rekompozycja', group: 'Trening', icon: 'target', domain: 'train', stage: 6, ready: true },
   { id: 'suplementy', name: 'Suplementacja', group: 'Dieta', icon: 'pill', domain: 'diet', stage: 3, ready: true },
   { id: 'zapasy', name: 'Zapasy', group: 'Dieta', icon: 'package', domain: 'prep', stage: 4, ready: true },

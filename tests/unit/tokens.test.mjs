@@ -54,12 +54,29 @@ const PAIRS = [
   // System 2.0 (D-110): przycisk domyślny (--btn), górny kraniec gradientu przycisku głównego (--accent-hi), aktywna zakładka (--accent-soft)
   ['--text', '--btn', 4.5], ['--text-2', '--btn', 4.5], ['--muted', '--btn', 4.5], ['--danger', '--btn', 4.5],
   ['--accent-ink', '--accent-hi', 4.5], ['--accent', '--accent-soft', 4.5], ['--text-2', '--bg', 4.5],
+  // D-124: osobny kolor MPW, błękit poza nauką i kolory planów na tle strony (nagłówki modułów, legenda Kalendarza, „Dziś”)
+  ['--mpw', '--surface', 4.5], ['--mpw', '--bg', 4.5], ['--cfa', '--bg', 4.5], ['--blue', '--surface', 4.5], ['--blue', '--bg', 4.5],
 ];
+const lab = (c) => {   // OKLab z sRGB (B. Ottosson)
+  const [r, g, b] = rgbOf(c).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const [l, m, s] = [0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b].map(Math.cbrt);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+};
+const deltaE = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i])) * 100;
+
 for (const [name, theme] of [['jasny', light], ['ciemny', { ...light, ...dark }]]) {
   test(`kontrast par tokenów — motyw ${name}`, () => {
     const bad = PAIRS.map(([f, b, min]) => [f, b, min, ratio(theme[f], theme[b])]).filter(([, , min, r]) => r < min)
       .map(([f, b, min, r]) => `${f} na ${b}: ${r.toFixed(2)} < ${min}`);
     assert.deepEqual(bad, []);
+  });
+}
+
+// D-124: CFA i MPW stoją obok siebie w „Dziś”, Tygodniu i Kalendarzu — kolory muszą się wyraźnie różnić (OKLab × 100)
+for (const [name, theme] of [['jasny', light], ['ciemny', { ...light, ...dark }]]) {
+  test(`kolory planów nauki rozróżnialne — motyw ${name}`, () => {
+    const d = [['--mpw', '--cfa'], ['--mpw', '--regen'], ['--mpw', '--train'], ['--cfa', '--regen']].map(([a, b]) => [`${a} / ${b}`, Math.round(deltaE(theme[a], theme[b]) * 10) / 10]);
+    assert.deepEqual(d.filter(([, v]) => v < 12), []);
   });
 }
 

@@ -1,6 +1,7 @@
 // Arkusze treningu (System kolana, Sauna), listy rozgrzewki i schłodzenia oraz notatki dnia — rysowane z danych ustrukturyzowanych
 // (`training.json` → `sheetsData`, `warmupData`, `cooldownData`, `dayNotes`; D-105, `tools/extract/training_sheets.py`). Tekst oryginalny pozostaje w `sheets`/`warmup`/`cooldown`.
 import { h } from '../ui/dom.js';
+import { rich } from '../ui/text.js';
 import { icon } from '../ui/icons.js';
 
 // M4 (audyt 10.11.2026, D-114): kolor poziomu jako kropka (CSS, kolor --lv) zamiast emoji; nazwa poziomu zawsze obok
@@ -41,7 +42,7 @@ export const sheetBody = s => (s.kind === 'traffic' ? kneeBody(s) : saunaBody(s)
 
 // Numerowana lista ćwiczeń rozgrzewki / schłodzenia: nazwa, dawka, nazwa angielska.
 export const phaseList = p => h('ol', { class: 'ph-list' }, p.items.map(i => h('li', {},
-  h('span', { class: 'ph-name' }, i.name), i.dose && h('span', { class: 'ph-dose' }, i.dose), i.en && h('span', { class: 'ph-en muted' }, i.en))));
+  h('span', { class: 'ph-name' }, i.name), i.dose && h('span', { class: 'ph-dose' }, rich(i.dose)), i.en && h('span', { class: 'ph-en muted' }, i.en))));
 
 export const phaseLabel = (kind, p) => [icon(kind === 'warmup' ? 'flame' : p.title === 'Rozciąganie' ? 'activity' : 'snowflake', { size: 16 }),
   `${kind === 'warmup' ? 'Rozgrzewka' : p.title === 'Rozciąganie' ? 'Rozciąganie' : 'Schłodzenie'} · ${p.minutes} min`];
@@ -53,5 +54,5 @@ export function dayNoteCard(n, key) {
     return h('section', { class: 'dn', 'aria-label': n.label }, h('h3', {}, n.label), h('p', { class: 'muted' }, `${n.meta.split(' · ')[0]} · ${n.device}`),
       h('ol', { class: 'dn-phases' }, n.phases.map(p => h('li', {}, h('strong', {}, `${p.name} · ${p.minutes} min`), h('span', {}, p.text)))));
   }
-  return n.note ? h('section', { class: 'dn', 'aria-label': n.label }, h('h3', {}, n.label), h('p', {}, n.note)) : null;
+  return n.note ? h('section', { class: 'dn', 'aria-label': n.label }, h('h3', {}, n.label), h('p', {}, rich(n.note))) : null;
 }

@@ -5,6 +5,8 @@ import { h, clear, fmt, plural, add, numberOf } from '../ui/dom.js';
 import { stockAt, stockInfo, forecast, statusInfo, shoppingList, nextShopping, allItems, runway, INV_TYPES, lastOperation, undoOperation, stockSeries, usedBetween } from '../core/calc/inventory.js';
 import { shopKey, shopChecked, settingEvents } from '../core/calc/checks.js';
 import { areaChart } from '../ui/charts.js';
+import { checkInput } from '../ui/check.js';
+import { parts } from '../ui/text.js';
 import { randomId } from '../core/ids.js';
 import { icon } from '../ui/icons.js';
 import { sheet as dialog, statusBadge } from '../ui/components.js';
@@ -15,7 +17,7 @@ import { consumptionForDay } from '../core/calc/consumption.js';
 import { SRC, catalogById } from '../core/data.js';
 // Nazwy z Tabeli bezpieczeństwa — link „Przechowywanie” tylko przy identycznej nazwie (bez zgadywania powiązań)
 const SAFE = new Set(SRC.safety.rows.map(r => r.Produkt));
-import { addDays, dayShort, longDate, shortDate, diffDays } from '../core/dates.js';
+import { addDays, dayShort, headDate, longDate, shortDate, diffDays } from '../core/dates.js';
 import { resolveDay, inPlan, PLAN_START, PLAN_END } from '../core/resolver.js';
 import { region, holdFocus } from '../ui/patch.js';
 
@@ -117,7 +119,7 @@ export function renderZapasy(root, ctx) {
 
   // ---------- nagłówek
   add(root, h('header', { class: 'zp-head' }, h('h1', {}, 'Zapasy'),
-    h('div', { class: 'topline' }, h('span', { class: 'date' }, `${dayShort(today)} ${longDate(today)}`),
+    h('div', { class: 'topline' }, h('span', { class: 'date' }, headDate(today)),
       // M5 (audyt 10.11): poza planem bez fazy i rodzaju dnia (zużycie z planu = 0)
       day.outside ? h('span', { class: 'chip zp-outside' }, 'poza planem')
         : [h('span', { class: 'chip' }, `Faza ${day.phase ?? 0}`), h('span', { class: 'chip' }, day.dietVariant === 'T' ? 'dzień treningowy' : 'dzień nietreningowy')])), msg);
@@ -173,7 +175,7 @@ export function renderZapasy(root, ctx) {
   const dayFix = h('details', { class: 'daycard', ...keepOpen('dayfix') },
     h('summary', {}, icon('sliders-horizontal', { size: 18 }), h('span', {}, 'Korekta zużycia dnia'),
       h('span', { class: 'muted' }, 'zużycie liczone automatycznie z planu')),
-    h('p', { class: 'muted' }, `${dayShort(today)} ${longDate(today)} · ${day.dietVariant === 'T' ? 'dzień treningowy' : 'dzień nietreningowy'} · Faza ${day.phase ?? 0}. Użyj, gdy rzeczywiste zużycie różni się od planu o cały dzień.`),
+    h('p', { class: 'muted' }, `${headDate(today)} · ${day.dietVariant === 'T' ? 'dzień treningowy' : 'dzień nietreningowy'} · Faza ${day.phase ?? 0}. Użyj, gdy rzeczywiste zużycie różni się od planu o cały dzień.`),
     h('div', { class: 'row' },
       h('button', { onclick: () => save('inv.dayshift', { date: today, dir: 1 }, 'Cofnięto zużycie jednego dnia.') }, '+1 dzień (cofnij zużycie)'),
       h('button', { onclick: () => save('inv.dayshift', { date: today, dir: -1 }, 'Odliczono zużycie jednego dnia.') }, '−1 dzień (odlicz)')));
@@ -227,7 +229,7 @@ export function renderZapasy(root, ctx) {
       return h('article', { class: `inv-item st-${r.status}`, id: `zp-${it.id}` },
         h('div', { class: 'inv-head' },
           h('h3', {}, it.name),
-          statusBadge(r.status, r.info.label, { class: `pill pill-${r.status} sb sb-${r.status}`, title: r.info.badge })),
+          statusBadge(r.status, r.info.label, { class: `pill pill-${r.status} sb sb-${r.status}` })),
         h('p', { class: 'inv-sum' },
           h('span', { class: 'tag' }, it.category === 'Suplementy' ? 'SUPLEMENT' : it.shelfLife === 'short' ? 'ŚWIEŻE (≤7D)' : 'TRWAŁE (>7D)'),
           h('span', { class: 'inv-meta' },
@@ -279,7 +281,7 @@ export function renderZapasy(root, ctx) {
               areaChart(ser.map(p => `${dayShort(p.date)} ${shortDate(p.date)}`), [{ values: past }, { values: fut, cls: 'is-plan', fill: false }],
                 { title: `${it.name}: stan ${back ? `${shortDate(back.date)} ${fmt(back.qty, 1)} ${it.unit}, ` : ''}dziś ${fmt(r.st, 1)} ${it.unit}, prognoza ${shortDate(to)} ${fmt(ser[ser.length - 1].qty ?? 0, 1)} ${it.unit}`,
                   height: 96, mark: 13, fmt: v => `${fmt(v, 0)} ${it.unit}`, names: ['stan', 'prognoza'] })),
-            h('p', { class: 'muted small' }, `Zużycie wg planu: ostatnie 14 dni ${fmt(usedBetween(it.id, addDays(today, -13), today), 1)} ${it.unit} · następne 14 dni ${fmt(usedBetween(it.id, addDays(today, 1), to), 1)} ${it.unit}`,
+            h('p', { class: 'muted small' }, parts(`Zużycie wg planu: ostatnie 14 dni ${fmt(usedBetween(it.id, addDays(today, -13), today), 1)} ${it.unit} · następne 14 dni ${fmt(usedBetween(it.id, addDays(today, 1), to), 1)} ${it.unit}`),
               r.si?.shortSince ? ` · brak od ${dayShort(r.si.shortSince)} ${shortDate(r.si.shortSince)}` : r.fc?.runOut ? ` · skończy się ${dayShort(r.fc.runOut)} ${shortDate(r.fc.runOut)}` : ''));
         };
         return { box, fill };
@@ -381,7 +383,7 @@ export function renderZapasy(root, ctx) {
       field('Kategoria', select('cat', CATS.slice(1).concat(['Inne']).map(c => [c, c]), edit?.category)),
       field('Trwałość', select('shelf', [['short', 'Świeże (≤ 7 dni, alert < 2 dni)'], ['long', 'Trwałe (> 7 dni, alert < 7 dni)']], edit?.shelfLife)),
       field('Jednostka', select('unit', UNITS.map(u => [u, u]), edit?.unit)),
-      field('Zużycie dzienne', input('daily', { type: 'number', step: 'any', min: '0', placeholder: 'np. 5 lub 0.3', value: val(edit?.daily_v31) })),
+      field('Zużycie dzienne', input('daily', { type: 'number', step: 'any', min: '0', placeholder: 'np. 5 lub 0,3', value: val(edit?.daily_v31) })),
       !edit && field('Stan początkowy', input('stock', { type: 'number', step: 'any', min: '0', placeholder: 'puste = bez stanu' })),
       field('Opakowanie', input('pack', { type: 'number', step: 'any', min: '1', placeholder: 'np. 400 lub 500', value: val(edit?.packSize) })),
       field('Limit (opcjonalnie)', input('max', { type: 'number', step: 'any', min: '0', placeholder: 'brak', value: val(edit?.maxLimit) })),
@@ -435,7 +437,7 @@ export function renderZapasy(root, ctx) {
       const q = h('input', { type: 'number', inputmode: 'decimal', step: 'any', min: '0', value: String(x.toBuy), class: 'shop-q', 'aria-label': `Ilość do kupienia: ${x.name} (${x.unit})`,
         onchange: e => { const v = numberOf(e.target); if (Number.isFinite(v) && v > 0) qty.set(x.id, v); else { e.target.value = String(qty.get(x.id)); ctx.flash(`${x.name}: niepoprawna ilość — bez zmian.`, 'info'); } } });
       const li = h('li', {},
-        h('label', {}, h('input', { type: 'checkbox', checked: isOn(x.id), onchange: e => toggle(x, e.target.checked) }), h('span', { class: 'f-n' }, x.name)),
+        h('label', {}, checkInput(h('input', { type: 'checkbox', checked: isOn(x.id), onchange: e => toggle(x, e.target.checked) })), h('span', { class: 'f-n' }, x.name)),
         h('span', { class: 'f-q shop-qw' }, q, h('span', { class: 'muted' }, x.unit)),
         h('span', { class: 'muted block' }, `${x.packs} × ${fmt(x.packSize)} ${x.unit} · na ${x.targetDays} dni · masz ${fmt(x.current, 1)} ${x.unit}${x.overLimit ? ' · przekracza limit' : ''}`));
       rowsEl.set(x.id, li);

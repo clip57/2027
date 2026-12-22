@@ -1,10 +1,12 @@
 // Moduł Meal Prep (Etap 4): procedury z MEAL_PREP z ilościami wyliczonymi dla aktywnej fazy i wariantu dnia (D-003),
 // progami z D-013, odhaczaniem kroków i zapisem testów kalibracyjnych. Fragmenty z wynikami badań: pakiet prywatny (D-035).
 import { h, clear, fmt, add, plural } from '../ui/dom.js';
+import { parts, plain, ratio } from '../ui/text.js';
+import { checkInput } from '../ui/check.js';
 import { progressRing, timerChip } from '../ui/components.js';
 import { SRC, plan, catalogById } from '../core/data.js';
 import { resolveDay, PLAN_START, DIET_START } from '../core/resolver.js';
-import { longDate, addDays, dayShort, shortDate } from '../core/dates.js';
+import { addDays, dayShort, headDate, longDate, shortDate } from '../core/dates.js';
 import { coverage } from '../core/calc/inventory.js';
 import { icon } from '../ui/icons.js';
 import { swipeRow } from '../ui/gestures.js';
@@ -47,6 +49,8 @@ const timerMin = text => { const m = text.match(/(\d+)(?:–(\d+))?\s*min/); ret
 const EVE = 0;
 const ORDER = [...SRC.mealprep.phases.keys()].filter(i => i !== EVE && SRC.mealprep.phases[i].cards.some(Boolean))
   .concat(EVE, [...SRC.mealprep.phases.keys()].filter(i => i !== EVE && !SRC.mealprep.phases[i].cards.some(Boolean)));
+// D-124: ikona karty z zestawu Lucide wg identyfikatora (emoji w `mealprep.json` bez zmian — tylko sposób wyświetlania)
+const CARD_IC = { k1: 'leaf', k2: 'moon', k3: 'zap', k4: 'soup', k5: 'wheat', k6: 'cup-soda', k7: 'coffee', k8: 'leafy-green', k9: 'drumstick', k10: 'cooking-pot', k11: 'salad' };
 const dietLabel = v => (v === 'T' ? 'dzień treningowy' : 'dzień nietreningowy');
 
 let prepPos = null;   // D-114: bieżący krok trybu gotowania { date, key }
@@ -59,8 +63,8 @@ export function renderMealPrep(root, ctx) {
   const phase = r.phase ?? 0, variant = r.dietVariant;
   const tomorrow = addDays(date, 1), rt = resolveDay(tomorrow);
   const pack = store?.state?.privatePack || null;
-  const T = t => resolveText(t, phase, variant, pack);
-  const TN = t => resolveText(t, rt.phase ?? 0, rt.dietVariant, pack);   // karty wieczorne — na jutro
+  const T = t => plain(resolveText(t, phase, variant, pack));
+  const TN = t => plain(resolveText(t, rt.phase ?? 0, rt.dietVariant, pack));   // karty wieczorne — na jutro
   const msg = h('div', { role: 'status', 'aria-live': 'polite' });
   const done = store?.state?.prep || {};
 
@@ -91,11 +95,11 @@ export function renderMealPrep(root, ctx) {
     nextBox.replaceChildren(nx
       ? h('div', {}, h('p', { class: 'eyebrow' }, `Następny krok · ${nx.card.title}${nx.card.time ? ` · ${nx.card.time}` : ''}`),
           h('p', { class: 'mp-next-t' }, textOf(nx.card, nx.text)), h('a', { class: 'btn', href: `#mp-${nx.card.id}` }, 'Przejdź do karty'))
-      : h('p', { class: 'mp-next-t' }, `✓ Wszystkie kroki ${date === today ? 'na dziś' : 'tego dnia'} wykonane`));
+      : h('p', { class: 'mp-next-t' }, icon('circle-check', { size: 20, cls: 'mk mk-ok' }), ` Wszystkie kroki ${date === today ? 'na dziś' : 'tego dnia'} wykonane`));
     for (const [id, el] of Object.entries(cardBars)) {
       const st = stepsOf(byId[id]), k = st.filter(x => state[x.key]).length;
       el.fill.style.width = `${st.length ? (k / st.length) * 100 : 0}%`;
-      el.text.textContent = `${k}/${st.length}`;
+      el.text.textContent = ratio(k, st.length);
       el.card.classList.toggle('is-complete', st.length > 0 && k === st.length);
     }
   };
@@ -164,7 +168,7 @@ export function renderMealPrep(root, ctx) {
   add(root, msg,
     h('section', { class: 'hero-tr' },
       h('div', { class: 'hero-tr-main' },
-        h('p', { class: 'eyebrow' }, `${longDate(date)} · Faza ${phase} · ${dietLabel(variant)}`),
+        h('p', { class: 'eyebrow' }, parts(`${headDate(date)} · Faza ${phase} · ${dietLabel(variant)}`)),
         h('h1', {}, 'Meal Prep'),
         h('p', { class: 'muted' }, `Ilości wyliczone z jadłospisu na ${date === today ? 'dziś' : `${dayShort(date)} ${shortDate(date)}`}; karty wieczorne (21:45–21:55) — z jadłospisu na jutro.`),
         h('div', { class: 'row daynav mp-daynav' },
@@ -196,7 +200,7 @@ export function renderMealPrep(root, ctx) {
       if (!c) continue;
       const fill = h('span', { class: 'prog-fill' }), text = h('span', { class: 'mp-count' });
       const card = h('article', { class: 'prep-card', id: `mp-${c.id}` },
-        h('div', { class: 'prep-head' }, h('span', { class: 'prep-ico' }, c.icon), h('h3', {}, c.title),
+        h('div', { class: 'prep-head' }, h('span', { class: 'prep-ico', 'aria-hidden': 'true' }, icon(CARD_IC[c.id] || 'chef-hat', { size: 20 })), h('h3', {}, c.title),
           c.time && h('span', { class: 'chip' }, c.time), text),
         cardProds(c).some(k => shortIds.has(k)) && h('p', { class: 'mp-short' }, icon('triangle-alert', { size: 14 }),
           `Brak na jutro: ${cardProds(c).filter(k => shortIds.has(k)).map(k => catalogById[k].name).join(', ')}`),
@@ -207,8 +211,8 @@ export function renderMealPrep(root, ctx) {
               const pk = prepKey(c.id, bi, i), key = prepKeyText(date, pk);
               const mins = timerMin(it);
               return h('li', {},
-                h('label', {}, h('input', { type: 'checkbox', checked: !!state[key], disabled: !store,
-                  onchange: e => toggle(pk.card, pk.idx, e.target.checked) }), h('span', {}, textOf(c, it))),
+                h('label', {}, checkInput(h('input', { type: 'checkbox', checked: !!state[key], disabled: !store,
+                  onchange: e => toggle(pk.card, pk.idx, e.target.checked) })), h('span', {}, textOf(c, it))),
                 mins ? timerChip(`mp|${key}`, mins, c.title, ctx.flash) : null);
             }));
           }

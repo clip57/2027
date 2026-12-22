@@ -2,6 +2,7 @@
 // dziennik serii (wykonana, ciężar, powtórzenia, RIR) zapisywany trwale zdarzeniami train.set (D-008),
 // mapa mięśni z free-exercise-db (domena publiczna).
 import { h, clear, add, fmt, plural, numberOf } from '../ui/dom.js';
+import { kgReps, parts, rich } from '../ui/text.js';
 import { checkBtn } from '../ui/check.js';
 import { progressRing, segmented, section, statGrid, stat, sheet } from '../ui/components.js';
 import { unlockAudio, timersChanged } from '../ui/signal.js';
@@ -13,7 +14,7 @@ import { sessions, weekly, muscleSets, exerciseHistory, records, streakWeeks, we
 import { bodyMap, MUSCLE_PL } from '../ui/bodymap.js';
 import { SRC } from '../core/data.js';
 import { resolveDay, dayPlan, PLAN_START, PLAN_END, TRAIN_START } from '../core/resolver.js';
-import { addDays, weekday, longDate, shortDate } from '../core/dates.js';
+import { addDays, headDate, listDate, weekday, longDate, shortDate } from '../core/dates.js';
 import muscles from '../data/muscles.json' with { type: 'json' };
 import { region, swap } from '../ui/patch.js';
 import { sheetBody, phaseList, phaseLabel, dayNoteCard } from './trening_sheets.js';
@@ -111,7 +112,7 @@ function sessionTimer(store, date, ctx, msg) {
 // i kasował wartość), komunikat i przywrócenie poprzedniej wartości
 function badNum(el, prev, msg) {
   el.value = prev ?? '';
-  clear(msg).append(h('div', { class: 'banner err', role: 'alert' }, 'Nie odczytano liczby — wpisz ją z kropką albo przecinkiem jeszcze raz (np. 62.5). Poprzednia wartość bez zmian.'));
+  clear(msg).append(h('div', { class: 'banner err', role: 'alert' }, 'Nie odczytano liczby — wpisz ją jeszcze raz (np. 62,5). Poprzednia wartość bez zmian.'));
 }
 const sheetDialog = sheet;   // wspólny arkusz: nazwa dostępna, usunięcie po Esc (B3)
 
@@ -129,7 +130,7 @@ function techniqueDialog(name) {
       h('p', { class: 'muted small' }, `Mięśnie: free-exercise-db (domena publiczna), rekord „${m.src_name}”${m.match === 'closest' ? ' — najbliższy odpowiednik w zbiorze' : ''}.`)),
     i.s && h('p', {}, h('strong', {}, 'Ustawienie: '), i.s),
     i.c?.length && [h('h3', {}, 'Kluczowe punkty'), h('ul', { class: 'tech-list' }, i.c.map(x => h('li', {}, x)))],
-    i.r && h('p', {}, h('strong', {}, 'Zakres ruchu: '), i.r),
+    i.r && h('p', {}, h('strong', {}, 'Zakres ruchu: '), rich(i.r)),
     i.e?.length && [h('h3', {}, 'Najczęstsze błędy'), h('ul', { class: 'tech-list err' }, i.e.map(x => h('li', {}, x)))],
     i.m && h('p', { class: 'muted' }, h('strong', {}, 'Ruch: '), i.m),
     i.vid?.length && [h('h3', {}, 'Wideo'), h('ul', { class: 'tech-list' }, i.vid.map(([id, who, title]) =>
@@ -218,7 +219,7 @@ function renderSession(root, ctx) {
   // „Ostatnio” = wyniki z dni wcześniejszych niż ten dzień — zapisy tego dnia ich nie zmieniają, więc liczone raz na widok (P2)
   const lastMemo = new Map();
   const lastOf = exId => { if (!lastMemo.has(exId)) lastMemo.set(exId, lastResult(log, exId, date)); return lastMemo.get(exId); };
-  const lastLine = e => { const l = lastOf(e.id); return l ? ` · ostatnio ${l.sets.map(x => `${x.kg ?? '–'} kg × ${x.reps ?? '–'}`).join(', ')}` : ''; };
+  const lastLine = e => { const l = lastOf(e.id); return l ? ` · ostatnio ${l.sets.map(kgReps).join(' · ')}` : ''; };
 
   // --- przełączanie tygodni (U4; w granicach planu, ← → na komputerze) i pasek dni z nazwami sesji
   const wk = n => `#/trening?d=${addDays(date, 7 * n)}`;
@@ -245,7 +246,7 @@ function renderSession(root, ctx) {
   // --- nagłówek sesji
   const hero = region(() => h('section', { class: 'hero-tr' },
     h('div', { class: 'hero-tr-main' },
-      h('p', { class: 'eyebrow' }, `${r.dayName}, ${longDate(date)}${r.outside ? '' : ` · Faza ${phase}`}`),
+      h('p', { class: 'eyebrow' }, parts(`${headDate(date)}${r.outside ? '' : ` · Faza ${phase}`}`)),
       h('h1', {}, r.sessionLabel),
       r.note && h('p', {}, r.note),
       total > 0 && h('p', { class: 'muted' }, `${exercises.filter((_, i) => plan[i].n > 0).length} ćwiczeń · ${total} ${serie(total)}`),
@@ -336,8 +337,8 @@ function renderSession(root, ctx) {
             h('span', { class: 'kpi' }, h('b', {}, rir), 'RIR'), h('span', { class: 'kpi' }, h('b', {}, pause), 'przerwa')),
           rom && h('p', { class: 'ex-note' }, `Zakres: ${rom.range} · progresja: ${rom.prog}`),
           e.note_html && h('p', { class: 'ex-note' }, strip(e.note_html)),
-          last && h('p', { class: 'ex-last' }, `Ostatnio (${last.date.slice(8)}.${last.date.slice(5, 7)}): `,
-            last.sets.map(x => `${x.kg ?? '–'} kg × ${x.reps ?? '–'}`).join(' · ')),
+          last && h('p', { class: 'ex-last' }, `Ostatnio (${listDate(last.date)}): `,
+            last.sets.map(kgReps).join(' · ')),
           exProgress(e.name),
           h('button', { class: 'ex-tech', onclick: () => techniqueDialog(e.name) }, 'Technika i mięśnie')),
         M[e.name] && h('button', { class: 'ex-map', onclick: () => techniqueDialog(e.name), 'aria-label': `Mapa mięśni: ${e.name}` }, bodyMap(M[e.name], { size: 'sm' }))),
@@ -354,9 +355,9 @@ function renderSession(root, ctx) {
     const best = hist.reduce((a, x) => (x.bestE1rm > a.bestE1rm ? x : a), hist[0]);
     return h('div', { class: `ex-prog${pr ? ' is-pr' : ''}`, style: { '--dc': 'var(--train)' } },
       hist.length > 1 && sparkline(hist.map(x => x.bestE1rm), { kind: 'line', w: 96, h: 28,
-        label: `Szacowany 1RM w ostatnich ${hist.length} sesjach: ${hist.map(x => `${x.date.slice(8)}.${x.date.slice(5, 7)} ${fmt(x.bestE1rm, 1)} kg`).join(', ')}` }),
+        label: `Szacowany 1RM w ostatnich ${hist.length} sesjach: ${hist.map(x => `${shortDate(x.date)} ${fmt(x.bestE1rm, 1)} kg`).join(', ')}` }),
       h('span', { class: 'ex-prog-t' }, pr ? [icon('sparkles', { size: 14 }), `Rekord: szac. 1RM ${fmt(today.bestE1rm, 1)} kg (było ${fmt(prevBest, 1)} kg)`]
-        : `Szac. 1RM: ${today ? `dziś ${fmt(today.bestE1rm, 1)} kg · ` : ''}najlepszy ${fmt(best.bestE1rm, 1)} kg (${best.date.slice(8)}.${best.date.slice(5, 7)})`));
+        : h('span', {}, 'Szac. 1RM: ', parts(`${today ? `dziś ${fmt(today.bestE1rm, 1)} kg · ` : ''}najlepszy ${fmt(best.bestE1rm, 1)} kg`), ' ', h('span', { class: 'nw' }, `(${listDate(best.date)})`))));
   }
   function progressOnly(exId) {
     const a = arts.get(exId); if (!a) return;
@@ -415,12 +416,12 @@ function renderStats(root, ctx) {
       (() => { const ns = all.reduce((a, s) => a + s.sets, 0);
         return stat('Objętość', `${fmt(Math.round(vol))} kg`, `${fmt(ns)} ${plural(ns, 'seria', 'serie', 'serii')} · ${fmt(all.reduce((a, s) => a + s.reps, 0))} powt.`); })(),
       stat('Rekordy', String(recs.filter(r => r.e1rm).length), 'ćwiczeń z szacowanym 1RM')),
-    section('st-vol', 'Objętość tygodniowa (kg × powt.)', wk.some(w => w.volume > 0)
+    h('div', { class: 'st-duo' }, section('st-vol', 'Objętość tygodniowa (kg × powt.)', wk.some(w => w.volume > 0)
       ? barChart(wk.map(w => ({ label: wkLabel(w), value: w.volume, hl: w.week === weekStart(today) })), { title: 'Objętość tygodniowa', unit: ' kg', fmt: v => fmt(Math.round(v)) })
       : h('p', { class: 'muted st-empty' }, 'Brak serii z ciężarem i powtórzeniami — wykres pojawi się po wpisaniu kg i powtórzeń.')),
     section('st-time', 'Czas treningów tygodniowo (min)', wk.some(w => w.minutes > 0)
       ? barChart(wk.map(w => ({ label: wkLabel(w), value: w.minutes, hl: w.week === weekStart(today) })), { title: 'Czas tygodniowo', unit: ' min' })
-      : h('p', { class: 'muted st-empty' }, 'Brak zapisanego czasu treningów — zapisz go stoperem albo wpisz ręcznie w widoku Trening.')),
+      : h('p', { class: 'muted st-empty' }, 'Brak zapisanego czasu treningów — zapisz go stoperem albo wpisz ręcznie w widoku Trening.'))),
     section('st-mus', 'Serie na grupę mięśni',
       h('div', { class: 'controls' }, segmented('Okres', [{ value: '7', label: '7 dni' }, { value: '28', label: '28 dni' }], range, r => go({ r }))),
       msSorted.length === 0 ? h('p', { class: 'muted' }, 'Brak serii w tym okresie.') : h('div', { class: 'mus-grid' },
@@ -431,22 +432,22 @@ function renderStats(root, ctx) {
       h('p', { class: 'muted small' }, 'Mięsień główny ćwiczenia = 1 seria, pomocniczy = 0,5 serii. Mapa: najczęściej trenowane (pełny kolor) i pozostałe.')),
     names.length > 0 && section('st-ex', 'Postęp ćwiczenia',
       h('label', { class: 'field' }, h('span', {}, 'Ćwiczenie'), h('select', { onchange: e => go({ ex: e.target.value }) }, names.map(n => h('option', { value: n, selected: n === exName }, n)))),
-      hist.filter(x => x.bestE1rm).length >= 2 ? [h('p', { class: 'eyebrow' }, 'Szacowany 1RM (Epley)'), lineChart(hist.filter(x => x.bestE1rm).map(x => ({ label: shortDate(x.date), value: x.bestE1rm })), { title: 'Szacowany 1RM', unit: ' kg', fmt: v => fmt(v, 1) }),
-        h('p', { class: 'eyebrow' }, 'Najcięższa seria (kg)'), lineChart(hist.filter(x => x.topKg).map(x => ({ label: shortDate(x.date), value: x.topKg })), { title: 'Najcięższa seria', unit: ' kg', fmt: v => fmt(v, 1) })]
+      hist.filter(x => x.bestE1rm).length >= 2 ? h('div', { class: 'st-duo' }, h('div', {}, h('p', { class: 'eyebrow' }, 'Szacowany 1RM (Epley)'), lineChart(hist.filter(x => x.bestE1rm).map(x => ({ label: shortDate(x.date), value: x.bestE1rm })), { title: 'Szacowany 1RM', unit: ' kg', fmt: v => fmt(v, 1) })),
+        h('div', {}, h('p', { class: 'eyebrow' }, 'Najcięższa seria (kg)'), lineChart(hist.filter(x => x.topKg).map(x => ({ label: shortDate(x.date), value: x.topKg })), { title: 'Najcięższa seria', unit: ' kg', fmt: v => fmt(v, 1) })))
         : h('p', { class: 'muted' }, hist.some(x => x.bestE1rm)
           ? `Jedna sesja z wynikiem (szacowany 1RM ${fmt(hist.find(x => x.bestE1rm).bestE1rm, 1)} kg). Wykres postępu pojawi się po drugiej sesji.`
           : 'Wpisz ciężar i powtórzenia, aby zobaczyć wykres postępu.'),
       h('div', { class: 'scroll-x' }, h('table', { class: 'data' },
         h('thead', {}, h('tr', {}, ['Data', 'Serie', 'Najlepsza seria', '1RM', 'Objętość'].map(x => h('th', {}, x)))),
         h('tbody', {}, hist.slice().reverse().map(x => h('tr', {}, h('td', {}, shortDate(x.date)), h('td', {}, String(x.sets)),
-          h('td', {}, x.bestSet?.kg ? `${fmt(x.bestSet.kg, 1)} kg × ${x.bestSet.reps ?? '–'}` : '—'), h('td', {}, x.bestE1rm ? `${fmt(x.bestE1rm, 1)} kg` : '—'),
-          h('td', {}, x.volume ? `${fmt(x.volume)} kg` : '—'))))))),
+          h('td', { class: 'nw' }, x.bestSet?.kg ? kgReps(x.bestSet) : '—'), h('td', { class: 'nw' }, x.bestE1rm ? `${fmt(x.bestE1rm, 1)} kg` : '—'),
+          h('td', { class: 'nw' }, x.volume ? `${fmt(x.volume)} kg` : '—'))))))),
     recs.length > 0 && section('st-pr', 'Rekordy osobiste',
       h('div', { class: 'scroll-x' }, h('table', { class: 'data' },
         h('thead', {}, h('tr', {}, ['Ćwiczenie', '1RM (szac.)', 'Maks. ciężar', 'Maks. powt.', 'Najlepsza seria (objętość)'].map(x => h('th', {}, x)))),
         h('tbody', {}, recs.map(r => h('tr', {}, h('td', {}, r.name),
-          h('td', {}, r.e1rm ? `${fmt(r.e1rm.value, 1)} kg` : '—'), h('td', {}, r.kg ? `${fmt(r.kg.value, 1)} kg` : '—'),
-          h('td', {}, r.reps ? String(r.reps.value) : '—'), h('td', {}, r.volume ? `${fmt(r.volume.value)} kg (${r.volume.kg} × ${r.volume.reps})` : '—'))))))));
+          h('td', { class: 'nw' }, r.e1rm ? `${fmt(r.e1rm.value, 1)} kg` : '—'), h('td', { class: 'nw' }, r.kg ? `${fmt(r.kg.value, 1)} kg` : '—'),
+          h('td', {}, r.reps ? String(r.reps.value) : '—'), h('td', {}, r.volume ? [h('span', { class: 'nw' }, `${fmt(r.volume.value)} kg`), ' ', h('span', { class: 'nw' }, `(${kgReps(r.volume)})`)] : '—'))))))));
 }
 
 // ---------------- Historia sesji ----------------
@@ -455,7 +456,7 @@ function renderHistory(root, ctx) {
   const all = sessions(store?.state?.train || {}, store?.state?.trainSessions || {}, store?.state?.trainDetails || {}).reverse();
   add(root, all.length === 0 ? h('div', { class: 'panel' }, h('p', {}, 'Brak zapisanych treningów.')) :
     h('div', { class: 'hist-list' }, all.map(s => h('a', { class: 'hist-item', href: `#/trening?d=${s.date}` },
-      h('div', { class: 'hist-h' }, h('strong', {}, `${dayPlan(s.date).sessionName} · ${shortDate(s.date)}`),
+      h('div', { class: 'hist-h' }, h('strong', {}, `${dayPlan(s.date).sessionName} · ${listDate(s.date)}`),
         h('span', { class: 'muted' }, s.minutes ? `${s.minutes} min` : 'czas nie zapisany')),
       h('p', { class: 'hist-k' }, h('span', {}, `${s.sets} ${plural(s.sets, 'seria', 'serie', 'serii')}`), h('span', {}, `${fmt(Math.round(s.volume))} kg`), h('span', {}, `${fmt(s.reps)} powt.`),
         s.optional > 0 && h('span', { class: 'opt-tag' }, `${s.optional} ${plural(s.optional, 'opcjonalna', 'opcjonalne', 'opcjonalnych')}`)),

@@ -246,7 +246,7 @@ const workSlot = (date, s) => !!WORK && date >= WORK.from && weekday(date) <= 5 
 function ownTime(s, mpw, date) {
   const list = mpw.filter(b => !isRev(b) && overlaps(b.godz, s.from, s.to));
   if (!list.length) return workSlot(date, s) ? { title: 'Praca', desc: '', cfa: [], own: true, work: true } : { title: 'Czas własny', desc: '', cfa: [], own: true };
-  return { title: 'Nauka MPW', desc: `${list.length === 1 ? 'Blok' : 'Bloki'} ${list.map(b => `${b.blok} ${b.godz}`).join(', ')} — w karcie „Nauka MPW”`, cfa: [] };
+  return { title: 'Nauka MPW', domain: 'mpw', desc: `${list.length === 1 ? 'Blok' : 'Bloki'} ${list.map(b => `${b.blok} ${b.godz}`).join(', ')} — w karcie „Nauka MPW”`, cfa: [] };
 }
 
 export function mealsFor(variant, phase) {
@@ -309,7 +309,7 @@ export function resolveDay(date) {
         Object.assign(out, { title: `Mock CFA — sesja ${letter[1]}`, desc: first ? '' : `Kontynuacja sesji (${bl[0].godz})`, cfa: first ? bl : [] });
       }
       else if (bl.length) Object.assign(out, { title: cfaTitle(bl[0].blok), cfa: bl });
-      else if (pb) Object.assign(out, { title: `MPW blok ${pb.blok}`, desc: pb.temat, cfa: [], mpw: pb });   // D-096: P1–P7 w slotach A–G; D-097: czwartek
+      else if (pb) Object.assign(out, { title: `MPW blok ${pb.blok}`, domain: 'mpw', desc: pb.temat, cfa: [], mpw: pb });   // D-096: P1–P7 w slotach A–G; D-097: czwartek
       else if (thesis.some(b => b.godz.startsWith(s.from))) Object.assign(out, thesisSlot(thesis.find(b => b.godz.startsWith(s.from)).godz));   // D-123
       else if (s.mpwSlot) Object.assign(out, ownTime(s, mpwAll, date));
       else if (inBlock) Object.assign(out, { title: wb.title, desc: wb.desc, cfa: [], block: wb.kind });
@@ -350,7 +350,7 @@ export function resolveDay(date) {
       doses: doses.filter(d => d.time >= from && d.time < to), extra: true, decision: 'D-120' };
     const add = plan === 'cfa'
       ? { ...base, id: `slot.cfa.${letter}.${from.replace(":", "")}`, title: cfaTitle(letter), desc: '', cfa: [b] }
-      : { ...base, id: `slot.mpw.${letter}.${from.replace(":", "")}`, title: 'Nauka MPW', desc: `Blok ${letter} ${b.godz} — w karcie „Nauka MPW”`, cfa: [], mpw: b };
+      : { ...base, id: `slot.mpw.${letter}.${from.replace(":", "")}`, title: 'Nauka MPW', domain: 'mpw', desc: `Blok ${letter} ${b.godz} — w karcie „Nauka MPW”`, cfa: [], mpw: b };
     slots.splice(at < 0 ? slots.length : at, 0, add);
   }
   // D-123: blok pracy dyplomowej bez slotu nauki w swoich godzinach (21:00) — własny slot przed pierwszym slotem od godziny bloku

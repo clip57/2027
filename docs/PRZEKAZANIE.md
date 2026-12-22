@@ -74,6 +74,13 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 - Praca dyplomowa (decyzje 19–20.12.2026): 21.03, 10, 11, 17, 18.04 i 05.06 08:00–11:03, po egzaminie CFA weekendy bez studiów do 15.08 08:00–15:23 (z 06.06; bez 20.12) i dni robocze 14.05–13.08 po 3 bloki (`week.thesis`; bez 21.06 — obrona pracy dyplomowej); od 20.12.2026 razem 99 dni, 350 h 41 min; CSV — `node tools/export_thesis_csv.mjs <katalog poza repo>`. 20.03 — trening bez zmian (decyzja użytkownika).
 - Po zmianie planów: pakiet prywatny (`private_pack_lib.py`, `UPGRADE`) — bez zmian (plany nauki nie są w pakiecie).
 
+## 3g. Kierunek „Horyzont” (D-124, 22.12.2026)
+- Audyt graficzny i prototyp — prywatne artefakty rozmowy z użytkownikiem (nie w repozytorium). Decyzje, dwanaście poprawek etapu 0 i plan etapów 1–5: `docs/RAPORT_D124.md`.
+- Etap 0 i D-123 są na gałęzi roboczej, bez publikacji. **D-123 bez etapu 0** można opublikować osobno: commit `1764989`.
+- Etapy 1–5 zmieniają cały wygląd: zaczynaj po akceptacji prototypu przez użytkownika, etapami, z przełącznikiem w Ustawieniach (obecny wygląd / Horyzont).
+  Od 20.02.2027 do egzaminu MPW (20.03.2027) bez zmian układu.
+- Szczegóły planów (strony, zadania, serie, powtórzenia, przerwy, RIR) mają zostać w nowym wyglądzie w całości — uwaga użytkownika do pierwszego prototypu.
+
 ## 4. Otwarte sprawy — stan 1.11.2026 (po D-113)
 **Rozstrzygnięte 25.10.2026 (D-111):** D1 — na razie bez zmian (popołudnie od 16.11 jak dotąd; wrócić przed 16.11); założenia D-103 §5 —
 obowiązują; blok J w niedziele i czwartki — bez zmian; kolano — usunięte z dziennika sesji; G-20 i D-031 — zamknięte; skrypt fontu,

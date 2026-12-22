@@ -1,6 +1,7 @@
 // Moduł Dieta (Etap 3, Faza 5): jadłospis wg fazy i wariantu dnia, wartości 1:1 z PDF (D-007).
 // Faza 5 (D-071): następny posiłek z godzin planu dnia, nawigacja po posiłkach, stan składników z modułu Zapasy.
-import { h, add, fmt } from '../ui/dom.js';
+import { h, add, fmt, pct } from '../ui/dom.js';
+import { macroText, plain } from '../ui/text.js';
 import { segmented } from '../ui/components.js';
 import { donut } from '../ui/charts.js';
 import { icon } from '../ui/icons.js';
@@ -8,20 +9,20 @@ import { dietSummary, phaseDiff, mealTimes, nextMeal } from '../core/calc/diet.j
 import { stockAt, forecast, statusInfo } from '../core/calc/inventory.js';
 import { resolveDay, phaseFor, TRAIN_START, PLAN_START, PLAN_END } from '../core/resolver.js';
 import { catalogById, SRC } from '../core/data.js';
-import { longDate, shortDate, dayShort } from '../core/dates.js';
+import { headDate, listDate, longDate, shortDate } from '../core/dates.js';
 
 // Początek faz z `phases.json` (obecnie Faza 0 od 18.10.2026, Faza 1 od 12.11, Faza 2 od 11.12 — D-103, D-103c)
 const fromOf = p => SRC.phases.phases.find(x => x.phase === p).from;
 const PHASES = [0, 1, 2].map(value => ({ value, label: `Faza ${value}`, hint: `od ${shortDate(value === 0 ? TRAIN_START : fromOf(value))}` }));
 // Etykieta z PDF bywa samą liczbą (gramy) — dodajemy jednostkę, nie zmieniając wartości.
-const qty = label => (/^[\d,]+$/.test(label.trim()) ? `${label.trim()} g` : label);
+const qty = label => plain(label.trim().replace(/^([\d,.]+)(?= \(|$)/, '$1 g'));
 // D1 (audyt 31.10): podpowiedź bez dni tygodnia — dni treningowe wynikają z kalendarza planu (wyjątki, święta, przerwy), nie z weekday
 const VARIANTS = [{ value: 'T', label: 'Dzień treningowy', hint: 'dni z treningiem' }, { value: 'NT', label: 'Dzień nietreningowy', hint: 'dni bez treningu' }];
 
 // Makroskładniki jako jedna zwarta linia (zamiast czterech plakietek na każdą pozycję).
 const macroLine = (m, unit = 'g') => h('span', { class: 'dt-mac' },
   h('span', { class: 'dt-k' }, `${fmt(m.kcal, 1)} kcal`),
-  h('span', { class: 'm-p' }, `B ${fmt(m.p, 1)}`), h('span', { class: 'm-c' }, `W ${fmt(m.c, 1)}`), h('span', { class: 'm-f' }, `T ${fmt(m.f, 1)}${unit}`));
+  h('span', { class: 'm-p' }, `B ${fmt(m.p, 1)}`), h('span', { class: 'm-c' }, `W ${fmt(m.c, 1)}`), h('span', { class: 'm-f' }, `T ${fmt(m.f, 1)} ${unit}`));
 
 // Udział makroskładników w kcal posiłku (4/4/9) — pasek wyłącznie z danych planu.
 function macroBar(t) {
@@ -68,7 +69,7 @@ export function renderDieta(root, ctx) {
   };
   const alertOf = prod => { const x = stockOf(prod); return x && (x.info.code === 'CRITICAL' || x.info.code === 'WARNING') ? x : null; };
   const critOf = prod => { const x = alertOf(prod); return x?.info.code === 'CRITICAL' ? x : null; };   // przy produkcie — tylko pilne
-  const stockText = x => (x.q <= 0 ? 'brak w zapasach' : x.fc?.lastCovered ? `zapas do ${dayShort(x.fc.lastCovered)} ${shortDate(x.fc.lastCovered)}` : 'zapas < 1 dnia');
+  const stockText = x => (x.q <= 0 ? 'brak w zapasach' : x.fc?.lastCovered ? `zapas do ${listDate(x.fc.lastCovered)}` : 'zapas < 1 dnia');
   const alerts = [...new Map(s.meals.flatMap(m => m.items).filter(i => alertOf(i.prod)).map(i => [i.prod, { prod: i.prod, name: catalogById[i.prod].name, x: alertOf(i.prod) }])).values()]
     .sort((a, b) => (a.x.fc?.days ?? 0) - (b.x.fc?.days ?? 0));
 
@@ -76,14 +77,14 @@ export function renderDieta(root, ctx) {
     h('header', { class: 'dt-head' },
       h('h1', {}, 'Dieta'),
       h('div', { class: 'topline' }, h('span', { class: 'date' }, s.header),
-        isToday ? h('span', { class: 'chip' }, `obowiązuje dziś · ${longDate(ctx.today)}`)
-          : forRef ? h('span', { class: 'chip dt-ref' }, `obowiązuje ${dayShort(ref)} ${longDate(ref)}`) : null,
+        isToday ? h('span', { class: 'chip' }, `obowiązuje dziś · ${listDate(ctx.today)}`)
+          : forRef ? h('span', { class: 'chip dt-ref' }, `obowiązuje ${headDate(ref)}`) : null,
         !isToday && !dayNow.outside && h('a', { class: 'chip dt-today', href: '#/dieta' }, icon('calendar', { size: 14 }), 'Pokaż plan na dziś')),
       !dRaw && dayNow.outside && h('p', { class: 'muted dt-nodiet dt-outside', role: 'note' }, ctx.today > PLAN_END
         ? `Dziś poza planem — plan zakończył się ${longDate(PLAN_END)}. Poniżej jadłospis wybrany przełącznikami.`
         : `Dziś poza planem — plan zaczyna się ${longDate(PLAN_START)}. Poniżej jadłospis wybrany przełącznikami.`),
       dRaw && !refDiet && h('p', { class: 'muted dt-nodiet', role: 'note' }, ref === dRaw
-        ? `${dayShort(ref)} ${longDate(ref)} — ${dayRef.outside ? 'dzień poza planem' : 'dzień bez diety'}; poniżej plan wybrany przełącznikami.`
+        ? `${headDate(ref)} — ${dayRef.outside ? 'dzień poza planem' : 'dzień bez diety'}; poniżej plan wybrany przełącznikami.`
         : 'Nieczytelna data w adresie — poniżej plan na dziś.')),
     h('div', { class: 'controls dt-controls' },
       segmented('Faza', PHASES, phase, v => go(v, variant)),
@@ -94,19 +95,19 @@ export function renderDieta(root, ctx) {
       h('div', { class: 'dt-kcal-row' }, h('div', { class: 'hero-kcal' }, h('strong', {}, String(s.total.kcal)), h('span', {}, 'kcal')),
         // F-DI2 (D-113): udział energii z makroskładników (B/W/T, %) — z planu (te same wartości co paski obok)
         donut([{ value: s.pct.p, cls: 'dn-p' }, { value: s.pct.c, cls: 'dn-c' }, { value: s.pct.f, cls: 'dn-f' }],
-          { label: `Udział energii: białko ${s.pct.p} %, węglowodany ${s.pct.c} %, tłuszcz ${s.pct.f} %`, size: 72, stroke: 9 })),
+          { label: `Udział energii: białko ${pct(s.pct.p, 1)}, węglowodany ${pct(s.pct.c, 1)}, tłuszcz ${pct(s.pct.f, 1)}`, size: 72, stroke: 9 })),
       h('div', { class: 'hero-macros' }, [
         ['p', 'Białko', s.total.p, s.pct.p], ['c', 'Węglowodany', s.total.c, s.pct.c], ['f', 'Tłuszcz', s.total.f, s.pct.f],
-      ].map(([k, label, g, pct]) => h('div', { class: `hm hm--${k}` },
+      ].map(([k, label, g, share]) => h('div', { class: `hm hm--${k}` },
         h('span', { class: 'hm-l' }, label),
-        h('span', { class: 'hm-v' }, `${g} g`),
-        h('span', { class: 'hm-bar' }, h('span', { class: 'hm-fill', style: { width: `${pct}%` } })),
-        h('span', { class: 'hm-p' }, `${pct} %`))))),
+        h('span', { class: 'hm-v' }, `${fmt(g, 1)} g`),
+        h('span', { class: 'hm-bar' }, h('span', { class: 'hm-fill', style: { width: `${share}%` } })),
+        h('span', { class: 'hm-p' }, pct(share, 1)))))),
     // Następny posiłek dnia (tylko plan obowiązujący dziś) — godzina z planu dnia, link do karty posiłku
     isToday && h('section', { class: 'dt-card dt-next', 'aria-labelledby': 'dt-next-h' },
       h('p', { class: 'eyebrow', id: 'dt-next-h' }, next ? 'Następny posiłek' : 'Posiłki na dziś'),
       next ? [h('p', { class: 'dt-next-t' }, h('time', {}, next.time), ` ${next.name}`),
-        h('p', { class: 'muted' }, `${next.total.kcal} kcal · B ${fmt(next.total.p, 1)} · W ${fmt(next.total.c, 1)} · T ${fmt(next.total.f, 1)} g`),
+        h('p', { class: 'muted' }, `${next.total.kcal} kcal · ${macroText(next.total)}`),
         h('a', { class: 'btn', href: `#dt-${next.id}` }, icon('chevron-down', { size: 18 }), 'Pokaż skład')]
         : h('p', { class: 'muted' }, 'Wszystkie posiłki z godziną są już za Tobą.')),
     // Składniki planu z pilnym lub średnim stanem w Zapasach (wymaga znanych stanów)
@@ -127,7 +128,7 @@ export function renderDieta(root, ctx) {
       h('summary', {},
         h('span', { class: 'meal-n' }, m.name, times[m.id] && h('time', { class: 'dt-time' }, times[m.id])),
         h('span', { class: 'meal-k' }, `${m.total.kcal} kcal`),
-        h('span', { class: 'meal-m' }, `B ${m.total.p} · W ${m.total.c} · T ${m.total.f} g`),
+        h('span', { class: 'meal-m' }, macroText(m.total)),
         macroBar(m.total)),
       h('ul', { class: 'food' }, m.items.map(i => {
         const a = critOf(i.prod);
@@ -143,7 +144,7 @@ export function renderDieta(root, ctx) {
           const other = [0, 1, 2].filter(p => p !== phase), rows = new Map();
           for (const p of other) for (const x of phaseDiff(variant, phase, p)) {
             if (!rows.has(x.name)) rows.set(x.name, {});
-            rows.get(x.name)[p] = `${x.from} → ${x.to} g`;
+            rows.get(x.name)[p] = (/\(/.test(x.from + x.to) ? `${qty(x.from)} → ${qty(x.to)}` : `${x.from} → ${x.to} g`).split(/ (?=[(→])/).flatMap((s, i) => [i ? ' ' : null, h('span', { class: 'nw' }, s)]);
           }
           return rows.size === 0 ? [h('tr', {}, h('td', { colspan: String(other.length + 1) }, 'Brak różnic'))]
             : [...rows.entries()].map(([name, v]) => h('tr', {}, h('td', {}, name), other.map(p => h('td', {}, v[p] || '—'))));

@@ -5,6 +5,7 @@
 // zapisu, zapisy w kolejce. Wartości podpowiadane (poprzednia seria dziś albo ta sama seria z ostatniej sesji) są szare i zapisują się
 // dopiero po potwierdzeniu: zmianie wartości albo „Seria wykonana” (jak w aplikacjach treningowych — potwierdzasz to, co widzisz).
 import { h, add, fmt, plural, numberOf } from '../ui/dom.js';
+import { kgReps } from '../ui/text.js';
 import { icon } from '../ui/icons.js';
 import { swipeRow } from '../ui/gestures.js';
 import { play } from '../ui/motion.js';
@@ -13,7 +14,7 @@ import { restNow, setRest, restLeft, restSignal } from '../ui/live.js';
 import { nextSet, sessions } from '../core/calc/training.js';
 import { resolveDay } from '../core/resolver.js';
 import { SRC } from '../core/data.js';
-import { longDate } from '../core/dates.js';
+import { headDate, listDate } from '../core/dates.js';
 
 const T = SRC.training;
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -31,7 +32,7 @@ export function renderFocus(root, ctx, kit) {
   const close = h('a', { class: 'fx-x', href: exit, 'aria-label': 'Zakończ tryb skupienia', onclick: () => flush() }, icon('x', { size: 22 }));
   if (!plan.length) {
     add(root, h('div', { class: 'fx fx-empty' }, h('header', { class: 'fx-top' }, close, h('div', { class: 'fx-title' }, h('h1', {}, 'Tryb skupienia'))),
-      h('p', { class: 'fx-msg' }, `${r.dayName}, ${longDate(date)}: ${r.sessionLabel} — brak serii do wykonania w trybie skupienia.`),
+      h('p', { class: 'fx-msg' }, `${headDate(date)}: ${r.sessionLabel} — brak serii do wykonania w trybie skupienia.`),
       h('a', { class: 'btn primary fx-wide', href: exit }, 'Wróć do treningu')));
     return;
   }
@@ -152,9 +153,9 @@ export function renderFocus(root, ctx, kit) {
     h('div', { class: 'fx-nums' }, num('kg', 'Ciężar · kg'), num('reps', 'Powtórzenia')),
     rir,
     (lastSame || prevToday) && h('p', { class: 'fx-last' },
-      prevToday?.kg != null || prevToday?.reps != null ? `Seria ${cur.set - 1} dziś: ${prevToday.kg ?? '–'} kg × ${prevToday.reps ?? '–'}` : '',
+      prevToday?.kg != null || prevToday?.reps != null ? `Seria ${cur.set - 1} dziś: ${kgReps(prevToday)}` : '',
       prevToday && lastSame ? ' · ' : '',
-      lastSame ? `ostatnio (${last.date.slice(8)}.${last.date.slice(5, 7)}): ${lastSame.kg ?? '–'} kg × ${lastSame.reps ?? '–'}` : ''),
+      lastSame ? `ostatnio (${listDate(last.date)}): ${kgReps(lastSame)}` : ''),
     v.done
       ? h('button', { class: 'fx-undo', onclick: undo }, icon('undo-2', { size: 18 }), h('span', {}, 'Cofnij — seria niewykonana'))
       : h('button', { class: 'primary fx-go', onclick: complete }, icon('check', { size: 22 }), h('span', {}, 'Seria wykonana')));

@@ -2,7 +2,8 @@
 // Jeden kod dla obu planów — różnice (dane, typy zdarzeń, recall, widok „Plan”) opisuje konfiguracja `P` w cfa.js / mpw.js.
 // Daty lokalne (naprawa błędu UTC z v1/v2).
 import { h, clear, fmt, plural, add } from '../ui/dom.js';
-import { checkBtn } from '../ui/check.js';
+import { checkBtn, checkInput } from '../ui/check.js';
+import { parts, ratio } from '../ui/text.js';
 import { segmented, progressRing, section, timerChip, sheet } from '../ui/components.js';
 import { segRing } from '../ui/rings.js';
 import { completionDates, tempo } from '../core/calc/tempo.js';
@@ -10,7 +11,7 @@ import { renderStudyFocus, taskDetails } from './study_focus.js';
 import { areaChart, heatmap } from '../ui/charts.js';
 import { cfaSourceLine, sourceText } from '../core/resolver.js';
 import { SRC } from '../core/data.js';
-import { addDays, diffDays, longDate, shortDate, dayShort, weekday, parse } from '../core/dates.js';
+import { addDays, diffDays, headDate, listDate, shortDate, dayShort, weekday, parse } from '../core/dates.js';
 import { previewEvents, apply } from '../core/sync/bundle.js';
 import { cfaErrorLogEvents } from '../core/migrate/cfa.js';
 import { sha256 } from '../core/hash.js';
@@ -31,6 +32,7 @@ const harmoPast = {};   // U-b: rozwinięcie minionych dni harmonogramu (pamię�
 export function renderStudy(root, ctx, P) {
   const { store, today } = ctx;
   const D = P.D, EXAM = P.exam, R = P.recall;
+  root.dataset.plan = P.id;   // D-124: barwa planu — w widokach MPW wspólne reguły nauki (--cfa) biorą --mpw
   const view = ctx.params.get('v') || 'dzien';
   const link = o => `#/${P.id}?${new URLSearchParams({ v: view, ...Object.fromEntries(ctx.params), ...o })}`;
   // Ten sam adres nie wywołuje hashchange (np. drugi wpis error logu z rzędu) — wtedy przerysowanie wprost
@@ -73,23 +75,24 @@ export function renderStudy(root, ctx, P) {
   const hero = region(() => { const doneCount = done.size, hoursDone = Math.round(doneCount * 53 / 60 * 10) / 10;
   return h('section', { class: `hero-tr hero-cfa hero-${P.id}` },
     h('div', { class: 'hero-tr-main' },
-      h('p', { class: 'eyebrow' }, P.eyebrow),
+      h('p', { class: 'eyebrow' }, parts(P.eyebrow)),
       h('h1', {}, toExam == null ? (toEnd >= 0 ? `${toEnd} ${plural(toEnd, 'dzień', 'dni', 'dni')} do końca planu` : 'Po planie')
         : toExam > 0 ? `${toExam} ${plural(toExam, 'dzień', 'dni', 'dni')} do egzaminu` : toExam === 0 ? 'Egzamin dziś' : 'Po egzaminie'),
-      h('p', { class: 'muted' }, `${doneCount} / ${D.bloki.length} bloków · ${fmt(hoursDone, 1)} / ${fmt(D.stat.godziny, 2)} h netto`),
-      // Plan jeszcze się nie zaczął (MPW przed 17.11): podgląd i odliczanie do startu
-      toStart > 0 && h('div', { class: 'cf-pace' }, h('span', { class: 'chip cf-start' }, icon('calendar-clock', { size: 16 }),
-        `Start planu: ${dayShort(D.stat.start)} ${longDate(D.stat.start)} (za ${toStart} ${plural(toStart, 'dzień', 'dni', 'dni')})`)),
-      pace.due > 0 && h('div', { class: 'cf-pace' },
-        late ? h('a', { class: 'chip cf-late', href: `#/${P.id}?v=harmonogram&zal=1` }, icon('calendar-clock', { size: 16 }), `Zaległe: ${late} ${plural(late, 'blok', 'bloki', 'bloków')}`)
-          : h('span', { class: 'chip cf-ok' }, icon('circle-check', { size: 16 }), 'Na bieżąco z planem'),
-        h('span', { class: 'chip' }, `Plan do wczoraj: ${pace.doneDue} / ${pace.due}`),
-        pace.ahead > 0 && h('span', { class: 'chip' }, `Z wyprzedzeniem: ${pace.ahead}`),
-        rs?.due > 0 && h('span', { class: 'chip cf-recall-chip' }, `Recall: ${rs.doneDue} / ${rs.due}`),
-        other && h('a', { class: 'chip cf-other', href: `#/${other.id}` }, icon(other.id === 'mpw' ? 'landmark' : 'graduation-cap', { size: 16 }), `Równolegle: ${other.name}`),
-        tm.ok && !tm.finished && h('span', { class: `chip cf-tempo${tm.delta > 0 ? ' is-late' : ''}`, title: 'Szacunek z tempa ostatnich dni (bloki odhaczone ÷ dni)' },
-          icon('activity', { size: 16 }), `Szacunek: koniec ok. ${shortDate(tm.end)}.${tm.end.slice(0, 4)}`))),
+      h('p', { class: 'muted' }, parts(`${ratio(doneCount, D.bloki.length)} bloków · ${ratio(fmt(hoursDone, 1), fmt(D.stat.godziny, 2))} h netto`))),
     h('div', { class: 'hero-tr-side' }, progressRing(doneCount, D.bloki.length, 'Wykonane bloki')),
+    // Plan jeszcze się nie zaczął (MPW przed 17.11): podgląd i odliczanie do startu
+    toStart > 0 && h('div', { class: 'cf-pace' }, h('span', { class: 'chip cf-start' }, icon('calendar-clock', { size: 16 }),
+      `Start planu: ${listDate(D.stat.start)} (za ${toStart} ${plural(toStart, 'dzień', 'dni', 'dni')})`)),
+    // D-124: znaczniki w jednym rzędzie na całą szerokość — najważniejsze pierwsze; na telefonie reszta po przesunięciu w bok
+    pace.due > 0 && h('div', { class: 'cf-pace', role: 'group', 'aria-label': 'Tempo planu', tabindex: '0' },
+      late ? h('a', { class: 'chip cf-late', href: `#/${P.id}?v=harmonogram&zal=1` }, icon('calendar-clock', { size: 16 }), `Zaległe: ${late} ${plural(late, 'blok', 'bloki', 'bloków')}`)
+        : h('span', { class: 'chip cf-ok' }, icon('circle-check', { size: 16 }), 'Na bieżąco'),
+      tm.ok && !tm.finished && h('span', { class: `chip cf-tempo${tm.delta > 0 ? ' is-late' : ''}`, title: 'Szacunek z tempa ostatnich dni (bloki odhaczone ÷ dni)' },
+        icon('activity', { size: 16 }), `Szacunek: koniec ok. ${shortDate(tm.end)}${tm.end.slice(0, 4) === today.slice(0, 4) ? '' : `.${tm.end.slice(0, 4)}`}`),
+      other && h('a', { class: 'chip cf-other', href: `#/${other.id}` }, icon(other.id === 'mpw' ? 'landmark' : 'graduation-cap', { size: 16 }), `Równolegle: ${other.name}`),
+      h('span', { class: 'chip' }, `Plan do wczoraj: ${pace.doneDue} / ${pace.due}`),
+      pace.ahead > 0 && h('span', { class: 'chip' }, `Z wyprzedzeniem: ${pace.ahead}`),
+      rs?.due > 0 && h('span', { class: 'chip cf-recall-chip' }, `Recall: ${rs.doneDue} / ${rs.due}`)),
     track()); });
   // D-119: ścieżka planu — od startu do końca planu (egzaminu): wypełnienie = bloki wykonane, znacznik = ile wg planu do dziś
   function track() {
@@ -149,7 +152,7 @@ export function renderStudy(root, ctx, P) {
       sheet(`Plan nadrabiania · ${late} ${plural(late, 'blok', 'bloki', 'bloków')}`,
         h('p', { class: 'muted' }, `Od najstarszych. Przy obecnym planie ${tm.ok && !tm.finished ? `i tempie (${fmt(tm.rate, 1)} bloku dziennie) ` : ''}każdy odhaczony blok zmniejsza zaległość.`),
         Object.entries(byD).map(([d, bl]) => h('section', { class: 'cf-cu-day' }, h('h3', {}, `${dayShort(d)} ${shortDate(d)}`),
-          h('div', { class: 'cfa-list' }, bl.map(b => { const el = blockRow(b); sheetRows.set(b.nr, el); return el; })))));
+          h('div', { class: 'cfa-list' }, bl.map(b => { const el = blockRow(b); sheetRows.set(b.nr, el); return el; }))))).el.dataset.plan = P.id;
     };
     const backlog = region(() => date === today && late > 0 && h('section', { class: 'panel cf-backlog', 'aria-labelledby': 'cf-bl-h' },
         h('div', { class: 'cf-bl-top' },
@@ -157,7 +160,7 @@ export function renderStudy(root, ctx, P) {
           h('button', { class: 'cf-bl-open', onclick: catchUp }, icon('list-todo', { size: 16 }), h('span', {}, 'Plan nadrabiania'))),
         h('span', { class: 'cf-bl-bar', role: 'img', 'aria-label': `Plan do wczoraj: wykonane ${pace.doneDue} z ${pace.due}, zaległe ${late}` },
           h('span', { class: 'cf-bl-f', style: { width: `${pace.due ? (pace.doneDue / pace.due) * 100 : 0}%` } })),
-        h('p', { class: 'muted' }, `Najstarszy: ${dayShort(pace.overdue[0].data)} ${shortDate(pace.overdue[0].data)} · plan do wczoraj ${pace.doneDue} / ${pace.due}. Najstarsze bloki:`),
+        h('p', { class: 'muted' }, parts(`Najstarszy: ${listDate(pace.overdue[0].data)} · plan do wczoraj ${ratio(pace.doneDue, pace.due)}.`), ' Najstarsze bloki:'),
         h('div', { class: 'cfa-list' }, pace.overdue.slice(0, 3).map(b => blockRow(b)))));
     const panel = region(() => {
       const dDone = blocks.filter(b => done.has(b.nr)).length;
@@ -165,12 +168,12 @@ export function renderStudy(root, ctx, P) {
       const nextBlock = date === today ? blocks.find(b => !done.has(b.nr)) : null;
       return h('div', { class: 'panel' },
         h('div', { class: 'cfa-dayhead' },
-          h('div', {}, h('h2', {}, `${dayShort(date)} ${longDate(date)}`),
+          h('div', {}, h('h2', {}, headDate(date)),
             h('p', { class: 'muted' }, `${blocks.length ? `${dDone} / ${blocks.length} bloków` : 'bez bloków'}${isMock ? ` · ${P.mock.day(date)}` : ''}${R ? (recall ? ' · recall 22:00' : ' · bez recall') : ''}`),
             nextBlock && h('p', { class: 'cf-next' }, `Następny: blok ${nextBlock.blok} · ${nextBlock.godz} · ${nextBlock.temat}`)),
           // D6 (audyt 31.10): dzień bez bloków — znacznik „wolne” zamiast pierścienia 0 / 1 (0 %)
           blocks.length ? h('span', { class: 'cf-dayring' }, segRing(blocks.map(b => ({ v: done.has(b.nr) ? 1 : 0, tone: done.has(b.nr) ? 'done' : b === nextBlock ? 'next' : 'todo' })),
-            { size: 64, stroke: 7, gap: 4, label: `Bloki dnia: ${dDone} z ${blocks.length}` }), h('span', { class: 'cf-dayring-n', 'aria-hidden': 'true' }, `${dDone}/${blocks.length}`))
+            { size: 64, stroke: 7, gap: 4, label: `Bloki dnia: ${dDone} z ${blocks.length}` }), h('span', { class: 'cf-dayring-n', 'aria-hidden': 'true' }, ratio(dDone, blocks.length)))
             : h('span', { class: 'cf-free' }, date > first && date < last ? 'wolne' : 'poza planem')),
         blocks.length ? h('div', { class: 'cfa-list' }, blocks.map(b => blockRow(b, b === nextBlock)))
           : h('p', {}, date > first && date < last ? 'Dzień wolny w planie — brak bloków.' : 'Brak bloków w tym dniu (poza planem).'),
@@ -203,13 +206,13 @@ export function renderStudy(root, ctx, P) {
     const list = D.bloki.filter(b => (!kat || b.kategoria === kat) && (!tryb || b.tryb === tryb) && (!todo || !done.has(b.nr)) && (!zal || (b.data < today && !done.has(b.nr)))
       && (!q || `${b.temat} ${b.zrodlo} ${b.zakres} ${b.data} ${b.knf || ''}`.toLowerCase().includes(q)));
     const byDay = list.reduce((m, b) => ((m[b.data] ||= []).push(b), m), {});
-    const lateLabel = region(() => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: zal, onchange: e => go({ zal: e.target.checked ? '1' : '' }) }), ` tylko zaległe (przed dziś: ${late})`));
+    const lateLabel = region(() => h('label', { class: 'chk' }, checkInput(h('input', { type: 'checkbox', checked: zal, onchange: e => go({ zal: e.target.checked ? '1' : '' }) })), ` tylko zaległe (przed dziś: ${late})`));
     add(root, h('div', { class: 'panel filters' },
       h('label', { class: 'field' }, h('span', {}, 'Szukaj'), h('input', { type: 'search', value: ctx.params.get('q') || '', placeholder: P.searchHint || 'temat, źródło, strony, data',
         onchange: e => go({ q: e.target.value }) })),
       sel('kat', 'Kategoria', Object.keys(D.stat.kat), kat),
       sel('tryb', 'Tryb', Object.keys(D.stat.tryb), tryb),
-      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: todo, onchange: e => go({ todo: e.target.checked ? '1' : '' }) }), ' tylko niewykonane'),
+      h('label', { class: 'chk' }, checkInput(h('input', { type: 'checkbox', checked: todo, onchange: e => go({ todo: e.target.checked ? '1' : '' }) })), ' tylko niewykonane'),
       lateLabel.el,
       h('p', { class: 'muted' }, `${list.length} ${plural(list.length, 'blok', 'bloki', 'bloków')} w ${Object.keys(byDay).length} ${plural(Object.keys(byDay).length, 'dniu', 'dniach', 'dniach')}`)),
     null);
@@ -217,7 +220,7 @@ export function renderStudy(root, ctx, P) {
     const rowOf = new Map(), headOf = new Map();
     const dayPanel = ([d, bl]) => {
       const head = region(() => h('h2', { class: 'cfa-dh' }, h('a', { href: `#/${P.id}?v=dzien&d=${d}` }, `${dayShort(d)} ${shortDate(d)}`),
-        h('span', { class: 'muted' }, ` · ${bl.filter(b => done.has(b.nr)).length}/${bl.length}`)));
+        h('span', { class: 'muted' }, ` · ${ratio(bl.filter(b => done.has(b.nr)).length, bl.length)}`)));
       headOf.set(d, head);
       return h('section', { class: 'panel' }, head.el,
         h('div', { class: 'cfa-list' }, bl.map(b => { const el = blockRow(b); rowOf.set(b.nr, el); return el; })));   // bez indeksu jako „next”
@@ -272,7 +275,7 @@ export function renderStudy(root, ctx, P) {
         const cls = d === EXAM ? 'c-exam' : !bl.length ? 'c-none' : D.mockCFA.includes(d) ? 'c-mock' : k === bl.length ? 'c-2' : k > 0 ? 'c-1' : 'c-0';
         cells.push(bl.length || d === EXAM
           ? h('a', { class: `cal-d ${cls}${d === today ? ' is-today' : ''}${d < today && bl.length && k < bl.length ? ' is-late' : ''}`, href: `#/${P.id}?v=dzien&d=${d}`,
-            'aria-label': `${longDate(d)}: ${k}/${bl.length}`, style: { '--v': bl.length ? String(k / bl.length) : '0' } },
+            'aria-label': `${headDate(d)}: ${bl.length ? `${k} z ${bl.length} ${plural(bl.length, 'bloku', 'bloków', 'bloków')}` : 'egzamin'}`, style: { '--v': bl.length ? String(k / bl.length) : '0' } },
             // D-119: nasycenie koloru = część bloków dnia wykonana (zamiast „0/3” w każdej komórce); kropki = liczba bloków
             h('span', {}, String(i)), bl.length ? h('small', { class: 'cal-dots', 'aria-hidden': 'true' }, bl.map(b => h('i', { class: done.has(b.nr) ? 'is-on' : null }))) : h('small', {}, 'egz.'))
           : h('span', { class: 'cal-d c-none' }, h('span', {}, String(i))));
@@ -394,7 +397,7 @@ export function renderStudy(root, ctx, P) {
         h('p', { class: 'muted' }, mark == null ? `Plan zaczyna się ${dayShort(days[0])} ${shortDate(days[0])}.` : `Do dziś wg planu: ${dueNow} ${plural(dueNow, 'blok', 'bloki', 'bloków')} · wykonane z nich: ${doneNow} (${dueNow ? Math.round((doneNow / dueNow) * 100) : 0}%)`)),
       h('div', { class: 'cf-prog-grid' },
         h('div', { class: 'cf-prog-chart' }, areaChart(days.map(d => `${dayShort(d)} ${shortDate(d)}`), [{ values: planCum, cls: 'is-plan', fill: false }, { values: doneCum }],
-          { title: `Bloki narastająco: plan ${D.bloki.length}, do dziś wg planu ${dueNow}, wykonane z nich ${doneNow}`, height: 150, max: D.bloki.length, mark: mark ?? -1, names: ['plan', 'wykonane'] }),
+          { title: `Bloki narastająco: plan ${D.bloki.length}, do dziś wg planu ${dueNow}, wykonane z nich ${doneNow}`, width: matchMedia('(min-width: 900px)').matches ? 560 : 320, height: 150, max: D.bloki.length, mark: mark ?? -1, names: ['plan', 'wykonane'] }),
           h('p', { class: 'cf-legend' }, h('span', { class: 'lg-done' }, 'wykonane'), h('span', { class: 'lg-plan' }, 'plan'), mark != null && h('span', { class: 'lg-today' }, 'dziś'))),
         h('div', { class: 'cf-heat' }, h('p', { class: 'muted small' }, 'Wykonanie dni'),
           heatmap(weeks, { label: `Wykonanie bloków w dniach planu: ${weeks.flat().filter(c => c?.v === 1).length} dni w całości` }),

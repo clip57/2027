@@ -18,3 +18,10 @@ export const dayName = s => DAY_PL[weekday(s)];
 export const dayShort = s => DAY_SHORT[weekday(s)];
 export const longDate = s => { const d = parse(s); return `${d.getDate()} ${MON_PL[d.getMonth()]} ${d.getFullYear()}`; };
 export const shortDate = s => { const d = parse(s); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}`; };
+// D-124: jeden zapis dat — nagłówek strony „wtorek, 12 stycznia 2027”, lista i etykieta „wt 12.01”, zakres dni „11–17 stycznia 2027”
+export const headDate = s => `${dayName(s)}, ${longDate(s)}`;
+export const listDate = s => `${dayShort(s)} ${shortDate(s)}`;
+export const spanDate = (a, b) => {
+  if (a.slice(0, 7) === b.slice(0, 7)) return `${parse(a).getDate()}–${longDate(b)}`;
+  return `${a.slice(0, 4) === b.slice(0, 4) ? longDate(a).replace(/ \d{4}$/, '') : longDate(a)} – ${longDate(b)}`;
+};

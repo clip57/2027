@@ -14,11 +14,12 @@ export function h(tag, props = {}, ...children) {
 }
 export const clear = el => { while (el.firstChild) el.firstChild.remove(); return el; };
 export const fmt = (n, d = 0) => n == null ? '—' : Number(n).toLocaleString('pl-PL', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+export const pct = (n, d = 0) => `${fmt(n, d)}%`;   // D-124: procent zawsze bez odstępu
 
 // Odmiana rzeczownika po liczbie (dzień/dni, pozycja/pozycje/pozycji).
 export function plural(n, one, few, many) {
   const a = Math.abs(n) % 100, b = a % 10;
-  if (a === 1) return one;
+  if (Math.abs(n) === 1) return one;   // D-124: tylko jedynka (101 → „101 stron”, wcześniej „101 strona”)
   if (b >= 2 && b <= 4 && (a < 12 || a > 14)) return few;
   return many;
 }

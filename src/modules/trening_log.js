@@ -1,6 +1,7 @@
 // Dziennik szczegółów sesji (D-106): panel z sekcjami Basen / Rower / Sauna / Notatka wg protokołów z Rekompozycji (bez kolana — D-111).
 // Zapis po każdej zmianie pola (zdarzenie `train.detail`, jeden dokument na dzień); bez przerysowywania strony, żeby nie gubić fokusu. Definicja pól: core/trainlog.js.
 import { h, clear, numberOf } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
 import { LOG, NOTE_MAX, mainKind, withValue, fieldOk, swimPace, paceText } from '../core/trainlog.js';
 
 const filled = (doc, sec) => Object.keys(doc?.[sec] || {}).length;
@@ -67,7 +68,7 @@ export function sessionLog(store, date, r, ctx, msg) {
       const upd = () => { const t = paceText(swimPace(doc())); pace.textContent = t ? `Tempo (część właściwa): ${t}` : ''; };
       upd(); refreshers.push(upd); body.push(pace);
     }
-    return h('details', { class: 'tl-sec', open: open || filled(doc(), sec) > 0 }, h('summary', {}, h('span', { class: 'tl-st' }, `${LOG[sec].icon} ${LOG[sec].title}`), badge), ...body);
+    return h('details', { class: 'tl-sec', open: open || filled(doc(), sec) > 0 }, h('summary', {}, h('span', { class: 'tl-st' }, icon(LOG[sec].icon, { size: 18 }), LOG[sec].title), badge), ...body);
   }
 
   const note = h('textarea', { rows: '3', maxlength: String(NOTE_MAX), 'aria-label': 'Notatka do sesji', placeholder: 'Np. samopoczucie, sprzęt, odczucia', value: doc().note ?? '', onchange: e => save('note', null, e.target.value) });

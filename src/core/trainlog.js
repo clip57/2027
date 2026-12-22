@@ -10,9 +10,10 @@ const opts = (label, options, extra = {}) => ({ type: 'enum', label, options, ..
 const multi = (label, options, extra = {}) => ({ type: 'multi', label, options, ...extra });
 const bool = (label, extra = {}) => ({ type: 'bool', label, ...extra });
 
+// `icon` — nazwa ikony Lucide (D-124; wcześniej emoji)
 export const LOG = {
   swim: {
-    title: 'Basen', icon: '🏊',
+    title: 'Basen', icon: 'waves',
     fields: {
       main_min: num('Część właściwa', 0, 240, 1, { unit: 'min', hint: 'plan: 45 min (5 rozgrzewka + 45 + 5 schłodzenie)' }),
       dist: num('Dystans', 0, 20000, 25, { unit: 'm' }),
@@ -29,7 +30,7 @@ export const LOG = {
     },
   },
   bike: {
-    title: 'Rower', icon: '🚴',
+    title: 'Rower', icon: 'bike',
     fields: {
       main_min: num('Część właściwa', 0, 240, 1, { unit: 'min', hint: 'plan: 45 min (5 + 45 + 5)' }),
       hr_avg: num('Tętno średnie', 40, 230, 1, { unit: 'bpm', hint: 'cel 65–70% HRmax (~125–135 bpm)' }),
@@ -41,7 +42,7 @@ export const LOG = {
     },
   },
   sauna: {
-    title: 'Sauna', icon: '♨️',
+    title: 'Sauna', icon: 'thermometer-sun',
     fields: {
       rounds: num('Liczba rund', 0, 3, 1, { hint: 'plan: 1 po treningu, w czwartek 2' }),
       r1_min: num('Runda 1 — czas', 0, 60, 1, { unit: 'min', hint: 'plan: 20 min' }),

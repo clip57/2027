@@ -20,6 +20,10 @@ const SRC_SYNTAX = [
   { selector: "MemberExpression[object.object.name='SRC'][object.property.name='week'][property.name='days']",
     message: 'Typ dnia zawsze przez dayPlan(date) z resolver.js (wyjątki dat, D-087), nie SRC.week.days[…].' },
   { selector: "NewExpression[callee.name='Store']", message: 'Nowe instancje Store tylko przez attachStore() w app.js (D-107/B10).' },
+  { selector: ":not(CallExpression[callee.name='checkInput']) > CallExpression[callee.name='h'][arguments.0.value='input'] > ObjectExpression > Property[key.name='type'][value.value='checkbox']",
+    message: 'Pole wyboru zawsze przez checkInput(h("input", …)) z ui/check.js (D-119, D-124).' },
+  { selector: "CallExpression[callee.name='h'] :matches(Literal[value=/(?![↔↕™©®])\\p{Extended_Pictographic}/u], TemplateElement[value.raw=/(?![↔↕™©®])\\p{Extended_Pictographic}/u])",
+    message: 'Bez emoji w interfejsie (D-124) — icon() z ui/icons.js, teksty źródłowe przez rich() z ui/text.js.' },
 ];
 
 export default [

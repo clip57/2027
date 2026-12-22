@@ -1,6 +1,7 @@
 // Strona Ustawienia (D-113, F-G2): wygląd i zachowanie TEGO urządzenia — motyw, akcent, gęstość, rozmiar tekstu, sygnał minutników,
 // ekran startowy. Preferencje per urządzenie (localStorage, jak motyw — D-110), poza dziennikiem zdarzeń i synchronizacją.
 import { h, add } from './dom.js';
+import { checkInput } from './check.js';
 import { segmented } from './components.js';
 import { icon } from './icons.js';
 import { ACCENTS, DENSITIES, TEXT_SIZES, uiPref, setUiPref, soundOn, setSound, startPref, setStartPref, oledOn, setOled, sfxOn, setSfx, tabsPref, setTabsPref, DZ_CARDS, hiddenCards, setHiddenCards } from './prefs.js';
@@ -23,7 +24,7 @@ export function renderSettings(root, ctx) {
       row('Akcent', 'Kolor przycisków, zaznaczeń i wskaźników.', h('div', { class: 'set-acc' }, pick('accent', ACCENTS),
         h('span', { class: 'set-swatch', 'aria-hidden': 'true' }))),
       row('Gęstość', 'Zwarta — mniejsze odstępy, więcej treści na ekranie.', pick('density', DENSITIES)),
-      row('Rozmiar tekstu', 'Większy — cały interfejs o ok. 6 % większy.', pick('text', TEXT_SIZES))),
+      row('Rozmiar tekstu', 'Większy — cały interfejs o ok. 6% większy.', pick('text', TEXT_SIZES))),
     h('section', { class: 'panel set-sec', 'aria-labelledby': 'set-beh' }, h('h2', { id: 'set-beh' }, icon('sliders-horizontal', { size: 18 }), 'Zachowanie'),
       row('Sygnał minutników', 'Dźwięk (i wibracja, gdzie działa) na koniec przerwy w Treningu, minutnika Meal Prep i odczekania w Pielęgnacji.',
         h('div', { class: 'row' },
@@ -53,7 +54,7 @@ export function renderSettings(root, ctx) {
             tabsPref(ids) && h('button', { class: 'set-test', onclick: () => { setTabsPref(null); ctx.rerender(); } }, icon('undo-2', { size: 16 }), h('span', {}, 'Domyślne')))),
         row('Karty w „Dziś”', 'Które karty podsumowań widać obok planu dnia.',
           h('div', { class: 'set-cards', role: 'group', 'aria-label': 'Karty w „Dziś”' }, DZ_CARDS.map(([id, label]) => h('label', { class: 'set-card' },
-            h('input', { type: 'checkbox', checked: !hid.has(id) || null, onchange: e => { const s2 = hiddenCards(); if (e.target.checked) s2.delete(id); else s2.add(id); setHiddenCards(s2); } }),
+            checkInput(h('input', { type: 'checkbox', checked: !hid.has(id) || null, onchange: e => { const s2 = hiddenCards(); if (e.target.checked) s2.delete(id); else s2.add(id); setHiddenCards(s2); } })),
             h('span', {}, label))))));
     })(),
     h('section', { class: 'panel set-sec', 'aria-labelledby': 'set-data' }, h('h2', { id: 'set-data' }, icon('database', { size: 18 }), 'Dane'),
