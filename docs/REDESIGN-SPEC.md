@@ -73,6 +73,7 @@ Aliasy starych nazw (działają, nie usuwaj do końca Fazy 5): `--paper→--bg`,
 `--diet→--success`, `--prep→--warning`, `--r-1→--r-md`, `--r-2→--r-lg`. Pozostałe: `--warn-bg`, `--warn-ink`, `--err-bg`, `--ok-ink`, `--org`.
 
 ### Skale
+- **Styl „Horyzont” (D-125):** `--font` = „Horyzont Sans” → Inter → font systemowy; te same nazwy tokenów z innymi wartościami w `tokens.css` (sekcja D-125), reguły w `horyzont.css`.
 - **Typografia:** `--font` = Inter (lokalnie) → font systemowy Apple → system-ui. Rozmiary: `--fs-2xs .75rem` (min. 12 px, U-e), `--fs-xs .75rem`, `--fs-sm .875rem`,
   `--fs-md 1rem`, `--fs-lg 1.125rem`, `--fs-xl 1.375rem`, `--fs-2xl 1.75rem`, `--fs-kpi 2.75rem`; `--fs-stat 1.5rem` — wartości kafli KPI (jednostka `.unit` 0,58 em);
   `--fs-display` (płynnie 30–38 px) — h1. Odstępy liter: `--track-tight` −0,025 em, `--track-num` −0,035 em (duże liczby), `--track-caps` 0,08 em (etykiety wersalikami).

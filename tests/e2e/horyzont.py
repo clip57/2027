@@ -36,9 +36,15 @@ async def contrast(pg, label, bad):
     """Najgorszy kontrast (3. percentyl pikseli pod wierszem) każdego tekstu; próg WCAG AA: 4,5:1, duży tekst 3:1."""
     await pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity)", timeout=8000)
     st = await pg.add_style_tag(content='.tabs, .lv, .toast, .appbar { display: none !important; } html { scroll-behavior: auto !important; }')
-    items = await pg.evaluate(TEXTS); tag = await pg.add_style_tag(content=HIDE)
-    im = np.asarray(Image.open(io.BytesIO(await pg.screenshot(full_page=True, animations='disabled'))).convert('RGB'))
-    for t in (tag, st): await t.evaluate('e => e.remove()')
+    # położenia tekstów przed zrzutem i po nim muszą być te same — inaczej zrzut trafił na układ w trakcie zmiany (dane doładowane, wolna maszyna)
+    items = await pg.evaluate(TEXTS)
+    for _ in range(12):
+        tag = await pg.add_style_tag(content=HIDE); shot = await pg.screenshot(full_page=True, animations='disabled'); await tag.evaluate('e => e.remove()')
+        before, items = items, await pg.evaluate(TEXTS)
+        if [i[:4] for i in before] == [i[:4] for i in items]: break
+        await pg.wait_for_timeout(250)
+    else: raise RuntimeError(f'{label}: układ nie ustalił się — brak wiarygodnego pomiaru')
+    im = np.asarray(Image.open(io.BytesIO(shot)).convert('RGB')); await st.evaluate('e => e.remove()')
     n = 0
     for x, y, w, h, r, g, b, a, op, px, wg, txt, cls in items:
         box = im[max(0, int(y + h * .16)):int(y + h * .86), int(x):int(x + w) + 1]
@@ -126,6 +132,7 @@ async def run_miesci(pw, w):
 
 async def main():
     want = sys.argv[1:] or ['przelacznik', 'kontrast-390', 'kontrast-1280', 'miesci']
+    if bad_arg := set(want) - {'przelacznik', 'webkit', 'miesci', 'kontrast-390', 'kontrast-1280'}: sys.exit(f'Nieznane części: {sorted(bad_arg)}')
     async with async_playwright() as pw:
         jobs = []
         if 'przelacznik' in want: jobs += [run_przelacznik(pw, 390), run_przelacznik(pw, 1280)]

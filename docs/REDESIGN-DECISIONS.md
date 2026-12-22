@@ -226,3 +226,17 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
   i emoji w interfejsie. Funkcje: `ui/text.js`, `pct`/`plural` w `dom.js`, `headDate`/`listDate`/`spanDate` w `dates.js`.
 - Fragmenty rozdzielone „ · ” nie łamią się w środku (`parts()`, `.nw`); w wąskiej komórce tabeli — podział także przed „(” i „→”.
 - „Poprzedni / Następny”: zawsze jeden rząd, cel 44 px, odstęp pod spodem; znaczniki planu Nauki — jeden rząd przewijany w bok.
+
+## C17. „Horyzont”, etap 1 — język koloru, pisma i światła (D-125, 22.12.2026)
+
+- **Dwa style obok siebie** do zakończenia etapów 2–5: `data-look="horyzont"` (Ustawienia → Wygląd → Styl) albo brak atrybutu = „Instrument”.
+  Reguły „Horyzontu” wyłącznie w `src/ui/horyzont.css`, każda pod `:root[data-look="horyzont"]`; wartości wyłącznie w `tokens.css`.
+- **Światło zamiast farby** (uwaga użytkownika: kolory głęboko nasycone, nie jaskrawe i nie płaskie): wykonane świeci, plan jest ciemnym szkłem, „teraz” jest
+  źródłem światła. Każda dziedzina ma rampę od nocy do żaru (`--g0…--g4`); w danych używane są górne stopnie, na niebie dolne.
+- **Niebo:** linia horyzontu pod nagłówkiem, światło w miejscu godziny (`--hf`: 06:00 po lewej, północ po prawej). W „Dziś” barwy z wysokości słońca nad
+  Warszawą, w modułach z rampy dziedziny. W jasnym motywie osobna, pastelowa skala (nie przyciemniona noc).
+- **Sterowanie bez koloru:** przycisk główny `--cta` biały na czarnym (w jasnym odwrotnie), wybrana pozycja przełącznika — jaśniejsze szkło, bieżący widok — linia światła.
+- **Pismo:** jeden krój, trzy szerokości z osi `wdth` (tekst 100%, nagłówki 109%, duże liczby 115%); bez wersalików; minuty i dane pomocnicze mniejsze
+  i spokojniejsze niż kalorie, dni i postęp (uwaga użytkownika).
+- **Dostępność:** tekst na niebie ma mocniejszy drugi plan (`--sky-2`), kontrast mierzony z pikseli (`tests/e2e/horyzont.py`); przy
+  „Zwiększ kontrast”, w druku i przy kolorach wymuszonych niebo znika, a przy „Zmniejsz przezroczystość” pływające elementy są nieprzezroczyste.

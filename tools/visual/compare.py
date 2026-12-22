@@ -11,6 +11,7 @@ out = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else None
 if out: out.mkdir(parents=True, exist_ok=True)
 changed, missing, rows = [], [], []
 files = sorted(a.glob('*.png'))
+if not files: print(f'BRAK zrzutów w {a} — niczego nie porównano'); sys.exit(2)
 for f in files:
   g = b / f.name
   if not g.exists(): print('BRAK', f.name); missing.append(f.name); continue

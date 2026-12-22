@@ -110,6 +110,7 @@ jobs:
           else BASE="HEAD^"; fi
           set +e; tools/visual/ci.sh "$BASE" "$RUNNER_TEMP/wizualny"; rc=$?; set -e
           cat "$RUNNER_TEMP/wizualny/roznice/podsumowanie.md" >> "$GITHUB_STEP_SUMMARY" || true
+          if [ "$rc" -ge 2 ]; then echo "::error::Strażnik wizualny nie wykonał porównania (kod $rc)"; exit 1; fi   # D-125: wcześniej błąd zrzutów wyglądał jak „zmiany wyglądu”
           if git log -1 --format=%B | grep -qxF '[wygląd bez zmian]' && [ "$rc" != 0 ]; then echo "::error::Commit oznaczony [wygląd bez zmian], a wygląd się zmienił"; exit 1; fi
           [ "$rc" = 1 ] && echo "::notice::Zmiany wyglądu względem bazy — zobacz artefakt „wizualny-roznice”" || true
       - uses: actions/upload-artifact@v5

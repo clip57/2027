@@ -16,7 +16,7 @@
 @font-face { font-family: "Inter Display"; font-style: normal; font-weight: 500 800; font-display: swap;
   src: url("fonts/inter-display.woff2") format("woff2");
   unicode-range: U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C, U+2013-2014, U+2018-2019, U+201C-201E, U+2022, U+2026, U+2191-2193, U+2212; }
-/* Horyzont Sans (D-125, podzbiór Mona Sans pod własną nazwą — tools/fonts.py): jeden krój, trzy szerokości z osi wdth — tekst 100%, nagłówki 109%, duże liczby 119%; pobierany dopiero,
+/* Horyzont Sans (D-125, podzbiór Mona Sans pod własną nazwą — tools/fonts.py): jeden krój, trzy szerokości z osi wdth — tekst 100%, nagłówki 109%, duże liczby 115%; pobierany dopiero,
    gdy wygląd jest włączony (unicode-range zapisuje tools/fonts.py) */
 @font-face { font-family: "Horyzont Sans"; font-style: normal; font-weight: 400 800; font-stretch: 87.5% 125%; font-display: swap;
   src: url("fonts/horyzont-latin.woff2") format("woff2");
@@ -160,7 +160,6 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 /* ==========================================================================
-   D-125: wygląd „Horyzont” (data-look="horyzont" na <html>, Ustawienia → Wygląd; per urządzenie, domyślnie wyłączony). Kolor jest światłem:
    D-125: wygląd „Horyzont” (data-look="horyzont" na <html>, Ustawienia → Wygląd; per urządzenie, domyślnie wyłączony). Kolor jest światłem:
    tło niemal czarne, sterowanie białe na czarnym (w jasnym motywie odwrotnie), nasycony kolor tylko w danych i na niebie nad horyzontem.
    Ten sam zestaw nazw co wyżej (moduły bez zmian) + tokeny światła: rampy --g0…--g4, niebo --k0…--k5, --cta (przycisk główny), --veil* (szkło).
