@@ -38,4 +38,4 @@ WYNIKI
 
 ## 6. Co dalej
 
-Etap 3 według `docs/HORYZONT.md` §7–§11, tylko w „Horyzoncie”. Od 20.02 do 20.03.2027 bez zmian układu.
+Etap 3 (`docs/HORYZONT.md` §7–§11, tylko w „Horyzoncie”) — **wstrzymany przez użytkownika 22.12.2026**, do wznowienia na jego polecenie. Od 20.02 do 20.03.2027 bez zmian układu.
