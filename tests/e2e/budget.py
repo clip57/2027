@@ -62,6 +62,9 @@ FILL = """async n => {
 }"""
 
 
+READY = '#hz-next-h, .dz-plan-h'   # nagłówek planu dnia: „Horyzont” („Dalej”) albo styl „Poprzedni” (LOOK=instrument)
+
+
 async def start_ms(pw, url, events):
     """Mediana z 3 prób: nowa karta (dziennik już w bazie), od nawigacji do widocznego nagłówka „Dziś” i gotowego planu dnia."""
     b = await pw.chromium.launch()
@@ -75,7 +78,7 @@ async def start_ms(pw, url, events):
     for _ in range(3):
         p2 = await ctx.new_page()
         t = time.perf_counter()
-        await p2.goto(url + '#/dzis'); await p2.wait_for_selector('.dz-plan-h', timeout=60000)
+        await p2.goto(url + '#/dzis'); await p2.wait_for_selector(READY, timeout=60000)
         times.append(round((time.perf_counter() - t) * 1000))
         await p2.close()
     await b.close()

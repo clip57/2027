@@ -29,7 +29,16 @@ Repozytorium jest publiczne. Prototyp ma przykładowe odhaczenia, a pielęgnacja
 
 ## 4. Kontrole
 
-WYNIKI
+Przebieg „Testy 2027” dla `a73d0ae` (22.12.2026) i domknięcie na gałęzi `claude/zen-albattani-fasqg4` (23.12.2026):
+
+| Zestaw | Wynik |
+|---|---|
+| Lint, typy, jednostkowe, kontrola planu, budowa, dokumenty PDF | zaliczone |
+| E2E w stylu „Poprzedni”, dostępność, „Horyzont”, Trening, synchronizacja, chmura | zaliczone |
+| Zadania `horyzont`, `webkit`, `wizualny` | zaliczone |
+| Budżety wydajności | w `a73d0ae` niezaliczone: test czekał na nagłówek „Plan dnia” (`.dz-plan-h`), którego nie ma w nowym „Dziś”; po poprawce testu (`READY` w `budget.py`) 9 / 9 — start 180 ms, przy 50 tys. zdarzeń 1,9 s, arkusz 302 KB, jeden plik 2199 KB |
+
+Zrzuty wzorcowe (`docs/horyzont/wzory/`, 90 plików) nie trafiły do pierwszej wersji — odtworzone 23.12.2026 z prototypu (`zrzuty.py`).
 
 ## 5. Ograniczenia
 
@@ -38,4 +47,4 @@ WYNIKI
 
 ## 6. Co dalej
 
-Etap 3 (`docs/HORYZONT.md` §7–§11, tylko w „Horyzoncie”) — **wstrzymany przez użytkownika 22.12.2026**, do wznowienia na jego polecenie. Od 20.02 do 20.03.2027 bez zmian układu.
+Etap 3 (`docs/HORYZONT.md` §7–§11, tylko w „Horyzoncie”) — wstrzymany przez użytkownika 22.12.2026, **wznowiony na jego polecenie 23.12.2026** (D-128, od Nauki). Od 20.02 do 20.03.2027 bez zmian układu.

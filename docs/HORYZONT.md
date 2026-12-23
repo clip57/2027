@@ -66,7 +66,7 @@ Stan na 22.12.2026. Po każdym etapie zaktualizuj §2, §5 i właściwy rozdzia�
 | 1 | tokeny, krój „Horyzont Sans”, niebo, przełącznik stylu | opublikowane 22.12.2026 | `RAPORT_D125.md` |
 | 2 | „Dziś” jako linia czasu, dolny pasek z kapsułą | opublikowane 22.12.2026 | `RAPORT_D126.md` |
 | 2a | „Horyzont” stylem domyślnym, testy modułów w tym stylu, ten dokument | D-127 | `RAPORT_D127.md` |
-| **3** | **Nauka, Trening, Zapasy, tryb skupienia** | **wstrzymany przez użytkownika 22.12.2026** — nie zaczynaj bez jego polecenia (kolejny numer decyzji: D-128) | §7–§11 |
+| **3** | **Nauka, Trening, Zapasy, tryb skupienia** | **w toku od 23.12.2026** (wznowiony przez użytkownika: „Przejmij i zacznij”; D-128, najpierw Nauka) | §7–§11 |
 | 4 | Tydzień, Rok, Stojak, własne ikony, przejścia | do zrobienia | §12 |
 | 5 | Dieta, Suplementacja, Meal Prep, Pielęgnacja, Kalendarz, Bezpieczeństwo, Rekompozycja, Dane, Więcej, Ustawienia | do zrobienia | §13 |
 | Koniec | decyzja o usunięciu stylu „Poprzedni” | tylko za zgodą użytkownika | §14 |
@@ -74,7 +74,7 @@ Stan na 22.12.2026. Po każdym etapie zaktualizuj §2, §5 i właściwy rozdzia�
 **Jak to dziś wygląda dla użytkownika:** „Dziś” i dolny pasek mają nowy układ. Pozostałe moduły mają nowe kolory, krój i niebo w nagłówku, ale stary układ
 kart. Dlatego aplikacja nie przypomina jeszcze prototypu poza „Dziś”. To właśnie zmieniają etapy 3–5.
 
-**Etap 3 jest wstrzymany** („Wstrzymaj prace na razie nad etapem 3”, 22.12.2026). W repozytorium nie ma jego kodu, jest tylko opis (§7–§11). Etapy 4 i 5 też czekają na polecenie użytkownika.
+**Etap 3 jest w toku** (wznowiony 23.12.2026, D-128). Etapy 4 i 5 czekają na polecenie użytkownika.
 
 **Okres bez zmian układu:** od 20.02 do 20.03.2027 (ostatnie cztery tygodnie przed egzaminem MPW, 20.03.2027 11:00). W tym czasie tylko poprawki błędów. Etapy
 3–5 trzeba więc opublikować przed 20.02 albo odłożyć na po 20.03.
