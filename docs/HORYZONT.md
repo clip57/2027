@@ -288,7 +288,7 @@ Bez animacji nieskończonych (sprawdza to test), bez kodu w zdarzeniu `scroll` (
 ### 5.3. „Dziś” w „Horyzoncie” (etap 2) — wzór dla następnych widoków
 
 - `renderDzis` w `dzis.js` wybiera `renderDzisHz` (`dzis_hz.js`), gdy `isHoryzont()`. Dane obu wersji liczy `dzis_data.js`. **Tak samo zrób w pozostałych modułach.**
-- Skale: Teraz (`#/dzis`), Dzień (`#/dzis?s=dzien` i `?d=`), Tydzień (`?v=tydzien`, jeszcze stary układ), Miesiąc (`#/kalendarz`, jeszcze stary układ).
+- Skale: Teraz (`#/dzis`), Dzień (`#/dzis?s=dzien` i `?d=`), Tydzień (`?v=tydzien`), Rok (`?v=rok`); miesiąc — Kalendarz (`#/kalendarz`).
 - Części: linia dnia, panel „Teraz”, „Dalej”, „Wymaga uwagi” (zaległe bloki od razu do odhaczenia), „Dziś w liczbach”, zapasy, plany nauki, aktywność, jutro. Od 20:00 podsumowanie, po ostatnim
   punkcie „Jutro od rana”.
 - Podgląd innej godziny niczego nie zapisuje i sam wraca. Bloki nauki można odhaczyć z wyprzedzeniem, dawek i treningu nie.

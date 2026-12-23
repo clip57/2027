@@ -24,7 +24,7 @@ export function renderStudyFocusHz(root, ctx, P, { done, toggle }) {
   const isDone = b => done().has(b.nr), hhmm = hhmmNow(), now = toMin(hhmm), own = date === today, runs = b => own && b.godz.slice(0, 5) <= hhmm && b.godz.slice(6, 11) > hhmm;
   const go = b => { const q = new URLSearchParams(params); if (b) q.set('b', b.id); else q.delete('b'); q.set('d', date); history.replaceState(history.state, '', `#/${P.id}?${q}`); ctx.rerender(); };
   const b = l.find(x => x.id === params.get('b')) || l.find(x => runs(x) && !isDone(x)) || l.find(x => !isDone(x));
-  const head = (title, sub) => h('header', { class: 'hz-fx-g' }, roundLink('x', 'Zakończ tryb skupienia', exit), h('p', {}, h('b', {}, title), h('span', {}, sub)), h('span', { class: 'hz-fx-r' }, roundLink('smartphone', 'Widok na stojak', `#/stojak?z=${P.id}`), roundLink('list-todo', `Dziennik błędów ${P.name}`, `#/${P.id}?v=log`)));
+  const head = (title, sub) => h('header', { class: 'hz-fx-g' }, roundLink('x', 'Zakończ tryb skupienia', exit), h('p', {}, h('b', {}, title), h('span', {}, sub)), h('span', { class: 'hz-fx-gr' }, roundLink('smartphone', 'Widok na stojak', `#/stojak?z=${P.id}`), roundLink('list-todo', `Dziennik błędów ${P.name}`, `#/${P.id}?v=log`)));
   const day = l.length > 0 && h('nav', { class: 'hz-fx-d', 'aria-label': 'Bloki dnia' }, l.map(x => h('button', { type: 'button', class: isDone(x) ? 'hz-fx-b is-on' : 'hz-fx-b', 'aria-current': x === b ? 'true' : null, 'aria-label': `Blok ${x.blok}, ${x.godz.slice(0, 5)}, ${x.temat}${isDone(x) ? ', wykonany' : ''}`, onclick: () => go(x) }, h('i', {}), h('b', {}, x.blok), h('small', {}, x.godz.slice(0, 5)))));
   const wrap = h('div', { class: 'hz-scene is-focus', 'data-domain': P.id }); add(root, wrap);
   if (!b) {

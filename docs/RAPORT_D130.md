@@ -7,7 +7,7 @@ Tylko w stylu „Horyzont”, bez zmian danych i zapisów. Wyniki testów całeg
 | Część | Opis |
 |---|---|
 | Tydzień (`#/dzis?v=tydzien`) | siedem linii dnia jedna pod drugą, godziny zgadzają się w pionie, pod każdym dniem fakty z planu i wykonanie z dziennika; dotknięcie dnia otwiera jego plan |
-| Rok | 58 tygodni planu z masztami egzaminów i obrony; nowa skala obok Teraz, Dzień, Tydzień i Miesiąc |
+| Rok | 58 tygodni planu z masztami egzaminów i obrony; skale w „Dziś” to teraz: Teraz, Dzień, Tydzień, Rok; miesiąc pokazuje Kalendarz (pierwsze pole w „Więcej”) |
 | Widok na stojak (`#/stojak`) | telefon poziomo: niebo całego dnia, zegar, bieżące zajęcie i następne; tylko odczyt, ekran nie gaśnie, wyjście wraca do trybu skupienia, z którego się weszło |
 | Znaki modułów | własne ikony na linii horyzontu, w tej samej siatce co pozostałe (`tools/icons.mjs`) |
 | Ruch | jednorazowa kurtyna między modułami i zapłon odhaczonego kafla; bez ruchu przy ograniczeniu w systemie i przy ustawieniu „Ruch: Spokojny” |

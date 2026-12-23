@@ -21,7 +21,7 @@ export function renderTrainFocusHz(root, ctx) {
   root.classList.add('is-hz'); document.documentElement.dataset.domain = 'train';
   const { store, today } = ctx, date = ctx.params.get('d') || today, { r, plan: whole } = sessionPlan(date), plan = whole.filter(x => x.n > 0), exit = `#/trening${date === today ? '' : `?d=${date}`}`, log = () => store?.state?.train || {};
   const wrap = h('div', { class: 'hz-scene is-focus is-train', 'data-domain': 'train' }); add(root, wrap);
-  const top = (title, sub, info) => h('header', { class: 'hz-fx-g' }, roundLink('x', 'Zakończ tryb skupienia', exit), h('p', {}, h('b', {}, title), h('span', {}, sub)), h('span', { class: 'hz-fx-r' }, roundLink('smartphone', 'Widok na stojak', '#/stojak?z=trening'), info));
+  const top = (title, sub, info) => h('header', { class: 'hz-fx-g' }, roundLink('x', 'Zakończ tryb skupienia', exit), h('p', {}, h('b', {}, title), h('span', {}, sub)), h('span', { class: 'hz-fx-gr' }, roundLink('smartphone', 'Widok na stojak', '#/stojak?z=trening'), info));
   if (!plan.length) { add(wrap, top('Trening', dateText(date)), h('div', { class: 'hz-fx-e' }, h('h1', {}, date === today ? 'Dziś bez ćwiczeń siłowych' : 'Dzień bez ćwiczeń siłowych'), h('p', {}, nb(restDayText(r, date))), h('div', { class: 'hz-pa' }, link('Wróć do treningu', exit, { cls: 'is-main' })))); focusKeys(wrap, { exit }); return; }
   let ok = true; const save = setSaver(store, date, { after: () => { ok = true; }, fail: e => { ok = false; ctx.flash(e.message || String(e), 'err'); } });
   const flush = () => { clearTimeout(timer); timer = null; const d = draft; draft = null; if (!d || d.date !== date) return null; const patch = {}; for (const f of ['kg', 'reps']) if (f in d) patch[f] = d[f]; return save(d.ex, d.set, patch); };

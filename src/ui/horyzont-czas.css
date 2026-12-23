@@ -64,7 +64,7 @@
     .hz-sj { --ji: 1.9cqw; grid-template-rows: auto auto minmax(0, 1fr); } .hz-sj-c { grid-row: 3; grid-template-columns: minmax(0, 1fr); align-content: center; margin-bottom: 20cqh; gap: 34px; } .hz-sj-t time { font-size: calc(var(--ji) * 17.4); } .hz-sj-s .hz-sil-w { height: 17%; }
     .hz-sj-o { display: block; max-width: none; padding: 0 calc(var(--ji) * 3.4); font-size: var(--t-2); color: var(--on-2); }
   }
-  .hz-fx-g:has(.hz-fx-r) { grid-template-columns: 96px minmax(0, 1fr) 96px; } .hz-fx-g .hz-fx-r { display: flex; justify-content: flex-end; gap: 8px; }
+  .hz-fx-g:has(.hz-fx-gr) { grid-template-columns: 96px minmax(0, 1fr) 96px; } .hz-fx-g .hz-fx-gr { display: flex; justify-content: flex-end; gap: 8px; }
 
   /* ---------- Ruch: kurtyna między modułami, wschód wykresu, zapłon (D-130) ---------- */
   .hz-curtain { position: fixed; z-index: 60; inset: 0; pointer-events: none; overflow: hidden; } .hz-curtain i { position: absolute; left: 0; right: 0; height: 50.2%; will-change: transform; }
