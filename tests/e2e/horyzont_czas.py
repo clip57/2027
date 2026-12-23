@@ -8,8 +8,8 @@ from hz_seed import seed
 from playwright.async_api import async_playwright
 
 DAY = '2027-01-12'; D = (2027, 1, 12, 16, 40)
-async def fresh(pw, w, day=D, theme='dark', **k):
-    b, pg, errs = await boot(pw, w, theme, at(*day), look='horyzont', data=False, **k); await seed(pg, DAY, '16:40', stock=True); return b, pg, errs
+async def fresh(pw, w, day=D, theme='dark', look='horyzont', **k):
+    b, pg, errs = await boot(pw, w, theme, at(*day), look=look, data=False, **k); await seed(pg, DAY, '16:40', stock=True); return b, pg, errs
 BLOCKS = {k: json.loads((ROOT / f'src/data/{k}.json').read_text())['D']['bloki'] for k in ('mpw', 'cfa')}
 week = lambda k, a, z: [b for b in BLOCKS[k] if a <= b['data'] <= z]
 
@@ -41,7 +41,9 @@ async def run_stojak(pw):
     await pg.clock.set_system_time(at(2027, 1, 12, 16, 55)); await pg.clock.run_for(31000); await wait(pg, "() => /16:5[56]/.test(document.querySelector('.hz-sj-t').textContent) && /3[78] min/.test(document.querySelector('.hz-sj-t').textContent)"); ok(True, f'{tag}: zegar i pozostały czas idą same')
     await pg.clock.set_system_time(at(2027, 1, 12, 18, 30)); await pg.clock.run_for(31000); await wait(pg, "t => document.querySelector('.hz-sj')?.textContent.includes(t)", 'Seria'); ok('LOWER 1' in await text(pg, '.hz-sj'), f'{tag}: po zmianie punktu dnia pokazuje serię treningu')
     await pg.keyboard.press('Escape'); await pg.wait_for_selector('.hz-line'); ok('dzis' in pg.url, f'{tag}: Escape zamyka widok'); await go(pg, 'mpw?v=fokus', '.hz-fx-g'); await pg.get_by_role('link', name='Widok na stojak').click(); await pg.wait_for_selector('.hz-sj'); await pg.get_by_role('link', name='Zamknij widok na stojak').click(); await wait(pg, "() => location.hash === '#/mpw?v=fokus'"); ok(True, f'{tag}: wejście ze skupienia nauki i powrót do niego')
-    await pg.evaluate("localStorage.setItem('p2027.look', 'instrument')"); await pg.goto(URL + '#/wiecej'); await pg.reload(); await pg.goto(URL + '#/stojak'); await pg.wait_for_selector('.dz-head'); ok(await pg.locator('.hz-sj').count() == 0, f'{tag}: w stylu „Poprzedni” adres prowadzi do „Dziś”'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
+    ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
+    # Styl „Poprzedni” od startu (nie zapis w localStorage i przeładowanie — przy adresie file:// Chromium potrafi oddać stan sprzed zapisu, docs/PULAPKI.md)
+    b, pg, errs = await fresh(pw, 390, look='instrument'); await pg.goto(URL + '#/stojak'); await pg.wait_for_selector('.dz-head'); ok(await pg.locator('.hz-sj').count() == 0, f'{tag}: w stylu „Poprzedni” adres prowadzi do „Dziś”'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
 SPY = "new MutationObserver(r => { for (const x of r) for (const n of x.addedNodes) if (n.classList?.contains('hz-curtain')) window.__k = (window.__k || 0) + 1; }).observe(document.documentElement, { childList: true, subtree: true })"
 async def run_ruch(pw):

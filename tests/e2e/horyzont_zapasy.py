@@ -2,7 +2,7 @@
 Uruchomienie: python3 tests/e2e/horyzont_zapasy.py [zapisy] [stany] [zakupy] [brzegi]. Wygląd: horyzont_ekrany.py zapasy. Dane syntetyczne."""
 import asyncio, os, re, sys
 os.environ.setdefault('LOOK', 'horyzont')
-from horyzont import URL, at, boot, ok, results, wait
+from horyzont import URL, at, boot, idle, ok, results, wait
 from horyzont_dzis import EV
 from hz_seed import data, seed
 from playwright.async_api import async_playwright
@@ -20,7 +20,7 @@ async def fresh(pw, w, look='horyzont', stock=True, day=D):
 # Ta sama kolejność czynności w obu stylach: stan, opakowanie, porcje, dzień, puste pole, zakupy w koszyku i do stanów, cofnięcie
 async def sequence(pw, look):
     hz = look == 'horyzont'; b, pg, errs = await fresh(pw, 390, look); n0 = {t: len(await evs(pg, t)) for t in INV + ('setting',)}
-    box = '.hz-zp' if hz else '.inv-item'; await go(pg, 'zapasy?q=Banan', box); x = pg.locator(box, has_text='Banan').first; pause = lambda: pg.wait_for_timeout(220)
+    box = '.hz-zp' if hz else '.inv-item'; await go(pg, 'zapasy?q=Banan', box); x = pg.locator(box, has_text='Banan').first; pause = lambda: idle(pg)
     async def put(v): i = x.get_by_label('Stan: Banan') if hz else x.locator('input').first; await i.fill(v); await i.dispatch_event('change'); await pause()
     async def press(name):
         d = x.locator('.hz-exp, details').first
@@ -45,7 +45,7 @@ async def run_stany(pw, w):
     # Filtry i szukanie w adresie; punktowe odświeżenie po zapisie
     await tab('Do kupienia').click(); await wait(pg, "() => location.hash.includes('s=shop')"); await wait(pg, 'n => document.querySelectorAll(".hz-zp").length > 0 && document.querySelectorAll(".hz-zp").length <= n', need); ok(await pg.locator('.hz-zp').count() >= min(18, need), f'{tag}: filtr „Do kupienia”')
     await tab('Wszystkie').click(); await wait(pg, "() => !location.hash.includes('s=')"); f = pg.get_by_label('Szukaj pozycji'); await f.fill('ban'); await wait(pg, "() => location.hash.includes('q=ban') && document.querySelectorAll('.hz-zp').length < 4"); ok('Banan' in await text(pg, '.hz-zps') and await f.evaluate('e => e === document.activeElement'), f'{tag}: szukanie na bieżąco, pole zachowuje fokus')
-    await pg.evaluate("document.querySelector('.hz-zpf').dataset.t = '1'"); x = pg.locator('.hz-zp', has_text='Banan').first; i = x.get_by_label('Stan: Banan'); await i.fill('5000'); await i.press('Tab'); await wait(pg, "() => document.querySelector('.hz-zp').innerText.includes('W normie')")   # skutek zapisu, nie wpisana wartość (w WebKit zapis trwa dłużej)
+    await pg.evaluate("document.querySelector('.hz-zpf').dataset.t = '1'"); x = pg.locator('.hz-zp', has_text='Banan').first; i = x.get_by_label('Stan: Banan'); await i.fill('5000'); await i.press('Tab'); await wait(pg, "() => !document.querySelector('.hz-zp-w').innerText.includes('Kup')")   # skutek zapisu: „W normie” i wpisana wartość są tam już wcześniej
     ok(await pg.locator('.hz-zpf[data-t]').count() == 1 and 'W normie' in await text(pg, '.hz-zp') and 'Kup' not in await text(pg, '.hz-zp-w'), f'{tag}: po zapisie odświeżona jedna pozycja, reszta strony bez przebudowy')
     ok(int(re.search(r'(\d+) ?do kupienia', await text(pg, '.hz-mh'))[1]) == need - 1, f'{tag}: liczba do kupienia maleje o jeden')
     # Szczegóły: wykres, porcje, cofnięcie z komunikatu

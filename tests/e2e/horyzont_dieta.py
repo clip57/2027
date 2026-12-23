@@ -2,7 +2,7 @@
 Uruchomienie: python3 tests/e2e/horyzont_dieta.py [zapisy] [gotowanie] [mealprep] [dieta] [suplementy]. Wygląd: horyzont_ekrany.py dieta suplementy mealprep. Dane syntetyczne."""
 import asyncio, os, re, sys
 os.environ.setdefault('LOOK', 'horyzont')
-from horyzont import at, boot, ok, results
+from horyzont import at, boot, idle, ok, results
 from horyzont_zapasy import evs, go, text, wait
 from hz_seed import data, seed
 from playwright.async_api import async_playwright
@@ -14,7 +14,7 @@ async def fresh(pw, w, look='horyzont', day=D):
 hero = lambda pg: text(pg, '.hz-mh')
 
 async def sequence(pw, look):
-    hz = look == 'horyzont'; b, pg, errs = await fresh(pw, 390, look); pause = lambda: pg.wait_for_timeout(260)
+    hz = look == 'horyzont'; b, pg, errs = await fresh(pw, 390, look); pause = lambda: idle(pg)
     await go(pg, 'mealprep', '.hz-mp' if hz else '.prep-list'); ck = '.hz-mp-l .hz-steps .ck' if hz else '.prep-list input'
     for i in (0, 2, 0): await pg.locator(ck).nth(i).click(); await pause()
     gear = pg.get_by_text(re.compile('^Testy kalibracyjne')).first; await gear.click(); await pg.get_by_role('button', name='Zdany', exact=True).first.click(); await pause()
@@ -63,7 +63,7 @@ async def run_suplementy(pw, w):
     ok(await pg.locator('.hz-sp i').count() == total == await pg.locator('.hz-mp .hz-doses li').count(), f'{tag}: {total} dawek w nagłówku, na wykresie i na liście'); ok('następna za 35 min' in t and 'Bez odhaczenia' in t, f'{tag}: następna pora i pominięte ({t[:110]})')
     a = pg.locator('.hz-mh .hz-btn.is-main'); k = int(re.search(r'(\d+) daw', await a.inner_text())[1]); await a.click(); await num(k); ok(await pg.locator('.hz-sp i.is-on').count() == k and len([e for e in await evs(pg, 'setting') if e['key'].startswith('supp.dose:')]) == k, f'{tag}: „Przyjmij” zapisuje {k} dawki')
     await pg.locator('#toast, .toast').get_by_role('button', name=re.compile('Cofnij')).click(); await num(0); g = pg.locator('.hz-mp').nth(1); await g.locator('.ck').first.click(); await num(1); await g.get_by_role('button', name=re.compile('^Przyjęte wszystkie')).click(); await wait(pg, "() => document.querySelectorAll('.hz-mp.is-done').length === 1"); await g.get_by_role('button', name='Cofnij całą porę').click(); await num(0); ok(True, f'{tag}: jedna dawka, cała pora i cofnięcie')
-    s = await text(pg, '.hz-side2'); ok(all(k in s for k in ('Regularność', 'Na ile wystarczy', 'Wszystkie preparaty')), f'{tag}: prawa kolumna'); n = len(await evs(pg, 'inv.move')); await pg.get_by_role('button', name=re.compile('^Kupione: ')).first.click(); await pg.wait_for_timeout(300); e = (await evs(pg, 'inv.move'))[n:]; ok(len(e) == 1 and e[0]['kind'] == 'purchase', f'{tag}: zakup opakowania jednym przyciskiem')
+    s = await text(pg, '.hz-side2'); ok(all(k in s for k in ('Regularność', 'Na ile wystarczy', 'Wszystkie preparaty')), f'{tag}: prawa kolumna'); n = len(await evs(pg, 'inv.move')); await pg.get_by_role('button', name=re.compile('^Kupione: ')).first.click(); await idle(pg); e = (await evs(pg, 'inv.move'))[n:]; ok(len(e) == 1 and e[0]['kind'] == 'purchase', f'{tag}: zakup opakowania jednym przyciskiem')
     await pg.get_by_role('link', name='Poprzedni dzień').click(); await wait(pg, "() => location.hash.includes('d=2027-01-11') && document.querySelector('main').textContent.includes('11.01')"); await pg.wait_for_selector('.hz-mp'); await pg.locator('.hz-mp .ck').first.click(); await num(1); await go(pg, 'suplementy', '.hz-rg'); ok(await pg.locator('.hz-rg li').count() > 5, f'{tag}: regularność po odhaczeniu wczorajszej dawki')
     await go(pg, 'suplementy?d=2027-01-14', '.hz-mp'); ok(await pg.locator('.hz-mp .ck:not([disabled])').count() == 0 and 'dawek' in await hero(pg), f'{tag}: przyszły dzień bez odhaczania'); await go(pg, 'suplementy?d=2026-11-23', '.hz-view'); ok('Dzień zero, bez suplementów' in await text(pg, 'main'), f'{tag}: Dzień zero'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 

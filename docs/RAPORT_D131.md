@@ -52,6 +52,10 @@ Przebiegi lokalne 23.12.2026 (Chromium) i WebKit w CI:
 
 Usterki znalezione tymi kontrolami i naprawione przed oddaniem: §2.
 
+Po publikacji (commit `f10909a`, 23.12.2026) poprawione same testy, aplikacja bez zmian: w silniku Safari na maszynie CI jedna kontrola Zapasów czytała
+ekran sprzed zapisu do bazy. Zestawy „Horyzontu” czekają teraz na koniec zapisu (`idle` w `tests/e2e/horyzont.py`), a tryb `SAVE=400` opóźnia każdy zapis
+i wykrywa takie miejsca lokalnie. Wszystkie zestawy przechodzą zwykle, z `LATE=300` i z `SAVE=400`.
+
 ## 5. Budżet wydajności
 
 Limity podniesione świadomie, bo w pakiecie są dwa pełne układy: arkusz 462 KB (limit 475, było 345), jeden plik 2546 KB (limit 2600, było 2285), JS po kompresji 349 KB (limit 365, było 340),

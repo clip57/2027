@@ -2,7 +2,7 @@
 Uruchomienie: python3 tests/e2e/horyzont_trening.py [sesja] [skupienie] [liczby] albo `webkit`. Wygląd (rozmiary, język, kontrast): horyzont_ekrany.py trening. Dane syntetyczne."""
 import asyncio, os, re, sys
 os.environ.setdefault('LOOK', 'horyzont')
-from horyzont import URL, at, boot, ok, results, wait
+from horyzont import URL, at, boot, idle, ok, results, wait
 from horyzont_dzis import EV, text
 from hz_seed import data, events, phase, seed, WD
 from playwright.async_api import async_playwright
@@ -17,10 +17,10 @@ async def sequence(pw, look):
     hz = look == 'horyzont'; b, pg, errs = await boot(pw, 390, 'dark', at(*D), look=look, data=False); e, n = PLAN[0]; name = e['name']
     await go(pg, 'trening', '.hz-se' if hz else '.hero-tr'); box = pg.locator('.hz-ex').first if hz else pg.locator('main')
     async def put(q, f, v):
-        x = box.get_by_label(re.compile(f'^{re.escape(name)}.* seria {q}: ({f})', re.I)).first; await x.fill(v); await x.dispatch_event('change'); await pg.wait_for_timeout(180)
+        x = box.get_by_label(re.compile(f'^{re.escape(name)}.* seria {q}: ({f})', re.I)).first; await x.fill(v); await x.dispatch_event('change'); await idle(pg)
     for q, f, v in ((1, 'kg|ciężar', '72,5' if hz else '72.5'), (1, 'powt', '11'), (1, 'RIR', '2')): await put(q, f, v)
     tile = box.locator('.hz-se .ck' if hz else '.set-toggle')
-    await tile.nth(0).click(); await pg.wait_for_timeout(200); await tile.nth(0).click(); await pg.wait_for_timeout(200)
+    await tile.nth(0).click(); await idle(pg); await tile.nth(0).click(); await idle(pg)
     out = await sets(pg); await b.close(); return out, errs
 
 async def run_sesja(pw, w, engine='chromium'):
@@ -34,15 +34,15 @@ async def run_sesja(pw, w, engine='chromium'):
     ok(await pg.locator('main .tr-rest').count() == 1 and PLAN[2][0]['name'] in clean(await text(pg, '.hz-mh')), f'{tag}: przerwa i następne ćwiczenie w nagłówku')
     await pg.clock.run_for(1000); t1 = await pg.locator('main .tr-rest').text_content(); await pg.clock.run_for(5000); ok(t1 != await pg.locator('main .tr-rest').text_content(), f'{tag}: odliczanie przerwy')
     # Wpis w polu i odhaczenie kaflem na karcie ćwiczenia
-    x = pg.locator('.hz-ex').nth(2); i = x.locator('.hz-se').first.locator('input'); await i.nth(0).fill('41,5'); await i.nth(0).dispatch_event('change'); await pg.wait_for_timeout(200); e = await sets(pg)
+    x = pg.locator('.hz-ex').nth(2); i = x.locator('.hz-se').first.locator('input'); await i.nth(0).fill('41,5'); await i.nth(0).dispatch_event('change'); await idle(pg); e = await sets(pg)
     ok(e[-1]['kg'] == 41.5 and e[-1]['done'] is False and e[-1].get('reps') is None, f'{tag}: sam ciężar nie oznacza serii i nie dopisuje podpowiedzi ({e[-1]})')
-    k = len(e); await i.nth(0).fill('abc'); await i.nth(0).dispatch_event('change'); await pg.wait_for_timeout(200); ok(len(await sets(pg)) == k and await i.nth(0).input_value() == '41,5', f'{tag}: błędna wartość odrzucona, poprzednia wraca')
+    k = len(e); await i.nth(0).fill('abc'); await i.nth(0).dispatch_event('change'); await idle(pg); ok(len(await sets(pg)) == k and await i.nth(0).input_value() == '41,5', f'{tag}: błędna wartość odrzucona, poprzednia wraca')
     await x.locator('.hz-se .ck').first.click(); await wait(pg, "() => /7\\s*z/.test(document.querySelector('.hz-mh').textContent)"); e = await sets(pg); ok(e[-1]['done'] and e[-1]['kg'] == 41.5, f'{tag}: odhaczenie kaflem')
-    await x.get_by_role('button', name=re.compile('skopiuj wartości serii 1 do serii 2')).click(); await pg.wait_for_timeout(250); e = await sets(pg); ok(e[-1]['set'] == 2 and e[-1]['kg'] == 41.5, f'{tag}: „Kopiuj serię 1 do 2” ({e[-1]})')
+    await x.get_by_role('button', name=re.compile('skopiuj wartości serii 1 do serii 2')).click(); await idle(pg); e = await sets(pg); ok(e[-1]['set'] == 2 and e[-1]['kg'] == 41.5, f'{tag}: „Kopiuj serię 1 do 2” ({e[-1]})')
     await x.locator('.hz-se .ck').first.click(); await wait(pg, "() => /6\\s*z/.test(document.querySelector('.hz-mh').textContent)"); ok((await sets(pg))[-1]['done'] is False, f'{tag}: ponowne dotknięcie cofa serię')
     # Czas: ręcznie, ±1 i stoper
-    m = pg.locator('.hz-tmr input'); await m.fill('71'); await m.dispatch_event('change'); await pg.wait_for_timeout(250); s = await pg.evaluate(EV, 'train.session'); ok(s[-1]['date'] == DAY and s[-1]['minutes'] == 71, f'{tag}: minuty wpisane ręcznie ({s[-1]})')
-    await pg.locator('.hz-tmr').get_by_role('button', name=re.compile('więcej|plus|\\+1|dłuż', re.I)).click(); await pg.wait_for_timeout(250); s = await pg.evaluate(EV, 'train.session'); ok(s[-1]['minutes'] == 72, f'{tag}: +1 minuta')
+    m = pg.locator('.hz-tmr input'); await m.fill('71'); await m.dispatch_event('change'); await idle(pg); s = await pg.evaluate(EV, 'train.session'); ok(s[-1]['date'] == DAY and s[-1]['minutes'] == 71, f'{tag}: minuty wpisane ręcznie ({s[-1]})')
+    await pg.locator('.hz-tmr').get_by_role('button', name=re.compile('więcej|plus|\\+1|dłuż', re.I)).click(); await idle(pg); s = await pg.evaluate(EV, 'train.session'); ok(s[-1]['minutes'] == 72, f'{tag}: +1 minuta')
     # Technika, zasady, zmiana dnia
     await x.locator('.hz-more summary').click(); await x.locator('.hz-tech .bodymap').first.wait_for(); ok('Kolana' in clean(await x.locator('.hz-tech').text_content()) or len(await x.locator('.hz-tech li').all()) > 3, f'{tag}: technika z mapą mięśni i listą błędów')
     await pg.locator('.hz-wt-d').nth(2).click(); await pg.wait_for_selector('.hz-nt .hz-stp'); h = clean(await text(pg, '.hz-mh')); ok('d=2027-01-13' in pg.url and 'Rower + ABS' in h, f'{tag}: wybór dnia z tygodnia')
@@ -59,7 +59,7 @@ async def run_skupienie(pw, w, engine='chromium'):
     ok(await pg.locator('.hz-fx-tw > span').count() == len(PLAN) and await pg.locator('.hz-fx-tw .is-on').count() == 5 and await pg.locator('.hz-tips li').count() >= 3, f'{tag}: wieże ćwiczeń, wskazówki techniki obok')
     # Krok zapisuje się po 900 ms jako szkic; szybkie kliknięcia to jeden zapis
     for _ in range(2): await pg.get_by_role('button', name='Ciężar: więcej').click()
-    a = len(await sets(pg)); await pg.clock.run_for(1000); await pg.wait_for_timeout(200); e = await sets(pg); ok(a == n0 and len(e) == n0 + 1 and e[-1]['kg'] == 37.5 and not e[-1]['done'], f'{tag}: dwa kroki po 2,5 kg — jeden zapis po chwili ({e[-1]})')
+    a = len(await sets(pg)); await pg.clock.run_for(1000); await idle(pg); e = await sets(pg); ok(a == n0 and len(e) == n0 + 1 and e[-1]['kg'] == 37.5 and not e[-1]['done'], f'{tag}: dwa kroki po 2,5 kg — jeden zapis po chwili ({e[-1]})')
     await pg.get_by_role('button', name='RIR 3').click(); await wait(pg, "() => document.querySelector('.hz-fx-rir [aria-pressed=true]')?.textContent === '3'"); await pg.evaluate('document.activeElement.blur()'); await pg.keyboard.press('Enter'); await wait(pg, "t => document.querySelector('.hz-fx-u h1').textContent.replace(/\\u00a0/g, ' ') === t", PLAN[2][0]['name']); e = await sets(pg)
     ok(e[-1]['done'] and e[-1]['kg'] == 37.5 and e[-1]['reps'] == 12 and e[-1]['rir'] == 3, f'{tag}: Enter zapisuje serię z ciężarem, powtórzeniami i RIR ({e[-1]})')
     # Przerwa: wieże minut, +30 s, wyjście i powrót, koniec, pominięcie

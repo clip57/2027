@@ -40,6 +40,11 @@ TRACK = """(() => { window.__href = location.href; addEventListener('hashchange'
   for (const k of ['replaceState', 'pushState']) { const f = history[k]; history[k] = function (...a) { const r = f.apply(this, a); window.__href = location.href; return r; }; } })()"""
 # LATE=300 — aplikacja dostaje każdą zmianę adresu z opóźnieniem (ms): test, który czyta starą stronę, pada wtedy zawsze, a nie raz na kilka przebiegów w CI
 if os.environ.get('LATE'): TRACK = "addEventListener('hashchange', e => { if (e.late) return; e.stopImmediatePropagation(); setTimeout(() => { const n = new HashChangeEvent('hashchange', { oldURL: e.oldURL, newURL: e.newURL }); n.late = 1; dispatchEvent(n); }, %d); }, true);" % int(os.environ['LATE']) + TRACK
+# SAVE=400 — każdy zapis do bazy kończy się później (ms): test, który po zapisie czyta stan sprzed zapisu (warunek spełniony już wcześniej, stała pauza), pada zawsze
+SAVE = "(() => { const wait = setTimeout, P = IDBTransaction.prototype, d = Object.getOwnPropertyDescriptor(P, 'oncomplete'); Object.defineProperty(P, 'oncomplete', { ...d, set(f) { d.set.call(this, f && this.mode !== 'readonly' ? e => { window.__busy++; wait(() => { f.call(this, e); wait(() => { window.__busy--; }, 0); }, %d); } : f); } }); })()" % int(os.environ.get('SAVE') or 0)
+# Zapis do bazy jest asynchroniczny: `idle` czeka na koniec wszystkich transakcji i odświeżenie widoku po nich (zamiast stałej pauzy)
+BUSY = "(() => { const wait = setTimeout, P = IDBDatabase.prototype, t = P.transaction; window.__busy = 0; P.transaction = function (...a) { const x = t.apply(this, a), end = () => wait(() => { window.__busy--; }, 0); window.__busy++; for (const k of ['complete', 'abort']) x.addEventListener(k, end); return x; }; })()"
+async def idle(pg): await pg.wait_for_function('() => !window.__busy')
 async def wait(pg, js, arg=None):
     await pg.wait_for_function(js, arg=arg)
     if 'location.hash' in js: await drawn(pg)
@@ -76,6 +81,7 @@ async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium
     b = await getattr(pw, engine).launch(args=['--font-render-hinting=full'] if os.environ.get('HINT') and engine == 'chromium' else [])   # HINT=1 — szerokości liter zaokrąglane do pełnych pikseli, jak na maszynie CI
     mob = w < 700
     ctx = await b.new_context(viewport={'width': w, 'height': 844}, is_mobile=mob, has_touch=mob, color_scheme=theme, timezone_id='Europe/Warsaw', locale='pl-PL', reduced_motion=motion)
+    await ctx.add_init_script(BUSY + (';' + SAVE if os.environ.get('SAVE') else ''))   # przed zegarem testów — liczy się czas rzeczywisty
     await ctx.clock.install(time=clock)
     if look: await ctx.add_init_script(f"if (!sessionStorage.t) {{ sessionStorage.t = 1; localStorage.setItem('p2027.theme', '{theme}'); localStorage.setItem('p2027.look', '{look}'); }}")
     await ctx.add_init_script(TRACK); pg = await ctx.new_page(); settle(pg); errs = []; pg.set_default_timeout(15000)
@@ -86,6 +92,7 @@ async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium
         for obj, f in ((fixtures.synthetic_zapasy(dt.date(2027, 1, 9))[0], f'zapasy_hor_{w}_{theme}.json'), (fixtures.synthetic_care_plan(), f'pielegnacja_hor_{w}_{theme}.json')):
             await pg.set_input_files('input[type=file]', str(fixtures.write(obj, f))); await pg.wait_for_selector('dialog[open]')
             await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano'); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-wg'); await pg.goto(URL + '#/dane'); await pg.wait_for_selector('text=Stan zapisu')
+    await idle(pg)
     return b, pg, errs
 
 async def run_kontrast(pw, w, theme):
