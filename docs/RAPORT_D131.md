@@ -30,11 +30,31 @@ Po tej części **każdy ekran ma układ „Horyzontu”**. Styl „Poprzedni”
 
 ## 4. Kontrole (D-129–D-131 razem)
 
-@@WYNIKI@@
+Przebiegi lokalne 23.12.2026 (Chromium) i WebKit w CI:
+
+| Zestaw | Wynik |
+|---|---|
+| Lint, typy, jednostkowe | czyste; 381 zaliczonych, 0 błędów |
+| E2E w stylu „Poprzedni” | 1818 / 1818 |
+| E2E `LOOK=moduly` (Dane i okna w „Horyzoncie”) | 1818 / 1818 |
+| Działanie ekranów „Horyzontu” | „Dziś” 105, Nauka 117, Trening 85, Zapasy 63, Dieta 76, Czas 50, System 217 — bez błędów |
+| Wygląd każdego ekranu (`horyzont_ekrany.py`) | 12 modułów × 22 kontrole: 320–1920 px, pismo 125%, cele dotyku, język, kontrast — bez błędów |
+| Kontrast z pikseli w całej aplikacji | 390 i 1280 px, oba motywy: ok. 40 tys. wierszy tekstu, 0 poniżej progu |
+| Dostępność (axe, oba style, 390 i 1280 px, oba motywy) | 0 naruszeń, bez przewijania w poziomie |
+| Trening: arkusze i dziennik (oba style) | 118 / 118 w każdym |
+| Synchronizacja plikiem i aktualizacja kodu (oba style) | 23 / 23 w każdym |
+| Synchronizacja w chmurze, serwer testowy (oba style) | 100 / 100 w każdym |
+| Strażnik wizualny wobec `main` | styl „Poprzedni”: 120 zrzutów, **0 różnic** |
+| Plan dnia, nauka (`cfa_smoke`), dokumenty PDF | bez błędów |
+| Silnik Safari (CI, commit `4e87d70`) | aplikacja w obu stylach 249 / 249, zestawy ekranów „Horyzontu” bez błędów |
+
+Usterki znalezione tymi kontrolami i naprawione przed oddaniem: §2.
 
 ## 5. Budżet wydajności
 
-@@BUDZET@@
+Limity podniesione świadomie, bo w pakiecie są dwa pełne układy: arkusz 462 KB (limit 475, było 345), jeden plik 2546 KB (limit 2600, było 2285), JS po kompresji 349 KB (limit 365, było 340),
+JS 1292 KB (limit 1400 bez zmian). Szybkość się nie pogorszyła: start z pustym dziennikiem 191 ms, przy 50 tys. zdarzeń 1,4 s, reakcja na dotknięcie 24 ms, najwięcej 1108 węzłów na ekranie.
+Po usunięciu stylu „Poprzedni” limity można obniżyć.
 
 ## 6. Ograniczenia
 

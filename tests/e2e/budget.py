@@ -100,15 +100,16 @@ async def dom_and_tap(pw, url):
             print(f'     {label} {r}: {n}')
             worst = max(worst, (n, r))
         check(f'{label} (najwięcej: {worst[1]})', worst[0], limit, 'węzłów')
+    # (.hz-tile — ta sama dawka w „Horyzoncie”, D-129)
     # Czas reakcji: dotknięcie dawki w Suplementacji → zmiana aria-pressed widoczna w następnej klatce (mediana z 5)
-    await pg.goto(url + '#/wiecej'); await pg.goto(url + '#/suplementy'); await pg.wait_for_selector('.dose-ck', state='attached')
+    await pg.goto(url + '#/wiecej'); await pg.goto(url + '#/suplementy'); await pg.wait_for_selector('.dose-ck, .hz-doses .hz-tile', state='attached')
     taps = []
     for i in range(5):
         ms = await pg.evaluate("""async i => {
-          const b = document.querySelectorAll('.dose-ck')[i]; const before = b.getAttribute('aria-pressed'); const t0 = performance.now();
+          const b = document.querySelectorAll('.dose-ck, .hz-doses .hz-tile')[i]; const before = b.getAttribute('aria-pressed'); const t0 = performance.now();
           b.click();
           while (performance.now() - t0 < 3000) { await new Promise(r => requestAnimationFrame(r));
-            const now = document.querySelectorAll('.dose-ck')[i]; if (now && now.getAttribute('aria-pressed') !== before) return performance.now() - t0; }
+            const now = document.querySelectorAll('.dose-ck, .hz-doses .hz-tile')[i]; if (now && now.getAttribute('aria-pressed') !== before) return performance.now() - t0; }
           return 99999; }""", i)
         taps.append(round(ms))
     print(f'     dotknięcia (ms): {taps}')
