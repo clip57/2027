@@ -1951,6 +1951,11 @@ async def run_d114(pw, name, url, mobile):
     oled = await pg.evaluate(D114_BG)
     ok(oled == [True, '0,0,0', '#000000', '1'], f'{tag} Ustawienia: głęboka czerń — tło czarne, pasek przeglądarki czarny ({oled})')
     await pg.reload(); await pg.wait_for_selector('.set-sec')
+    # file:// ze skryptem stylu: Chromium czasem oddaje po przeładowaniu localStorage sprzed chwili (docs/PULAPKI.md, D-131). Powtórka tylko wtedy, gdy zniknął sam zapis —
+    # zapis obecny bez atrybutu to nadal błąd aplikacji, tak samo ponowna strata i każda strata po http
+    if url.startswith('file:') and await pg.evaluate("localStorage.getItem('p2027.oled')") != '1':
+        print('UWAGA', tag, 'localStorage zgubiony przez przeglądarkę — jedna powtórka')
+        await pg.get_by_role('group', name='Głęboka czerń').get_by_role('button', name='Włączona').click(); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_selector('.set-sec')
     ok(await pg.evaluate("document.documentElement.hasAttribute('data-oled')"), f'{tag} Ustawienia: głęboka czerń od startu (przed pierwszym renderem)')
     v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia (OLED): dostępność {v[:2]}')
     await pg.get_by_role('group', name='Głęboka czerń').get_by_role('button', name='Wyłączona').click()
