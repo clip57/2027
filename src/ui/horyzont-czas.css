@@ -36,10 +36,10 @@
   .hz-yr-o dl > div::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--g3), color-mix(in oklab, var(--g2) 80%, transparent) 60%, transparent); } .hz-yr-o .is-sum::before { background: linear-gradient(90deg, var(--on), transparent); }
   .hz-yr-o dd { font-size: var(--z-row); font-weight: 620; white-space: nowrap; } .hz-yr-o .is-none { color: var(--on-2); } .hz-yr-x { margin-bottom: 14px; font-size: var(--t-3); } .hz-yr-s { margin-top: 16px; font-size: var(--t-2); color: var(--on-2); }
   .hz-yr-l { position: relative; z-index: 1; padding: 30px var(--m) 0; } .hz-yr-l h2 { font-size: var(--z-h2); font-weight: 600; font-stretch: 110%; } .hz-yr-l ol { margin-top: 10px; }
-  .hz-yr-l li { position: relative; display: grid; grid-template-columns: 5.7rem minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 12px 0; font-size: var(--t-3); break-inside: avoid; } .hz-yr-l time { position: relative; padding-left: 19px; font-weight: 600; font-stretch: 94%; white-space: nowrap; } .hz-yr-l b { font-weight: 640; white-space: nowrap; }
+  .hz-yr-l li { position: relative; display: grid; grid-template-columns: 6.1rem minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 12px 0; font-size: var(--t-3); break-inside: avoid; } .hz-yr-l time { position: relative; padding-left: 19px; font-weight: 600; font-stretch: 94%; white-space: nowrap; } .hz-yr-l b { font-weight: 640; white-space: nowrap; }
   .hz-yr-l time::before { content: ""; position: absolute; left: 0; top: .42em; width: 9px; height: 9px; border-radius: 50%; background: var(--g3); box-shadow: 0 0 9px var(--g3); } .hz-yr-l li::before { content: ""; position: absolute; left: 4px; top: 30px; bottom: -11px; width: 1px; background: var(--border-strong); } .hz-yr-l li:last-child::before { content: none; }
 
-  @media (max-width: 389px) { .hz-yr-l li { grid-template-columns: 5.7rem minmax(0, 1fr); gap: 0 12px; } .hz-yr-l b { grid-column: 2; font-weight: 560; color: var(--text-2); } }
+  @media (max-width: 389px) { .hz-yr-l li { grid-template-columns: 6.1rem minmax(0, 1fr); gap: 0 12px; } .hz-yr-l b { grid-column: 2; font-weight: 560; color: var(--text-2); } }
   @media (max-width: 699px) { .hz-yr-a span:nth-child(even) { display: none; } }
   @media (min-width: 900px) {
     .hz-line.hz-wk { padding-bottom: 32px; } .hz-wk > .hz-arcs-g { gap: 18px 8%; } .hz-wk .hz-arcs { max-width: 300px; } .hz-wk .hz-arc-c::after { left: 6%; right: 6%; }

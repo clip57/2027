@@ -73,7 +73,8 @@ async def contrast(pg, label, bad, css='.tabs, .lv, .toast, .appbar { display: n
 
 async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium', motion='reduce'):
     engine = os.environ.get('ENGINE') or engine   # ENGINE=webkit — cały zestaw w silniku Safari (CI)
-    b = await getattr(pw, engine).launch(); mob = w < 700
+    b = await getattr(pw, engine).launch(args=['--font-render-hinting=full'] if os.environ.get('HINT') and engine == 'chromium' else [])   # HINT=1 — szerokości liter zaokrąglane do pełnych pikseli, jak na maszynie CI
+    mob = w < 700
     ctx = await b.new_context(viewport={'width': w, 'height': 844}, is_mobile=mob, has_touch=mob, color_scheme=theme, timezone_id='Europe/Warsaw', locale='pl-PL', reduced_motion=motion)
     await ctx.clock.install(time=clock)
     if look: await ctx.add_init_script(f"if (!sessionStorage.t) {{ sessionStorage.t = 1; localStorage.setItem('p2027.theme', '{theme}'); localStorage.setItem('p2027.look', '{look}'); }}")

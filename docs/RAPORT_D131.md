@@ -22,6 +22,7 @@ Po tej części **każdy ekran ma układ „Horyzontu”**. Styl „Poprzedni”
 - „Czas treningu” bez tła termometru: dwa ekrany miały tę samą nazwę klasy. Nowy test wykrywa takie kolizje na wszystkich ekranach.
 - „Więcej działań” w Zapasach nie zamyka się po zapisie stanu.
 - Podpisy „Śniadanie” i „Przekąska” na wykresie posiłków mieszczą się w polu na telefonie 375 px także przy innym zaokrąglaniu liter (wykryte w CI, odtworzone z `--font-render-hinting=full`).
+- Rok: daty listy „Przed Tobą” mają pełną kolumnę; Zapasy na telefonie z pismem 125%: data zakupów, która nie mieści się do krawędzi, zostaje samą kreską.
 - Plakietka synchronizacji po zmianie ekranu od razu pokazuje ostatni stan, bez chwili pustego pola (oba style).
 
 ## 3. Pliki
