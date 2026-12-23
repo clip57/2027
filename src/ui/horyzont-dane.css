@@ -1,0 +1,38 @@
+/* D-131 („Horyzont”, etap 5): Dane i synchronizacja — nagłówek z zapisami, dziennik według rodzaju i sekcje bez ramek. Tylko styl „Horyzont”; tokeny z tokens.css. */
+:root[data-look="horyzont"] {
+  .hz-dn-t { display: flex; align-items: center; min-height: 48px; font-size: var(--z-code); font-weight: 640; font-stretch: 108%; letter-spacing: -.015em; }
+  .hz-dn { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 38px; min-width: 0; } .hz-dn > .dn-slot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 38px; } .hz-dn > [role="status"]:empty { display: none; }
+
+  /* Sekcja: tytuł, treść, bez ramki; odstęp zamiast karty */
+  .hz-dn .panel { min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .hz-dn .panel > * { margin-block: 0; } .hz-dn .panel > h2 { display: flex; align-items: center; gap: 10px; } .hz-dn .panel > h2 .ico { flex: none; color: var(--text-2); } .hz-dn .panel p { font-size: var(--z-text); line-height: 1.45; overflow-wrap: anywhere; } .hz-dn .panel .muted { color: var(--text-2); }
+  .hz-dn .dn-sync-s { padding: 13px 16px; border-radius: 18px; font-size: var(--z-lead); font-weight: 600; line-height: 1.3; background: linear-gradient(100deg, color-mix(in oklab, var(--success) 15%, var(--surface)), var(--surface) 62%); }
+  .hz-dn .has-unsent .dn-sync-s { background: linear-gradient(100deg, color-mix(in oklab, var(--warning) 17%, var(--surface)), var(--surface) 62%); } .hz-dn .dn-cloud:not(.is-ready) .dn-sync-s { background: var(--surface); }
+  .hz-dn .dn-plain, .hz-dn .panel .banner { padding: 12px 14px; border: 0; border-radius: 16px; font-size: var(--t-3); color: var(--text); background: color-mix(in oklab, var(--warning) 13%, var(--surface)); } .hz-dn .dn-plain.muted { padding: 0; color: var(--text-2); background: none; }
+  .hz-dn .panel .banner:is(.info, .ok) { background: color-mix(in oklab, var(--success) 12%, var(--surface)); } .hz-dn .panel .banner.err { background: color-mix(in oklab, var(--danger) 14%, var(--surface)); }
+
+  /* Pary nazwa i wartość: wiersze z linią światła */
+  .hz-dn .kv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; } .hz-dn .kv dt { margin: 0; padding-top: 10px; font-size: var(--t-3); color: var(--text-2); background: linear-gradient(90deg, var(--veil-2), var(--veil) 40%, transparent) 0 0 / 100% 1px no-repeat; }
+  .hz-dn .kv dd { padding-bottom: 10px; font-size: var(--z-text); font-weight: 560; line-height: 1.4; } .hz-dn .kv dd .muted { display: block; margin-top: 2px; font-size: var(--t-3); font-weight: 440; } .hz-dn .kv > dt:first-child { background: none; }
+
+  /* Przyciski i pola: te same kształty co w pozostałych modułach */
+  .hz-dn .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; } .hz-dn .row :is(button, .btn) { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; margin: 0; padding: 0 20px; border: 0; border-radius: 25px; font-size: var(--z-text); font-weight: 600; line-height: 1.2; }
+  .hz-dn .row button:not(.primary) { color: var(--text); background: var(--accent-soft); box-shadow: none; } .hz-dn .row button.danger { color: var(--danger); } .hz-dn .row button.dn-cloud-auto-b[aria-pressed="true"] { color: var(--bg); background: var(--text); } .hz-dn .dn-cloud-auto-b[aria-pressed="true"] .ico { color: inherit; }
+  .hz-dn .field { display: grid; gap: 5px; margin: 0; } .hz-dn .field > span { font-size: var(--t-3); font-weight: 540; color: var(--text-2); } .hz-dn :is(.field input, .field select) { width: 100%; min-height: 50px; padding-inline: 16px; border-radius: 16px; font-size: var(--z-lead); }
+  .hz-dn .dn-cloud-form { max-width: none; gap: 12px; } .hz-dn details > summary { min-height: 48px; font-size: var(--z-text); font-weight: 560; color: var(--text); } .hz-dn .hz-more { border-block: 1px solid var(--veil); }
+  .hz-dn .dn-ics-kinds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; } .hz-dn .dn-ics-kinds .chk { gap: 10px; min-height: 46px; font-size: var(--z-text); font-weight: 540; } .hz-dn .dn-ics .row { align-items: flex-end; } .hz-dn .dn-ics .field { flex: 0 0 116px; } .hz-dn .dn-ics [role="status"]:empty { display: none; }
+
+  .hz-dn .panel [hidden] { display: none; }   /* np. „Powtórz hasło szyfrowania” — dopiero na pierwszym urządzeniu */
+
+  /* Dziennik według rodzaju */
+  .hz-dn-k ul { display: grid; } .hz-dn-k li { display: grid; grid-template-columns: minmax(0, 11.5em) minmax(40px, 1fr) minmax(3.2em, auto); align-items: center; gap: 12px; min-height: 40px; font-size: var(--z-text); line-height: 1.25; } .hz-dn-k li b { text-align: right; font-weight: 620; }
+  .hz-dn-k li > i { height: 9px; overflow: hidden; border-radius: 3px; background: color-mix(in oklab, var(--g2) calc(12% + var(--lum) * 28%), var(--surface-2)); } .hz-dn-k li > i > i { display: block; min-width: 3px; height: 100%; border-radius: 3px; background: linear-gradient(90deg var(--mix), var(--g3), color-mix(in oklab, var(--g4) calc(var(--lum) * 100%), var(--g3))); }
+
+  /* Listy: diagnostyka, błędy, kopie, tabela stanów */
+  .hz-dn :is(.dn-diag-list, .dn-err-list, .dn-bk-list) { gap: 0; } .hz-dn :is(.dn-diag-list, .dn-err-list, .dn-bk-list) li { padding: 12px 0; border: 0; background: linear-gradient(90deg, var(--veil-2), var(--veil) 40%, transparent) 0 0 / 100% 1px no-repeat; } .hz-dn :is(.dn-diag-list, .dn-err-list, .dn-bk-list) li:first-child { background: none; }
+  .hz-dn .dg-t { font-weight: 580; } .hz-dn .dg-ok .ico { color: var(--success); } .hz-dn .dg-warn .ico { color: var(--warning); } .hz-dn .dg-info .ico { color: var(--text-2); } .hz-dn .dn-diag-list li > div { min-width: 0; } .hz-dn .dn-diag a { color: var(--text); }
+  .hz-dn .dn-bk-list li { display: grid; gap: 10px; font-size: var(--z-text); } .hz-dn .scroll-x { margin: 0; } .hz-dn table.data { font-size: var(--t-3); } .hz-dn table.data tbody tr { background: none; } .hz-dn table.data :is(th, td) { padding: 9px 10px 9px 0; }
+  @media (min-width: 560px) { .hz-dn .kv { grid-template-columns: minmax(8rem, .42fr) minmax(0, 1fr); } .hz-dn .kv dt, .hz-dn .kv dd { padding-block: 10px; } .hz-dn .kv dt { font-size: var(--z-text); } .hz-dn .kv dd { background: linear-gradient(90deg, var(--veil), transparent) 0 0 / 100% 1px no-repeat; } .hz-dn .kv > dd:nth-child(2) { background: none; } .hz-dn .dn-ics-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .hz-view.is-dane { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 64px; align-items: start; } .hz-dn, .hz-dn > .dn-slot { gap: 46px; } }
+  @media (max-width: 559px) { .hz-dn :is(.dn-sync, .dn-cloud) .row button { flex: 1 1 100%; } }
+}

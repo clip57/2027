@@ -2,7 +2,7 @@
 // { id, level: 'ok' | 'info' | 'warn', title, detail, href } — widok w module Dane, test w tests/unit/diagnostics.test.mjs.
 import { stockInfo, allItems } from './inventory.js';
 import { SRC } from '../data.js';
-import { addDays, shortDate } from '../dates.js';
+import { addDays, listDate, longDate, shortDate } from '../dates.js';
 import { PLAN_START, TRAIN_START } from '../resolver.js';
 import { packStatus, markersIn } from '../private.js';
 import rekomp from '../../data/rekomp.json' with { type: 'json' };
@@ -36,11 +36,11 @@ export function diagnose(state, { today, custom = [], quarantined = 0, health = 
   // CFA: bloki odhaczone z datą w przyszłości (np. pomyłka przy odhaczaniu harmonogramu)
   const future = SRC.cfa.D.bloki.filter(b => b.data > today && state.cfaDone.has(b.nr));
   push('cfa-future', future.length ? 'warn' : 'ok', future.length ? `Bloki CFA odhaczone z przyszłą datą: ${future.length}` : 'Brak bloków CFA odhaczonych „na zapas”',
-    future.length ? future.slice(0, 5).map(b => `nr ${b.nr} (${b.data})`).join(', ') : '', future.length ? `#/cfa?v=dzien&d=${future[0].data}` : null);
+    future.length ? future.slice(0, 5).map(b => `nr ${b.nr} (${listDate(b.data)})`).join(', ') : '', future.length ? `#/cfa?v=dzien&d=${future[0].data}` : null);
   // MPW (D-095): to samo dla planu MPW
   const mFuture = SRC.mpw.D.bloki.filter(b => b.data > today && state.mpwDone?.has(b.nr));
   push('mpw-future', mFuture.length ? 'warn' : 'ok', mFuture.length ? `Bloki MPW odhaczone z przyszłą datą: ${mFuture.length}` : 'Brak bloków MPW odhaczonych „na zapas”',
-    mFuture.length ? mFuture.slice(0, 5).map(b => `nr ${b.nr} (${b.data})`).join(', ') : '', mFuture.length ? `#/mpw?v=dzien&d=${mFuture[0].data}` : null);
+    mFuture.length ? mFuture.slice(0, 5).map(b => `nr ${b.nr} (${listDate(b.data)})`).join(', ') : '', mFuture.length ? `#/mpw?v=dzien&d=${mFuture[0].data}` : null);
 
   // Dziennik: kwarantanna i zdarzenia z nowszej wersji
   // `quarantined` — wpisy nieodzyskane (R1: także wiersze z chmury, których ta wersja nie przyjmuje); odzyskane wpisy nie są liczone
@@ -54,7 +54,7 @@ export function diagnose(state, { today, custom = [], quarantined = 0, health = 
   const pre = Object.values(state.train || {}).filter(s => s.date < TRAIN_START).length
     + Object.keys(state.trainSessions || {}).filter(d => d < TRAIN_START).length
     + Object.keys(state.trainDetails || {}).filter(d => d < TRAIN_START).length;   // D-106: szczegóły sesji
-  if (pre) push('pre-start', 'info', `Wpisy treningowe sprzed startu planu: ${pre}`, `Zachowane w dzienniku i w synchronizacji; statystyki i historia liczone od ${TRAIN_START} (D-088, D-100).`);
+  if (pre) push('pre-start', 'info', `Wpisy treningowe sprzed startu planu: ${pre}`, `Zachowane w dzienniku i w synchronizacji; statystyki i historia liczone od ${longDate(TRAIN_START)} (D-088, D-100).`);
 
   // Pakiet prywatny (D-091): czy pasuje do danych aplikacji (znaczniki) i do bieżącej wersji planu
   const pk = packStatus(state.privatePack, { start: PLAN_START, markers: { 'rek-priv': /** @type {any} */ (rekomp).markers ?? markersIn(rekomp), 'mp-why': markersIn(SRC.mealprep) } });
@@ -63,8 +63,8 @@ export function diagnose(state, { today, custom = [], quarantined = 0, health = 
     [pk.missingSections.length && `brak sekcji: ${pk.missingSections.join(', ')}`, ...Object.entries(pk.missing).map(([id, l]) => `${id}: brak fragmentów ${l.join(', ')}`)]
       .filter(Boolean).join('; ') + '. Wygeneruj pakiet ponownie ze źródeł (tools/extract/build_private_pack.py) i zaimportuj.', '#/rekompozycja');
   else if (!pk.current) push('private', 'info', `Pakiet prywatny z wcześniejszej wersji planu${pk.created ? ` (utworzony ${pk.created})` : ''}`,
-    `Treść jest kompletna, ale pakiet nie ma oznaczenia planu od ${PLAN_START}. Zaktualizuj go: python3 tools/extract/private_pack_lib.py <stary.json> <nowy.json>, potem zaimportuj nowy plik (zastąpi poprzedni).`);
-  else push('private', 'ok', `Pakiet prywatny aktualny (plan od ${pk.planStart})`);
+    `Treść jest kompletna, ale pakiet nie ma oznaczenia planu od ${longDate(PLAN_START)}. Zaktualizuj go: python3 tools/extract/private_pack_lib.py <stary.json> <nowy.json>, potem zaimportuj nowy plik (zastąpi poprzedni).`);
+  else push('private', 'ok', `Pakiet prywatny aktualny (plan od ${longDate(pk.planStart)})`);
 
   // Pielęgnacja (D-094): plan z danych użytkownika — kroki wskazujące produkt, którego nie ma (np. usunięty)
   const cm = careModel(state.careDefs || []);

@@ -5,7 +5,7 @@ import { IdbAdapter } from './core/storage/adapter-idb.js';
 import { today } from './core/dates.js';
 import { SRC } from './core/data.js';
 import { createAutoSync } from './core/sync/cloud-auto.js';
-import { autoRound, autoCheck, describeError, cloudStatus } from './core/sync/cloud-local.js';
+import { autoRound, autoCheck, describeError, cloudStatus, loadConfig } from './core/sync/cloud-local.js';
 import { setCustomItems } from './core/calc/inventory.js';
 import { GROUPS, byId, modulesOn } from './modules/registry.js';
 import { icon } from './ui/icons.js';
@@ -166,10 +166,12 @@ const SYNC_TXT = { running: ['refresh-cw', 'Synchronizacja…', 'run'], waiting:
 const hhmmOf = ms => new Date(ms).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
 function syncChip() {
   const el = h('a', { class: 'sync-chip', href: '#/dane', 'aria-label': 'Stan synchronizacji — otwórz Dane' });
+  let last = 0;   // odczyt stanu jest asynchroniczny: wygrywa ostatnie odświeżenie
   const paint = async () => {
-    const s = ctx.cloudAuto?.state?.() || { phase: 'idle' };
+    const s = ctx.cloudAuto?.state?.() || { phase: 'idle' }, turn = ++last;
     let ic, txt, tone;
-    if (SYNC_TXT[s.phase]) [ic, txt, tone] = SYNC_TXT[s.phase];
+    // Bez skonfigurowanej chmury fazy „za chwilę” i „w toku” (tuż po zapisie) nie dotyczą tego urządzenia (D-131)
+    if (SYNC_TXT[s.phase] && (!ctx.store || await loadConfig(ctx.store).catch(() => null))) [ic, txt, tone] = SYNC_TXT[s.phase];
     else {
       const st = ctx.store ? await cloudStatus(ctx.store).catch(() => null) : null;
       if (!st?.config) [ic, txt, tone] = ['smartphone', 'Dane na tym urządzeniu', 'off'];
@@ -177,6 +179,7 @@ function syncChip() {
       else if (st.pending) [ic, txt, tone] = ['cloud-upload', `Do wysłania: ${st.pending}`, 'run'];
       else [ic, txt, tone] = ['cloud-check', s.lastOk || st.lastSync ? `Zsynchronizowano ${hhmmOf(s.lastOk || Date.parse(st.lastSync))}` : 'Zsynchronizowano', 'ok'];
     }
+    if (turn !== last) return;
     el.className = `sync-chip is-${tone}`; el.title = txt;
     clear(el).append(icon(ic, { size: 16 }), h('span', {}, txt));
   };

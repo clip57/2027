@@ -1,7 +1,7 @@
 """D-127: styl aplikacji w zestawach testów. Aplikacja startuje w „Horyzoncie”; zestawy pisane dla wcześniejszego układu wybierają styl jawnie.
 LOOK=instrument (domyślnie tutaj) — „Poprzedni”, ustawiany raz na kartę (wybór przyciskiem w teście zostaje po przeładowaniu);
 LOOK=horyzont — „Horyzont” na wszystkich ekranach;
-LOOK=moduly — moduły w „Horyzoncie”, a „Dziś” (D-126), Nauka (D-128), Trening i grupa Dieta (D-129) — przebudowane w „Horyzoncie” — w poprzednim układzie (zmiana przy każdej zmianie trasy): komplet kontroli modułów w stylu domyślnym.
+LOOK=moduly — moduły w „Horyzoncie”, a „Dziś” (D-126), Nauka (D-128), Trening i grupa Dieta (D-129), Kalendarz, Pielęgnacja, „Więcej”, Ustawienia, Bezpieczeństwo i Rekompozycja (D-131) — przebudowane w „Horyzoncie” — w poprzednim układzie (zmiana przy każdej zmianie trasy): Dane, okna i reszta w stylu domyślnym.
 „Dziś” i dolny pasek w „Horyzoncie” sprawdza horyzont_dzis.py, Naukę — horyzont_moduly.py, dalsze moduły — horyzont_trening.py, horyzont_zapasy.py, horyzont_dieta.py itd. oraz horyzont_ekrany.py."""
 import os
 from playwright.async_api import Browser

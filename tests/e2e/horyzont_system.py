@@ -1,5 +1,5 @@
-"""D-131 „Horyzont”, etap 5: Kalendarz, Pielęgnacja, Więcej, Ustawienia, Bezpieczeństwo i Rekompozycja — działanie, liczby z danych planu, zapisy te same co w stylu „Poprzedni”.
-Uruchomienie: python3 tests/e2e/horyzont_system.py [kalendarz] [pielegnacja] [wiecej] [ustawienia] [bezpieczenstwo] [rekompozycja]. Wygląd: horyzont_ekrany.py kalendarz pielegnacja wiecej. Dane syntetyczne (plan pielęgnacji: synthetic_care_plan)."""
+"""D-131 „Horyzont”, etap 5: Kalendarz, Pielęgnacja, Więcej, Ustawienia, Bezpieczeństwo, Rekompozycja i Dane — działanie, liczby z danych planu, zapisy te same co w stylu „Poprzedni”.
+Uruchomienie: python3 tests/e2e/horyzont_system.py [kalendarz] [pielegnacja] [wiecej] [ustawienia] [bezpieczenstwo] [rekompozycja] [dane]. Wygląd: horyzont_ekrany.py kalendarz pielegnacja wiecej. Dane syntetyczne (plan pielęgnacji: synthetic_care_plan)."""
 import asyncio, json, os, re, sys
 os.environ.setdefault('LOOK', 'horyzont')
 import fixtures
@@ -140,8 +140,30 @@ async def run_rekompozycja(pw, w):
     f = fixtures.write(fixtures.synthetic_private_pack(), 'horyzont_prywatne.json'); await go(pg, 'dane', 'text=Stan zapisu'); await pg.set_input_files('input[type=file]', str(f)); await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano'); await go(pg, 'rekompozycja?s=s1', '.hz-ks-a'); ok('pakiecie prywatnym' not in await text(pg, '.hz-ks-a') and len(await text(pg, '.hz-ks-a')) > 40, f'{tag}: sekcja z pakietu prywatnego')
     ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
+async def run_dane(pw, w):
+    tag = f'Dane {w} px'; b, pg, errs = await fresh(pw, w); await go(pg, 'dane', '.dn-bk')
+    N = await pg.evaluate("new Promise(r => { const q = indexedDB.open('p2027'); q.onsuccess = () => { const a = q.result.transaction('events').objectStore('events').getAll(); a.onsuccess = () => { q.result.close(); r(a.result.map(e => [e.t, String(e.d.key || '').startsWith('supp.dose:'), new Date(parseInt(e.hlc)).toLocaleDateString('sv')])); }; }; })")
+    rows = {re.sub(r'\s+', ' ', k): int(re.sub(r'\D', '', v)) for k, v in await pg.eval_on_selector_all('.hz-dn-k li', "e => e.map(x => [x.querySelector('span').textContent, x.querySelector('b').textContent])")}; cnt = lambda *t: sum(e[0] in t for e in N)
+    ok(await text(pg, '.hz-mh-v b') == str(len(N)) and sum(rows.values()) == len(N), f'{tag}: liczba zdarzeń z dziennika i ta sama suma rodzajów ({len(N)})')
+    ok(rows['Serie treningu'] == cnt('train.set') and rows['Bloki MPW'] == cnt('mpw.done') and rows['Bloki CFA'] == cnt('cfa.done') and rows['Stany zapasów'] == cnt('inv.count'), f'{tag}: rodzaje policzone ({rows})')
+    td = sum(e[2] == DAY for e in N); ye = sum(e[2] == '2027-01-11' for e in N); a = await text(pg, '.hz-pb-t'); await pg.locator('.hz-pb').focus(); await pg.keyboard.press('ArrowLeft'); z = await text(pg, '.hz-pb-t'); ok('Dziś' in a and f' {td} zapis' in f' {a}' and 'pn 11.01' in z and (f' {ye} zapis' in f' {z}' or not ye), f'{tag}: odczyt dnia ({a} | {z})')
+    H = await pg.eval_on_selector_all('main .panel > h2', 'e => e.map(x => x.textContent)'); want = ['Synchronizacja przez iCloud Drive', 'Synchronizacja w chmurze', 'Stan zapisu', 'Aktualizacja aplikacji', 'Dziennik według rodzaju', 'Kontrola stanów magazynu', 'Przypomnienia w kalendarzu', 'Diagnostyka danych', 'Dziennik błędów', 'Kopie automatyczne']
+    ok(H == want, f'{tag}: komplet sekcji w kolejności jak dotąd ({len(H)})'); inv = pg.locator('#dn-inv'); s = re.sub(r'\s+', ' ', await inv.locator('summary').inner_text()); await inv.locator('summary').click(); n = await inv.locator('tbody tr').count()
+    ok(sum(int(x) for x in re.findall(r': (\d+)', s)) == n and n > 40 and await inv.locator('table').is_visible(), f'{tag}: kontrola stanów, {n} pozycji ({s})')
+    async with pg.expect_download() as dl: await pg.get_by_role('button', name='Wyślij do iCloud').click()
+    x = json.loads(open(await (await dl.value).path(), encoding='utf8').read()); ok(x['format'] == '2027-sync' and x['count'] == len(x['events']) == len(N), f'{tag}: plik synchronizacji ({x["count"]} zdarzeń)'); await wait(pg, "() => /ostatni|Ostatnie wysłanie/.test(document.querySelector('.dn-sync-m')?.textContent) && !document.querySelector('.dn-sync-m').textContent.startsWith('Ostatnie wysłanie: jeszcze nie')")
+    f = fixtures.write(fixtures.synthetic_care_plan(), 'horyzont_pielegnacja.json'); await pg.set_input_files('input[type=file]', str(f)); await pg.wait_for_selector('dialog >> text=Scal dane'); ok('Plan pielęgnacji' in await text(pg, 'dialog'), f'{tag}: podgląd importu'); await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano')
+    await wait(pg, "() => document.querySelectorAll('.dn-bk-list li').length === 1"); ok('Kopie automatyczne 1' in re.sub(r'\s+', ' ', await text(pg, '.hz-mh-f')) and 'Plan pielęgnacji' in await text(pg, '.hz-dn-k') and 'plan pielęgnacji' in await text(pg, '.dn-plain'), f'{tag}: po imporcie kopia, nowy rodzaj i ostrzeżenie o jawnym pliku')
+    await pg.get_by_role('button', name='Przywróć stany Zapasów').click(); await pg.wait_for_selector('#toast'); ok('takie same' in await text(pg, '#toast'), f'{tag}: przywracanie stanów z kopii')
+    async with pg.expect_download() as dl: await pg.get_by_role('button', name='Pobierz plik .ics').click()
+    ok(open(await (await dl.value).path(), encoding='utf8').read().count('BEGIN:VEVENT') > 10 and 'wydarzeniami' in await text(pg, '.dn-ics'), f'{tag}: plik .ics')
+    if w > 900:   # plakietka w pasku górnym: bez skonfigurowanej chmury nigdy „Za chwilę synchronizacja”
+        await pg.evaluate("() => { window.__c = []; new MutationObserver(() => { const t = document.querySelector('.sync-chip')?.textContent; if (t) window.__c.push(t); }).observe(document.body, { subtree: true, childList: true, characterData: true }); }"); await pg.evaluate("location.hash = '#/suplementy'"); await pg.wait_for_selector('.hz-mp'); await pg.locator('.hz-mp .ck, .hz-mp .hz-tile').first.click(); await pg.wait_for_timeout(1500)
+        c = set(await pg.evaluate('window.__c')); ok(c == {'Dane na tym urządzeniu'}, f'{tag}: plakietka bez chmury ({c})')
+    ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
+
 W = lambda f: lambda pw: [f(pw, 390), f(pw, 1280)]
-PARTS = {'kalendarz': W(run_kalendarz), 'pielegnacja': W(run_pielegnacja), 'wiecej': W(run_wiecej), 'ustawienia': W(run_ustawienia), 'bezpieczenstwo': W(run_bezpieczenstwo), 'rekompozycja': W(run_rekompozycja)}
+PARTS = {'kalendarz': W(run_kalendarz), 'pielegnacja': W(run_pielegnacja), 'wiecej': W(run_wiecej), 'ustawienia': W(run_ustawienia), 'bezpieczenstwo': W(run_bezpieczenstwo), 'rekompozycja': W(run_rekompozycja), 'dane': W(run_dane)}
 async def main():
     want = sys.argv[1:] or list(PARTS)
     if bad_arg := set(want) - set(PARTS): sys.exit(f'Nieznane części: {sorted(bad_arg)}')

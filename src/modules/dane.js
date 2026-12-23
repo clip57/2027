@@ -9,7 +9,7 @@ import { reduce } from '../core/storage/store.js';
 import { randomId } from '../core/ids.js';
 import { checkInput } from '../ui/check.js';
 import { sheet } from '../ui/components.js';
-import { listDate, shortDate } from '../core/dates.js';
+import { listDate, longDate, shortDate } from '../core/dates.js';
 import { icon } from '../ui/icons.js';
 import { cloudSection } from './dane-cloud.js';
 import { diagnose } from '../core/calc/diagnostics.js';
@@ -17,6 +17,8 @@ import { buildIcs, ICS_KINDS } from '../core/ics.js';
 import { addDays } from '../core/dates.js';
 import { PLAN_START } from '../core/resolver.js';
 import { cloudStatus } from '../core/sync/cloud-local.js';
+import { isHoryzont } from '../ui/prefs.js';
+import { dataFrame, stockTable } from './dane_hz.js';
 
 const KIND = { sync: 'Kopia / synchronizacja 2027', 'zapasy-v31': 'Kopia ZAPASY v31', private: 'Pakiet prywatny',
   'cfa-progress': 'Postęp CFA (postep-nauki.json)', 'cfa-errors': 'Error log CFA (error-log.csv)', care: 'Plan pielęgnacji (2027-pielegnacja.json)',
@@ -72,7 +74,9 @@ export async function renderDane(root, ctx) {
   const health = store?.health || { ok: false, persisted: false, quarantined: 0, restored: 0, error: ctx.storeError };
   // Kolejność (D-077): synchronizacja — najczęstsza czynność — na górze; potem aktualizacja kodu, stan zapisu, kontrola, kopie
   const syncSlot = h('div', { class: 'dn-slot' });
-  add(root, h('header', { class: 'dn-head' }, h('h1', {}, 'Dane i synchronizacja'),
+  // D-131: w „Horyzoncie” te same sekcje w tej samej kolejności, pod nagłówkiem z dziennikiem zapisów i w dwóch kolumnach
+  const hz = isHoryzont() ? dataFrame(root, ctx, { mode: runMode(), version: versionLabel(), ok: health.ok, unsent, backups: meta.backups || [] }) : null, main = hz?.main || root, side = hz?.side || root;
+  add(main, !hz && h('header', { class: 'dn-head' }, h('h1', {}, 'Dane i synchronizacja'),
     h('div', { class: 'topline' }, h('span', { class: 'date' }, `${runMode()} · wersja ${versionLabel()}`))), msg, syncSlot,
     h('section', { class: 'panel', 'aria-labelledby': 'h-stan' }, h('h2', { id: 'h-stan' }, 'Stan zapisu'),
       h('dl', { class: 'kv' },
@@ -146,12 +150,12 @@ export async function renderDane(root, ctx) {
       h('p', { class: 'muted' }, `${name} · ${KIND[pv.kind] || 'nierozpoznany'}`),
       // D-091: pakiet prywatny — czy przygotowany dla bieżącej wersji planu
       pv.kind === 'private' && (() => { const p = pv.fresh[0]?.d?.pack; return p && h('p', { class: 'muted' }, p.plan?.start
-        ? `Pakiet przygotowany dla planu od ${p.plan.start}${p.plan.start === PLAN_START ? ' (bieżący)' : ` — bieżący plan zaczyna się ${PLAN_START}`}.`
+        ? `Pakiet przygotowany dla planu od ${longDate(p.plan.start)}${p.plan.start === PLAN_START ? ' (bieżący)' : ` — bieżący plan zaczyna się ${longDate(PLAN_START)}`}.`
         : `Pakiet bez oznaczenia wersji planu${p.created ? ` (utworzony ${p.created})` : ''} — zaktualizuj go skryptem private_pack_lib.py (Diagnostyka danych).`); })(),
       // D-121: dawki prywatne — co zostanie wczytane (lista zastępuje poprzednią)
       pv.kind === 'private-doses' && pv.ok && (() => { const v = pv.fresh[0]?.d?.value || []; return h('div', {},
         h('p', { class: 'muted' }, `Dawek: ${v.length}. Lista zastępuje poprzednio wczytaną; dawki pojawią się w Suplementacji i w planie dnia (bez Zapasów).`),
-        h('ul', { class: 'dn-pv-list' }, v.map(d => h('li', {}, `${d.time} · ${d.name} — ${d.label} · ${d.from ? `od ${d.from}` : 'od zawsze'}${d.until ? ` do ${d.until}` : ' do odwołania'}`)))); })(),
+        h('ul', { class: 'dn-pv-list' }, v.map(d => h('li', {}, `${d.time} · ${d.name} — ${d.label} · ${d.from ? `od ${longDate(d.from)}` : 'od zawsze'}${d.until ? ` do ${longDate(d.until)}` : ' do odwołania'}`)))); })(),
       pv.file && h('p', {}, `Plik wyeksportowany ${when(pv.file.exportedAt)} na urządzeniu ${pv.file.device || '—'}${pv.file.device === store.device ? ' (to urządzenie)' : ''}.`),
       // R2: postęp CFA — z którego planu pochodzi plik i które bloki zostaną oznaczone
       pv.notice && h('div', { class: `banner ${pv.notice.level} dn-pv-note` }, pv.notice.text),
@@ -182,15 +186,16 @@ export async function renderDane(root, ctx) {
       const fc = forecast(it.id, st, ctx.today);
       return { it, st, fc, status: status(it, st, fc) };
     });
-    add(root, h('section', { class: 'panel', 'aria-labelledby': 'h-inv' }, h('h2', { id: 'h-inv' }, 'Kontrola stanów magazynu'),
+    const table = () => h('div', { class: 'scroll-x' }, h('table', { class: 'data' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Pozycja'), h('th', { class: 'num' }, 'Stan'), h('th', {}, 'Wystarczy do'), h('th', {}, 'Status'))),
+      h('tbody', {}, rows.map(r => h('tr', {},
+        h('td', {}, r.it.name), h('td', { class: 'num' }, r.st == null ? '—' : `${fmt(r.st, 2)} ${r.it.unit}`),
+        h('td', {}, r.fc?.lastCovered ? shortDate(r.fc.lastCovered) : (r.fc && r.fc.days === Infinity ? 'nie jest zużywana' : '—')),
+        h('td', {}, STATUS[r.status]))))));
+    add(side, h('section', { class: 'panel', 'aria-labelledby': 'h-inv' }, h('h2', { id: 'h-inv' }, 'Kontrola stanów magazynu'),
       h('p', { class: 'muted' }, 'Stan na koniec dzisiejszego dnia, liczony z inwentaryzacji i planu (faza, typ dnia). Stany zmienisz w module ', h('a', { href: '#/zapasy' }, 'Zapasy'), '.'),
       rows.every(r => r.st == null) ? h('p', {}, 'Brak stanów. Zaimportuj kopię ZAPASY (plik zapasy_kopia_….json).')
-        : h('div', { class: 'scroll-x' }, h('table', { class: 'data' },
-          h('thead', {}, h('tr', {}, h('th', {}, 'Pozycja'), h('th', { class: 'num' }, 'Stan'), h('th', {}, 'Wystarczy do'), h('th', {}, 'Status'))),
-          h('tbody', {}, rows.map(r => h('tr', {},
-            h('td', {}, r.it.name), h('td', { class: 'num' }, r.st == null ? '—' : `${fmt(r.st, 2)} ${r.it.unit}`),
-            h('td', {}, r.fc?.lastCovered ? shortDate(r.fc.lastCovered) : (r.fc && r.fc.days === Infinity ? 'nie jest zużywana' : '—')),
-            h('td', {}, STATUS[r.status]))))))));
+        : hz ? stockTable(rows.map(r => STATUS[r.status]), table()) : table()));
   }
 
   // --- Przypomnienia w kalendarzu (I1): plik .ics z alarmami, generowany lokalnie z planu (bez serwera i bez kont)
@@ -198,7 +203,7 @@ export async function renderDane(root, ctx) {
     const period = h('select', { 'aria-label': 'Okres' }, [[7, '7 dni'], [14, '14 dni'], [30, '30 dni'], [60, '60 dni']].map(([v, l]) => h('option', { value: String(v), selected: v === 14 || null }, l)));
     const kinds = ICS_KINDS.map(([k]) => [k, checkInput(h('input', { type: 'checkbox', checked: true, value: k }))]);
     const icsMsg = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
-    add(root, h('section', { class: 'panel dn-ics', 'aria-labelledby': 'h-ics' }, h('h2', { id: 'h-ics' }, icon('calendar-plus', { size: 18 }), 'Przypomnienia w kalendarzu'),
+    add(side, h('section', { class: 'panel dn-ics', 'aria-labelledby': 'h-ics' }, h('h2', { id: 'h-ics' }, icon('calendar-plus', { size: 18 }), 'Przypomnienia w kalendarzu'),
       h('p', { class: 'muted' }, 'Plik .ics z alarmami do Kalendarza (iPhone, Mac, zegarek) — od dziś na wybrany okres. Po zmianie planu wyeksportuj ponownie: te same wydarzenia zostaną zaktualizowane, nie zdublowane.'),
       h('div', { class: 'dn-ics-kinds', role: 'group', 'aria-label': 'Rodzaje przypomnień' },
         kinds.map(([k, el]) => h('label', { class: 'chk' }, el, ` ${ICS_KINDS.find(x => x[0] === k)[1]}`))),
@@ -220,7 +225,7 @@ export async function renderDane(root, ctx) {
     const quarantined = await store.quarantinePending().catch(() => 0);   // R1: bez wpisów już odzyskanych
     const checks = diagnose(store.state, { today: ctx.today, custom: store.state.catalogUser || [], quarantined, health: store.health, cloud });
     const bad = checks.filter(c => c.level === 'warn').length;
-    add(root, h('section', { class: 'panel dn-diag', 'aria-labelledby': 'h-diag' }, h('h2', { id: 'h-diag' }, icon('activity', { size: 18 }), 'Diagnostyka danych'),
+    add(side, h('section', { class: 'panel dn-diag', 'aria-labelledby': 'h-diag' }, h('h2', { id: 'h-diag' }, icon('activity', { size: 18 }), 'Diagnostyka danych'),
       h('p', { class: 'muted' }, bad ? `Do sprawdzenia: ${bad}. Kontrola tylko odczytuje dane — niczego nie zmienia.` : 'Nie wykryto problemów. Kontrola tylko odczytuje dane — niczego nie zmienia.'),
       h('ul', { class: 'dn-diag-list' }, checks.map(c => h('li', { class: `dg-${c.level}` },
         icon(c.level === 'ok' ? 'circle-check' : c.level === 'warn' ? 'triangle-alert' : 'info', { size: 18 }),
@@ -232,7 +237,7 @@ export async function renderDane(root, ctx) {
   {
     const log = errorLog(), recent = log.slice().reverse();
     const msg = h('p', { class: 'muted dn-err-msg', role: 'status' });
-    add(root, h('section', { class: 'panel dn-err', 'aria-labelledby': 'h-err' }, h('h2', { id: 'h-err' }, icon('bug', { size: 18 }), 'Dziennik błędów'),
+    add(side, h('section', { class: 'panel dn-err', 'aria-labelledby': 'h-err' }, h('h2', { id: 'h-err' }, icon('bug', { size: 18 }), 'Dziennik błędów'),
       h('p', { class: 'muted' }, log.length
         ? `Zapisane na tym urządzeniu: ${log.length} (najwyżej 50, kolejne powtórzenia jako licznik). Zapisywane są tylko: komunikat błędu, miejsce w kodzie i widok — tylko na tym urządzeniu, bez synchronizacji.`
         : 'Brak zarejestrowanych błędów na tym urządzeniu.'),
@@ -249,7 +254,7 @@ export async function renderDane(root, ctx) {
   }
 
   // --- Kopie automatyczne (U8, audyt 23.10.2026: opis działania i przywracanie stanów Zapasów z kopii)
-  add(root, h('section', { class: 'panel dn-bk', 'aria-labelledby': 'h-bk' }, h('h2', { id: 'h-bk' }, 'Kopie automatyczne'),
+  add(side, h('section', { class: 'panel dn-bk', 'aria-labelledby': 'h-bk' }, h('h2', { id: 'h-bk' }, 'Kopie automatyczne'),
     h('p', { class: 'muted' }, 'Aplikacja zapisuje dziennik zmian sprzed każdego importu pliku i — najwyżej raz dziennie — sprzed pobrania zmian z chmury (ostatnie 5 kopii).'),
     h('p', { class: 'muted' }, '„Pobierz” zapisuje kopię jako plik 2027-sync.json. Jego import scala zmiany jak każda synchronizacja — nie cofa zmian zapisanych później. „Przywróć stany Zapasów” ustawia stany magazynu z chwili kopii (z odliczeniem zużycia z planu do dziś) jako jedną operację, którą „Cofnij” w Zapasach cofa w całości; pozostałe dane (bloki nauki, treningi, ustawienia, pielęgnacja) zostają bez zmian.'),
     !(meta.backups?.length) ? h('p', {}, 'Brak kopii.') :

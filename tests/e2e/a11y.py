@@ -54,8 +54,17 @@ HZ_STATES = [('#/dzis?s=dzien', None, 'skala „Dzień”'), ('#/dzis', "documen
   ('#/dzis?v=tydzien', None, 'tydzień'), ('#/dzis?v=rok', None, 'rok'), ('#/stojak', None, 'widok na stojak'),   # D-130
   ('#/kalendarz?m=2027-01&k=mpw', None, 'kalendarz z jedną dziedziną'), ('#/kalendarz?m=2027-03&d=2027-03-20', None, 'kalendarz, egzamin'),   # D-131
   ('#/wiecej', None, '„Więcej”'), ('#/ustawienia', None, 'Ustawienia'), ('#/pielegnacja?v=tydzien', None, 'tydzień pielęgnacji'), ('#/pielegnacja?v=fokus&p=rano', None, 'tryb rutyny'), ('#/pielegnacja?v=plan', "document.querySelector('.hz-cp .hz-round').click()", 'okno edycji kroku'),
-  ('#/bezpieczenstwo?m=tabela', None, 'tabela bezpieczeństwa'), ('#/bezpieczenstwo?m=poradnik&g=3', None, 'rozdział poradnika'), ('#/rekompozycja?s=s9', None, 'sekcja z ćwiczeniami'), ('#/rekompozycja?s=s4', None, 'sekcja z dietą'),
+  ('#/bezpieczenstwo?m=tabela', None, 'tabela bezpieczeństwa'), ('#/bezpieczenstwo?m=poradnik&g=3', None, 'rozdział poradnika'), ('#/rekompozycja?s=s9', None, 'sekcja z ćwiczeniami'), ('#/dane', "document.querySelectorAll('main details').forEach(d => { d.open = true; })", 'Dane z rozwiniętą kontrolą stanów'), ('#/rekompozycja?s=s4', None, 'sekcja z dietą'),
   ('#/mealprep?v=fokus', None, 'tryb gotowania'), ('#/mealprep', "document.querySelectorAll('.hz-side2 [aria-expanded=false]').forEach(e => e.click())", 'sprzęt i uzasadnienia'), ('#/dieta?f=2&w=NT', "document.querySelectorAll('.hz-side2 [aria-expanded=false]').forEach(e => e.click())", 'podgląd planu'), ('#/suplementy', "document.querySelector('.is-sup .hz-btn').click(); document.querySelectorAll('.hz-prs [aria-expanded=false]').forEach((e, i) => { if (i < 3) e.click(); })", 'przyjęta pora i preparaty')]
+# Stany z przyciskami wcześniejszego układu — w „Horyzoncie” ich odpowiedniki są w HZ_STATES (D-129, D-131)
+OLD = {'odhaczona seria', 'odhaczony krok', 'rozwinięte posiłki', 'okno techniki', 'licznik przerwy', 'rozwinięte korekty i szczegóły', 'rozwinięte tabele', 'komunikat po akcji', 'podgląd paragonu', 'błąd w oknie „Dodaj”', 'odhaczony krok pielęgnacji', 'licznik „odczekaj”', 'okno edycji kroku', 'okno edycji produktu'}
+BTN = "const btn = (t, r = document) => { const b = [...r.querySelectorAll('main button, dialog button')].find(x => x.textContent.includes(t)); if (!b) throw new Error('brak przycisku ' + t); return b; }; document.querySelector('dialog')?.remove(); "
+HZ_STATES += [('#/trening?d=2026-11-30', "document.querySelector('.hz-se .hz-tile').click()", 'seria odhaczona'), ('#/trening', "document.querySelector('.hz-se .hz-tile').click(); document.querySelectorAll('.hz-ex details').forEach(d => { d.open = true; })", 'przerwa i technika'),
+  ('#/mealprep', "document.querySelector('.hz-mp .hz-tile').click()", 'krok odhaczony'), ('#/dieta', "document.querySelectorAll('.hz-view [aria-expanded=false]').forEach(e => e.click()); document.querySelectorAll('.hz-view details').forEach(d => { d.open = true; })", 'posiłki rozwinięte'),
+  ('#/zapasy', "document.querySelector('#zap-wiecej').open = true; document.querySelector('.hz-zp .hz-exp').click()", 'więcej działań'),
+  ('#/zapasy', "{ " + BTN + "btn('Paragon').click(); document.querySelector('dialog textarea').value = 'banan 1,2 kg\\nczekolada 1'; btn('Sprawdź').click(); }", 'paragon'), ('#/zapasy', "{ " + BTN + "btn('Dodaj pozycję').click(); document.querySelector('dialog .sheet-body > button.primary').click(); }", 'błąd w oknie dodawania'),
+  ('#/pielegnacja', "{ " + BTN + "document.querySelector('.is-care .hz-tile').click(); }", 'krok pielęgnacji odhaczony'), ('#/pielegnacja', "document.querySelector('.is-care .timer').click()", 'odczekanie'),
+  ('#/pielegnacja?v=produkty', "document.querySelector('.hz-cp .hz-round, .hz-cp .hz-btn').click()", 'edycja produktu'), ('#/dzis', "document.querySelector('dialog')?.remove()", 'po zamknięciu okna')]
 # Stany zapasów: SYNTETYCZNA kopia (D-065) importowana przed audytem — statusy, paski zapasu, „Do kupienia”, ostrzeżenia w Diecie
 SYN = fixtures.write(fixtures.synthetic_zapasy(dt.date(2026, 9, 27))[0], 'zapasy_syntetyczne.json')
 CARE = fixtures.write(fixtures.synthetic_care_plan(), 'pielegnacja_syntetyczna.json')   # D-094: plan pielęgnacji z tekstami zastępczymi
@@ -78,7 +87,7 @@ async def main():
         await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano')
         await pg.set_input_files('input[type=file]', str(CARE)); await pg.wait_for_selector('dialog[open]')
         await pg.click('dialog >> text=Scal dane'); await pg.wait_for_timeout(600)
-        for r, action, label in [(r, None, '') for r in ROUTES] + (HZ_STATES if look == 'horyzont' else []) + STATES:
+        for r, action, label in [(r, None, '') for r in ROUTES] + (HZ_STATES + [x for x in STATES if x[2] not in OLD] if look == 'horyzont' else STATES):
           await pg.goto((ROOT / 'dist/single/2027.html').as_uri() + r); await pg.wait_for_timeout(350)
           if action: await pg.evaluate(action); await pg.wait_for_timeout(400)
           # koniec animacji czasowych (przejście między ekranami, wejście okna — D-110); bez nieskończonych i sterowanych przewijaniem

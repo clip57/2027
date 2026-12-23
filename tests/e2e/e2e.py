@@ -419,7 +419,7 @@ async def run_variant(pw, name, url, mobile):
     txt = await pg.inner_text('dialog')
     ok('Nowe zmiany' in txt and str(N) in txt, f'{tag} podgląd importu kopii ZAPASY: {N} zmian (stany + 3 suplementy D-015 + archiwum)')
     await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector(f'text=Zaimportowano {N} zmian')
-    await pg.reload(); await pg.wait_for_selector('table.data')
+    await pg.reload(); await pg.wait_for_selector('table.data', state='attached')   # „Horyzont”: tabela zwinięta (D-131)
     rows = await pg.eval_on_selector_all('table.data tbody tr', 'e => e.map(r => [...r.children].map(c => c.textContent))')
     by = {r[0]: r for r in rows}
     ok(by.get('Banan', [None, ''])[1].startswith(f'{BANAN():g} '), f'{tag} po przeładowaniu stan zachowany: Banan {by.get("Banan", ["", "?"])[1]} (oczekiwane {BANAN():g} g)')
@@ -576,9 +576,9 @@ async def run_variant(pw, name, url, mobile):
     has = await pg.evaluate('''new Promise(r => { const q = indexedDB.open('p2027'); q.onsuccess = () => { const g = q.result.transaction('events').objectStore('events').getAll(); g.onsuccess = () => r(g.result.some(e => e.t === 'private.pack' && e.d.pack.sections.length === 4)); }; })''')
     ok(has, f'{tag} pakiet prywatny zapisany w bazie')
     if not real_pack:   # D-091: pakiet dla bieżącej wersji planu — podgląd importu i Diagnostyka
-        ok(f'dla planu od {PLAN_START.isoformat()} (bieżący)' in txt, f'{tag} podgląd importu: pakiet dla bieżącego planu (D-091)')
+        ok('dla planu od 23 listopada 2026 (bieżący)' in txt, f'{tag} podgląd importu: pakiet dla bieżącego planu (D-091)')
         await pg.goto(url + '#/dzis'); await pg.goto(url + '#/dane'); await pg.wait_for_selector('.dn-diag')
-        ok(f'Pakiet prywatny aktualny (plan od {PLAN_START.isoformat()})' in await pg.inner_text('.dn-diag'), f'{tag} Diagnostyka: pakiet prywatny aktualny (D-091)')
+        ok('Pakiet prywatny aktualny (plan od 23 listopada 2026)' in await pg.inner_text('.dn-diag'), f'{tag} Diagnostyka: pakiet prywatny aktualny (D-091)')
     await pg.goto(url + '#/rekompozycja?s=s13'); await pg.wait_for_selector('.rk-sec')
     want = 30 if real_pack else fixtures.rekomp_marker_uses()
     ok(await pg.locator('.priv-in').count() == want and await pg.locator('.priv-miss').count() == 0, f'{tag} Rekompozycja: {want} fragmentów z pakietu prywatnego wstawionych, nic ukrytego')
