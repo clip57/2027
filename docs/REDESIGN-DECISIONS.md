@@ -258,3 +258,11 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
 - **Nazwa „Poprzedni”** zamiast „Obecny” — „obecny” przestał być prawdą. W dokumentach sprzed D-127 „obecny wygląd” oznacza styl „Poprzedni” („Instrument”).
 - **Do końca etapu 5 moduły mają nowe kolory i stary układ.** To stan przejściowy; układ zmienia się modułami, według `docs/HORYZONT.md`.
 - **Kolor startowy** (`theme-color`, manifest) `#050508`, żeby start aplikacji nie migał innym odcieniem. Obrazy startowe iOS mają jeszcze `#090a0d` — wymiana przy etapie 4.
+
+## C20. „Horyzont”, etap 3 — Nauka i skupienie nauki (D-128, 23.12.2026)
+
+- **Postęp pokazany raz.** Poprzedni układ powtarzał go pięć razy (liczba, pierścień, znaczniki, pasek, karta zaległych). Teraz: panorama i cztery fakty.
+- **Realizacja zamiast szacunku końca.** Plany D-123 mają dni gęste, luźne i wolne, więc założenie równego tempa dawało mylącą datę.
+- **Praca dyplomowa jako widok w Nauce, bez nowego modułu.** Tylko odczyt, bo pisania nie da się odhaczyć; „Za Tobą” jest opisane jako godziny minionych dni.
+- **Kalendarz z niebem dnia** (godzina 17:00) zamiast mapy ciepła: długość dnia i liczba bloków widoczne naraz.
+- **Szczegóły w wąskiej kolumnie zawsze jedna pod drugą.** Dwukolumnowy układ z „Dziś” nachodził na siebie w kalendarzu na komputerze.

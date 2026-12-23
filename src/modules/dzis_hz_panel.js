@@ -35,7 +35,7 @@ function frame(c, p, /** @type {Panel} */ o) {
 function when(c, p, to = p.to, end = p.m1, word = 'zostało') {
   const live = p.m0 <= c.t && c.t < p.m1; if (!live || c.peek) return h('p', { class: 'hz-pw' }, h('b', {}, p.from), h('span', {}, `do ${to}`));
   const left = h('i', {}, `${word} ${minLabel(Math.max(0, end - c.now))}`); c.onTick(m => { left.textContent = `${word} ${minLabel(Math.max(0, end - m))}`; });
-  return h('p', { class: 'hz-pw' }, h('b', {}, 'Teraz'), h('span', {}, `do ${to}`), left);
+  return h('p', { class: 'hz-pw is-live' }, h('b', {}, 'Teraz'), h('span', {}, `do ${to}`), left);
 }
 const timeline = (title, l) => l.length > 0 && h('div', { class: 'hz-tl' }, h('h3', {}, title), h('dl', { class: 'hz-dl' }, l.map(([a, b, x]) => h('div', {}, h('dt', {}, a), h('dd', {}, h('b', {}, nb(b)), x && h('span', {}, x))))));
 // Co w przerwach między blokami: posiłki, dawki i drobne zadania, od teraz do końca zajęć

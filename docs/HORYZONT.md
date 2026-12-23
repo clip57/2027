@@ -66,7 +66,7 @@ Stan na 22.12.2026. Po każdym etapie zaktualizuj §2, §5 i właściwy rozdzia�
 | 1 | tokeny, krój „Horyzont Sans”, niebo, przełącznik stylu | opublikowane 22.12.2026 | `RAPORT_D125.md` |
 | 2 | „Dziś” jako linia czasu, dolny pasek z kapsułą | opublikowane 22.12.2026 | `RAPORT_D126.md` |
 | 2a | „Horyzont” stylem domyślnym, testy modułów w tym stylu, ten dokument | D-127 | `RAPORT_D127.md` |
-| **3** | **Nauka, Trening, Zapasy, tryb skupienia** | **w toku od 23.12.2026** (wznowiony przez użytkownika: „Przejmij i zacznij”; D-128, najpierw Nauka) | §7–§11 |
+| **3** | **Nauka, Trening, Zapasy, tryb skupienia** | **w toku od 23.12.2026** (wznowiony przez użytkownika: „Przejmij i zacznij”; D-128: **Nauka i skupienie nauki zrobione**, dalej Trening, Zapasy, skupienie treningu i gotowania) | §7–§11, `RAPORT_D128.md` |
 | 4 | Tydzień, Rok, Stojak, własne ikony, przejścia | do zrobienia | §12 |
 | 5 | Dieta, Suplementacja, Meal Prep, Pielęgnacja, Kalendarz, Bezpieczeństwo, Rekompozycja, Dane, Więcej, Ustawienia | do zrobienia | §13 |
 | Koniec | decyzja o usunięciu stylu „Poprzedni” | tylko za zgodą użytkownika | §14 |
@@ -278,6 +278,9 @@ Bez animacji nieskończonych (sprawdza to test), bez kodu w zdarzeniu `scroll` (
 | `src/modules/dzis_hz_read.js` | `reading(c, b, big)` — pełny opis czytania; `readingShort`, `mainTask`, `details(b)` — zadania, wskazówka, kryterium, powroty, materiały |
 | `src/modules/dzis_hz_rows.js` | `blockRow`, `doseRow`, `exerciseList`, `warmupList`, `pointRow`, `ribbon(date, rows)` — wiersze na wstędze nieba |
 | `src/modules/dzis_hz_panel.js` | `nowPanel(c, p)` — panel dla każdego rodzaju punktu |
+| `src/ui/hz-head.js` (D-128) | nagłówek modułu i zakładki |
+| `src/ui/hz-chart.js` (D-128) | suwak wykresu, krzywa narastająca, paski, słupki, legenda |
+| `src/modules/study_data.js` (D-128) | dane i zapisy Nauki, wspólne dla obu stylów — wzór dla `trening_data.js` i `zapasy_data.js` |
 
 ### 5.3. „Dziś” w „Horyzoncie” (etap 2) — wzór dla następnych widoków
 
@@ -660,7 +663,7 @@ W trakcie pracy wystarczy budowa, testy jednostkowe i część dotycząca moduł
 
 ### 15.3. Budżety (`tests/e2e/budget.py`)
 
-Dziś: arkusz 302 z 330 KB, jeden plik 2199 z 2260 KB, JS do 1400 KB (340 KB gzip). Etap 3 przekroczy arkusz i jeden plik. Limit podnieś świadomie, o tyle, ile potrzeba, i zapisz powód w raporcie. Start przy 50 tys. zdarzeń i czas reakcji nie mogą się pogorszyć.
+Po Nauce (D-128): arkusz 335 z 345 KB, jeden plik 2268 z 2285 KB, JS do 1400 KB (340 KB gzip). Trening i Zapasy przekroczą arkusz i jeden plik. Limit podnieś świadomie, o tyle, ile potrzeba, i zapisz powód w raporcie. Start przy 50 tys. zdarzeń i czas reakcji nie mogą się pogorszyć.
 
 ## 16. Praca na gałęzi, publikacja, dokumentacja
 

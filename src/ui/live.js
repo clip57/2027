@@ -62,7 +62,7 @@ function state() {
   if (!current) return null;
   const left = slotClock(current, hm).left;
   return { kind: 'slot', key: `slot:${d}:${current.id}`, href: `#/dzis`, label: current.title, sub: `do ${current.to}`, value: minLabel(left),
-    dom: current.own ? 'muted' : current.domain || 'accent', hidden: info.id === 'dzis' || ownBar() || capsuleShown() };   // D-126: na telefonie to samo pokazuje kapsuła „Dziś”
+    dom: current.own ? 'muted' : current.domain || 'accent', hidden: info.id === 'dzis' || ownBar() || capsuleShown() || !!document.querySelector('#main .is-panel .is-live') };   // D-126: na telefonie to samo pokazuje kapsuła „Dziś”; D-128: w Nauce panel bieżącego bloku
 }
 
 function build(st) {

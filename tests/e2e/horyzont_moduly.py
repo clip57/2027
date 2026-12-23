@@ -69,6 +69,10 @@ async def run_zapisy(pw, w, engine='chromium'):
 
 async def run_widoki(pw, w, engine='chromium'):
     tag = f'Nauka, widoki {w} px {engine}'; b, pg, errs = await boot(pw, w, 'light', at(*D, 16, 52), data=False, engine=engine); head = lambda: text(pg, '.hz-view > .hz-mute')
+    if w >= 1000:   # pigułka „na żywo” nie powtarza panelu bieżącego bloku, ale wraca przy innym bloku i w innych widokach
+        pill = "() => { const e = document.querySelector('.lv'); return !!e && !e.hidden; }"; seen = []
+        for r, sel in (('mpw', '.is-panel .is-live'), ('mpw?v=dzien&d=2027-01-13', '.is-panel'), ('mpw?v=plan', '.hz-mk')): await go(pg, r, sel); await pg.wait_for_timeout(200); seen.append(await pg.evaluate(pill))
+        ok(seen == [False, True, True], f'{tag}: pigułka tylko tam, gdzie panel nie pokazuje bieżącego bloku ({seen})')
     for m in ('mpw', 'cfa'):
         # Harmonogram: liczby każdego filtra z pliku planu
         await go(pg, f'{m}?v=harmonogram', '.hz-wk'); await wait(pg, "t => document.querySelector('.hz-view > .hz-mute').textContent.startsWith(t)", blk(len(B[m]))); bad = []
