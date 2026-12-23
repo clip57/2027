@@ -25,7 +25,7 @@ export function head(o) {
   const len = String(o.num).length, now = [o.title, o.sub, o.body, o.actions, o.extra].some(Boolean), facts = lit(o.facts);
   return h('header', { class: `hz-mh${o.short ? ' is-short' : ''}`, 'data-domain': o.domain, style: { '--f': (o.light ?? .5).toFixed(4), '--pod': `${o.under || 0}px` } }, h('h1', { class: 'sr-only' }, o.name),
     h('div', { class: 'hz-mh-sky' }, o.main, o.views,
-      h('div', { class: 'hz-mh-n' }, h('p', { class: `hz-mh-v${len > 4 ? ' is-5' : len > 3 ? ' is-4' : ''}` }, h('b', {}, o.num), o.unit && h('span', {}, o.unit)), o.id && h('p', { class: 'hz-mh-id' }, lit(o.id).map((x, i) => h(i ? 'span' : 'strong', {}, x)))),
+      h('div', { class: 'hz-mh-n' }, h('p', { class: `hz-mh-v${len > 4 ? ' is-5' : len > 3 ? ' is-4' : len > 2 ? ' is-3' : ''}` }, h('b', {}, o.num), o.unit && h('span', {}, o.unit)), o.id && h('p', { class: 'hz-mh-id' }, lit(o.id).map((x, i) => h(i ? 'span' : 'strong', {}, x)))),
       h('div', { class: `hz-sc${o.chart ? '' : ' is-empty'}` }, o.chart?.el)),
     h('div', { class: 'hz-mh-gr' }, o.chart?.out,
       now && h('div', { class: 'hz-mh-now' }, o.title && h('h2', { class: String(o.title).length > 56 ? 'is-long' : null }, nb(o.title)), o.sub && h('p', { class: 'hz-mh-s' }, o.sub), o.body && h('div', { class: 'hz-mh-b' }, o.body), o.actions && h('div', { class: 'hz-pa' }, o.actions), o.extra),

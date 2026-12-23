@@ -87,7 +87,7 @@ async def run_pasek(pw, engine='chromium'):
     ok(abs(a[0] / a[1] - 12 / 53) < .03 and abs(z[0] / z[1] - 40 / 53) < .04, f'{tag}: pierścień pokazuje upływ bloku i rośnie z zegarem ({a[0] / a[1]:.2f} → {z[0] / z[1]:.2f})')
     await pg.clock.set_system_time(at(2027, 1, 12, 18, 25)); await pg.clock.run_for(31000); c = await pg.evaluate(CAP); ok(c[0] == 'Trening' and c[1] == 'do 19:35', f'{tag}: po zmianie punktu kapsuła zmienia się sama ({c[:2]})')
     for r in ('mpw', 'cfa'):
-        await go(pg, r, '.hero-tr-main'); cur = [t.strip() for t in await pg.locator('.tabs a[aria-current=page]').all_text_contents()]; sw = await pg.locator('nav[aria-label="Plan nauki"] [aria-current=page]').text_content(); ok(cur == ['Nauka'] and sw == r.upper(), f'{tag}: {r} — bieżąca „Nauka”, przełącznik planu na {sw}')
+        await go(pg, r, '.hz-mh'); cur = [t.strip() for t in await pg.locator('.tabs a[aria-current=page]').all_text_contents()]; sw = await pg.locator('nav[aria-label="Plan nauki"] [aria-current=page]').text_content(); ok(cur == ['Nauka'] and sw == r.upper(), f'{tag}: {r} — bieżąca „Nauka”, przełącznik planu na {sw}')
     await pg.locator('nav[aria-label="Plan nauki"] a', has_text='MPW').click(); await pg.wait_for_function("location.hash === '#/mpw'"); ok(True, f'{tag}: przejście między planami z nagłówka')
     small = await pg.evaluate("[...document.querySelectorAll('.tabs a')].filter(a => { const r = a.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length"); cut = await pg.evaluate("[...document.querySelectorAll('.tabs a, .tabs a span, .tabs b')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.textContent)")
     ok(not small and not cut, f'{tag}: pola ≥ 44 px, podpisy w całości ({cut})')
@@ -96,8 +96,8 @@ async def run_pasek(pw, engine='chromium'):
         await pg.clock.set_system_time(at(2027, 1, 12, h, m)); await pg.clock.run_for(31000); x = await pg.evaluate("(() => { const b = document.querySelector('.hz-cap b'); return [b.textContent, b.scrollWidth > b.clientWidth]; })()"); long += [x[0]] if x[1] else []
     ok(not long, f'{tag}: nazwy punktów całego dnia mieszczą się w kapsule ({long})')
     await pg.locator('.hz-cap').click(); await pg.wait_for_selector('.hz-scene'); ok(await pg.evaluate("location.hash") == '#/dzis', f'{tag}: kapsuła prowadzi do „Dziś”')
-    await pg.evaluate("localStorage.setItem('p2027.tabs', 'dzis,cfa,mpw,zapasy')"); await go(pg, 'mpw', '.hero-tr-main'); ok([t.strip() for t in await pg.locator('.tabs > a:not(.hz-cap)').all_text_contents()] == ['CFA', 'MPW', 'Zapasy', 'Więcej'] and await pg.locator('.hz-cap').count() == 1, f'{tag}: własne zakładki z Ustawień bez zmian nazw')
-    await pg.evaluate("localStorage.setItem('p2027.tabs', 'dieta,cfa,mpw,zapasy')"); await go(pg, 'cfa', '.hero-tr-main'); await pg.goto(URL + '#/dieta'); await pg.wait_for_selector('.dt-head'); ok(await pg.locator('.hz-cap').count() == 0 and await pg.locator('.tabs > a').count() == 5, f'{tag}: bez „Dziś” w pasku nie ma kapsuły')
+    await pg.evaluate("localStorage.setItem('p2027.tabs', 'dzis,cfa,mpw,zapasy')"); await go(pg, 'mpw', '.hz-mh'); ok([t.strip() for t in await pg.locator('.tabs > a:not(.hz-cap)').all_text_contents()] == ['CFA', 'MPW', 'Zapasy', 'Więcej'] and await pg.locator('.hz-cap').count() == 1, f'{tag}: własne zakładki z Ustawień bez zmian nazw')
+    await pg.evaluate("localStorage.setItem('p2027.tabs', 'dieta,cfa,mpw,zapasy')"); await go(pg, 'cfa', '.hz-mh'); await pg.goto(URL + '#/dieta'); await pg.wait_for_selector('.dt-head'); ok(await pg.locator('.hz-cap').count() == 0 and await pg.locator('.tabs > a').count() == 5, f'{tag}: bez „Dziś” w pasku nie ma kapsuły')
     ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
 async def run_obecny(pw):

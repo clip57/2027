@@ -1723,6 +1723,7 @@ async def run_d110(pw, name, url, mobile):
     h = await pg.evaluate("document.querySelector('.controls .seg').getBoundingClientRect().height")
     ok(h < 60, f'{tag} CFA: przełącznik „Widok” w jednym wierszu ({h:.0f} px)')
     if mobile:
+        await pg.goto(url + '#/dane'); await pg.wait_for_selector('text=Stan zapisu')
         tb = await pg.evaluate("(() => { const r = document.querySelector('.tabs').getBoundingClientRect(); return [r.left, r.right, r.bottom, innerWidth, innerHeight]; })()")
         if look.HZ: ok(tb[0] == 0 and tb[1] == tb[3] and tb[2] == tb[4], f'{tag} Pasek dolny na całą szerokość, przy krawędzi (D-126: {tb})')
         else: ok(tb[0] >= 12 and tb[3] - tb[1] >= 12 and tb[4] - tb[2] >= 8, f'{tag} Pasek dolny pływa nad krawędzią ({tb})')
@@ -2231,44 +2232,18 @@ async def run_d124(pw, name, url, mobile):
     ok(not errs, f'{tag} brak błędów JS {errs[:3]}')
     await b.close()
 
+SCENARIUSZE = [run_features, run_audit_fixes, run_etap2, run_etap3, run_p2, run_care, run_mpw, run_d107, run_d108, run_d110, run_d113, run_d119, run_d114, run_d114b, run_d115, run_d124]
+
 async def main():
-    srv = serve(8765)
+    # E2E_PART=2/4 — co czwarty scenariusz od drugiego, na osobnym porcie (części mogą iść równolegle); bez zmiennej — całość
+    part, of = (int(x) for x in (os.environ.get('E2E_PART') or '1/1').split('/'))
+    port = 8765 if of == 1 else 8800 + part
+    web, single = ('web', f'http://localhost:{port}/index.html'), ('single', (ROOT / 'dist/single/2027.html').as_uri())
+    plan = [(run_variant, v, m) for m in (True, False) for v in (web, single)] + [(f, v, m) for f in SCENARIUSZE for v, m in ((web, True), (single, False))]
+    srv = serve(port)
     async with async_playwright() as pw:
-        for mobile in (True, False):
-            await run_variant(pw, 'web', 'http://localhost:8765/index.html', mobile)
-            await run_variant(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), mobile)
-        await run_features(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_features(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_audit_fixes(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_audit_fixes(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_etap2(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_etap2(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_etap3(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_etap3(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_p2(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_p2(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_care(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_care(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_mpw(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_mpw(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_d107(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_d107(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_d108(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_d108(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_d110(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_d110(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_d113(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_d113(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_d119(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_d119(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_d114(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_d114(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_d114b(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_d114b(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_d115(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_d115(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
-        await run_d124(pw, 'web', 'http://localhost:8765/index.html', True)
-        await run_d124(pw, 'single', (ROOT / 'dist/single/2027.html').as_uri(), False)
+        for f, v, mobile in plan[part - 1::of]:
+            await f(pw, *v, mobile)
     srv.shutdown()
     bad = [m for c, m in results if not c]
     print(f'\nE2E: {len(results)} kontroli, zaliczonych: {len(results) - len(bad)}, błędów: {len(bad)}, pominiętych bloków: {len(skipped)}')

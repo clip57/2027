@@ -34,7 +34,7 @@ HIDE = "html .app *, html .app *::before, html .app *::after { color: transparen
 lin = np.where(np.arange(256) / 255 <= .04045, np.arange(256) / 255 / 12.92, ((np.arange(256) / 255 + .055) / 1.055) ** 2.4)
 lum = lambda a: lin[a[..., 0]] * .2126 + lin[a[..., 1]] * .7152 + lin[a[..., 2]] * .0722
 
-async def contrast(pg, label, bad, css='.tabs, .lv, .toast, .appbar { display: none !important; }'):
+async def contrast(pg, label, bad, css='.tabs, .lv, .toast, .appbar { display: none !important; } .hz-view :is(.is-panel, .is-side) { max-height: none !important; }'):
     """Najgorszy kontrast (3. percentyl pikseli pod wierszem) każdego tekstu; próg WCAG AA: 4,5:1, duży tekst 3:1."""
     await pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity)", timeout=8000)
     st = await pg.add_style_tag(content=css + ' html { scroll-behavior: auto !important; }')
@@ -103,7 +103,7 @@ async def run_przelacznik(pw, w, engine='chromium'):
     await pg.reload(); await pg.wait_for_selector('.set-row'); a = await attr(); ok(a[0] == 'horyzont', f'{tag}: wybór zostaje po przeładowaniu')
     head = await pg.evaluate("document.head.querySelector('script').textContent"); ok('data-look' in head and 'p2027.' in head, f'{tag}: wygląd ustawia skrypt w <head>, przed pierwszym rysowaniem')
     # niebo jest naprawdę narysowane: piksel tuż nad linią horyzontu ma barwę, u góry strony jest ciemno (oba silniki)
-    await pg.goto(URL + '#/mpw'); await pg.wait_for_selector('.hero-tr-main'); await pg.wait_for_timeout(500); y = await pg.evaluate("document.querySelector('.hero-tr-main').getBoundingClientRect().bottom + 1")
+    await pg.goto(URL + '#/mpw'); await pg.wait_for_selector('.hz-mh .hz-pb'); await pg.wait_for_timeout(500); y = await pg.evaluate("document.querySelector('.hz-mh .hz-pb').getBoundingClientRect().bottom - 1")
     im = np.asarray(Image.open(io.BytesIO(await pg.screenshot(animations='disabled'))).convert('RGB')).astype(int); s = im.shape[1] / w; px = im[int(y * s) - 2, im.shape[1] - 3]
     ok(px[2] > 110 and px[2] > px[1] + 60, f'{tag}: niebo MPW przy horyzoncie jest nasycone ({px.tolist()})')
     # niebo „Dziś”: rano ciepły horyzont, w nocy ciemny; światło przesuwa się z godziną

@@ -18,7 +18,7 @@ ROUTES = ['#/dzis', '#/kalendarz', '#/kalendarz?m=2027-01', '#/dzis?d=2026-09-29
 # Stany niewidoczne po samym wejściu na trasę (odhaczone elementy, rozwinięte sekcje, otwarte okno) — wcześniej poza audytem.
 OPEN_ALL = "document.querySelectorAll('details').forEach(d => d.open = true)"
 STATES = [('#/trening?d=2026-11-30', "document.querySelector('.set:not(.set-h) .set-toggle').click()", 'odhaczona seria'),
-  ('#/cfa?v=dzien&d=2026-12-19', "document.querySelector('.cfa-row .set-toggle').click()", 'odhaczony blok'),
+  ('#/cfa?v=dzien&d=2026-12-19', "document.querySelector('.cfa-row .set-toggle, .hz-view .hz-row .ck').click()", 'odhaczony blok'),
   ('#/mealprep', "document.querySelector('.prep-list input[type=checkbox]').click()", 'odhaczony krok'),
   ('#/bezpieczenstwo?m=poradnik', OPEN_ALL, 'rozwinięte sekcje'), ('#/rekompozycja', OPEN_ALL, 'rozwinięte sekcje'),
   ('#/dieta', OPEN_ALL, 'rozwinięte posiłki'), ('#/trening?d=2026-11-30', "document.querySelector('.ex-tech').click()", 'okno techniki'),
@@ -31,7 +31,7 @@ STATES = [('#/trening?d=2026-11-30', "document.querySelector('.set:not(.set-h) .
   ('#/dzis', "document.querySelector('.dz-past > summary')?.click()", 'minione punkty'),
   ('#/cfa?v=harmonogram', "document.querySelector('.cf-past > summary')?.click()", 'minione dni'),
   ('#/zapasy', "document.querySelector('.zp-pack').click()", 'komunikat po akcji'), ('#/zapasy?s=shop', None, 'filtr „Do zakupów”'),
-  ('#/cfa?v=dzien&d=2026-12-19', "document.querySelector('.cf-task summary').click()", 'zadania bloku CFA (D-116; D-123 — wskazówka, kryterium, odsyłacze)'),
+  ('#/cfa?v=dzien&d=2026-12-19', "document.querySelector('.cf-task summary, .hz-view .hz-row-b').click()", 'zadania bloku CFA (D-116; D-123 — wskazówka, kryterium, odsyłacze)'),
   ('#/dzis', "document.querySelector('.side-search, .gs-open')?.click() || document.dispatchEvent(new KeyboardEvent('keydown', { key: '/' })); setTimeout(() => { const i = document.querySelector('.gs-input'); i.value = 'kefir'; i.dispatchEvent(new Event('input')); }, 50)", 'wyszukiwanie'),
   ('#/zapasy', "document.querySelector('dialog')?.remove(); document.querySelectorAll('.zp-act')[2].click(); const t = document.querySelector('dialog textarea'); t.value = 'banan 1,2 kg\\nczekolada 1'; [...document.querySelectorAll('dialog button')].find(b => b.textContent.includes('Sprawdź')).click()", 'podgląd paragonu'),
   ('#/zapasy', "document.querySelector('dialog')?.remove(); document.querySelectorAll('.zp-act')[1].click(); document.querySelector('dialog .sheet-body > button.primary').click()", 'błąd w oknie „Dodaj”'),
@@ -39,11 +39,16 @@ STATES = [('#/trening?d=2026-11-30', "document.querySelector('.set:not(.set-h) .
   ('#/pielegnacja', "document.querySelector('.pg-wait').click()", 'licznik „odczekaj”'),
   ('#/pielegnacja?v=plan', "document.querySelector('.pg-edit').click()", 'okno edycji kroku'),
   ('#/pielegnacja?v=produkty', "document.querySelector('dialog')?.remove(); document.querySelector('.pg-prod-card button').click()", 'okno edycji produktu'),
-  ('#/mpw?v=dzien&d=2026-12-21', "document.querySelector('.cfa-row .set-toggle').click(); document.querySelector('.cf-task summary').click()", 'odhaczony blok MPW i zadania'),
+  ('#/mpw?v=dzien&d=2026-12-21', "document.querySelector('.cfa-row .set-toggle, .hz-view .hz-row .ck').click(); document.querySelector('.cf-task summary, .hz-view .hz-row-b').click()", 'odhaczony blok MPW i zadania'),
   ('#/dzis?d=2026-12-21', "document.querySelector('.dz-mpw .set-toggle, .hz-next .ck[data-domain=mpw]').click()", 'odhaczony blok MPW w „Dziś”')]
 # D-126: stany układu „Horyzontu” (skala dnia, podgląd innego punktu z linii, rozwinięte wiersze) — poza obecnym wyglądem
 HZ_STATES = [('#/dzis?s=dzien', None, 'skala „Dzień”'), ('#/dzis', "document.getElementById('hz-rail').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))", 'podgląd następnego punktu'),
-  ('#/dzis', "document.querySelectorAll('.hz-next [aria-expanded=false]').forEach((e, i) => { if (i < 6) e.click(); })", 'rozwinięte wiersze planu'), ('#/dzis?s=dzien', "document.querySelector('.hz-next .ck[data-domain=care]').click()", 'odhaczona dawka w planie dnia')]
+  ('#/dzis', "document.querySelectorAll('.hz-next [aria-expanded=false]').forEach((e, i) => { if (i < 6) e.click(); })", 'rozwinięte wiersze planu'), ('#/dzis?s=dzien', "document.querySelector('.hz-next .ck[data-domain=care]').click()", 'odhaczona dawka w planie dnia'),
+  # D-128: Nauka — zaległe i okno nadrabiania, praca dyplomowa, edycja wpisu, minione tygodnie, skupienie
+  ('#/mpw?v=praca', None, 'praca dyplomowa'), ('#/cfa?v=dzien&d=2026-12-24', "document.querySelectorAll('.hz-view [aria-expanded=false]').forEach(e => e.click())", 'rozwinięte bloki dnia'),
+  ('#/mpw?v=fokus&d=2026-12-21', None, 'skupienie nauki'), ('#/mpw?v=fokus&d=2027-02-19', None, 'skupienie bez bloków'),
+  ('#/mpw?v=log', "(() => { const f = document.querySelector('.hz-form'); f.querySelector('input:not([type=date])').value = '[TEST] temat'; f.querySelector('.is-main').click(); })()", 'wpis dziennika błędów'),
+  ('#/mpw?v=log', "document.querySelector('.hz-err .hz-btn').click()", 'edycja wpisu'), ('#/mpw?v=zalegle', "[...document.querySelectorAll('.hz-view .hz-btn')].find(b => b.textContent.includes('Plan nadrabiania'))?.click()", 'zaległe')]
 # Stany zapasów: SYNTETYCZNA kopia (D-065) importowana przed audytem — statusy, paski zapasu, „Do kupienia”, ostrzeżenia w Diecie
 SYN = fixtures.write(fixtures.synthetic_zapasy(dt.date(2026, 9, 27))[0], 'zapasy_syntetyczne.json')
 CARE = fixtures.write(fixtures.synthetic_care_plan(), 'pielegnacja_syntetyczna.json')   # D-094: plan pielęgnacji z tekstami zastępczymi
