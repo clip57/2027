@@ -67,7 +67,7 @@ async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium
     if data:
         for obj, f in ((fixtures.synthetic_zapasy(dt.date(2027, 1, 9))[0], f'zapasy_hor_{w}_{theme}.json'), (fixtures.synthetic_care_plan(), f'pielegnacja_hor_{w}_{theme}.json')):
             await pg.set_input_files('input[type=file]', str(fixtures.write(obj, f))); await pg.wait_for_selector('dialog[open]')
-            await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano'); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list'); await pg.goto(URL + '#/dane'); await pg.wait_for_selector('text=Stan zapisu')
+            await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano'); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-wg'); await pg.goto(URL + '#/dane'); await pg.wait_for_selector('text=Stan zapisu')
     return b, pg, errs
 
 async def run_kontrast(pw, w, theme):
@@ -77,7 +77,7 @@ async def run_kontrast(pw, w, theme):
         if await pg.evaluate('document.documentElement.scrollWidth > innerWidth'): wide.append(r)
         n += await contrast(pg, r, bad)
     for t in SKY:
-        await pg.clock.set_system_time(at(2027, 1, 12, *map(int, t.split(':')))); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list'); await pg.goto(URL + '#/dzis'); await pg.wait_for_timeout(260)
+        await pg.clock.set_system_time(at(2027, 1, 12, *map(int, t.split(':')))); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-wg'); await pg.goto(URL + '#/dzis'); await pg.wait_for_timeout(260)
         n += await contrast(pg, f'dzis {t}', bad)
     await b.close()
     seen = {}
@@ -93,14 +93,14 @@ async def run_przelacznik(pw, w, engine='chromium'):
     attr = lambda: pg.evaluate("[document.documentElement.dataset.look || null, document.querySelector('meta[name=theme-color]').content, getComputedStyle(document.body).fontFamily.split(',')[0].replace(/[\x22]/g, ''), document.documentElement.style.getPropertyValue('--hf')]")
     N = "new Promise(r => { const q = indexedDB.open('p2027'); q.onsuccess = () => { const c = q.result.transaction('events').objectStore('events').count(); c.onsuccess = () => { q.result.close(); r(c.result); }; }; })"
     a = await attr(); ok(a[:3] == ['horyzont', '#050508', 'Horyzont Sans'] and 0 < float(a[3]) < .2, f'{tag}: bez wyboru działa „Horyzont” — barwa paska, krój, światło rano po lewej ({a})')
-    n0 = await pg.evaluate(N); await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row'); ok(await pg.locator('.set-swatch').count() == 0, f'{tag}: bez wiersza „Akcent” (kolor tylko w danych)')
+    n0 = await pg.evaluate(N); await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row, .hz-us'); ok(await pg.locator('.set-swatch').count() == 0, f'{tag}: bez wiersza „Akcent” (kolor tylko w danych)')
     pick = lambda name: pg.get_by_role('group', name='Styl').get_by_role('button', name=name).click()
     await pick('Poprzedni'); await pg.wait_for_function('!document.documentElement.dataset.look'); a = await attr(); ok(a == [None, '#090a0d', 'Inter', ''], f'{tag}: „Poprzedni” od razu, bez śladu „Horyzontu” ({a})')
     ok(await pg.locator('.set-swatch').count() == 1, f'{tag}: wiersz „Akcent” we wcześniejszym wyglądzie')
-    await pg.reload(); await pg.wait_for_selector('.set-row'); a = await attr(); ok(a[0] is None, f'{tag}: „Poprzedni” zostaje po przeładowaniu')
+    await pg.reload(); await pg.wait_for_selector('.set-row, .hz-us'); a = await attr(); ok(a[0] is None, f'{tag}: „Poprzedni” zostaje po przeładowaniu')
     await pg.goto(URL + '#/dzis'); await pg.wait_for_selector('.dz-now-dial, .dz-dayface'); fonts = await pg.evaluate("[...document.fonts].filter(f => f.family.includes('Horyzont') && f.status !== 'unloaded').length"); ok(fonts == 0, f'{tag}: krój „Horyzontu” nie jest pobierany we wcześniejszym wyglądzie')
-    await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row'); await pick('Horyzont'); await pg.wait_for_function("document.documentElement.dataset.look === 'horyzont'"); a = await attr(); ok(a[:3] == ['horyzont', '#050508', 'Horyzont Sans'], f'{tag}: powrót do „Horyzontu” od razu ({a})')
-    await pg.reload(); await pg.wait_for_selector('.set-row'); a = await attr(); ok(a[0] == 'horyzont', f'{tag}: wybór zostaje po przeładowaniu')
+    await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row, .hz-us'); await pick('Horyzont'); await pg.wait_for_function("document.documentElement.dataset.look === 'horyzont'"); a = await attr(); ok(a[:3] == ['horyzont', '#050508', 'Horyzont Sans'], f'{tag}: powrót do „Horyzontu” od razu ({a})')
+    await pg.reload(); await pg.wait_for_selector('.set-row, .hz-us'); a = await attr(); ok(a[0] == 'horyzont', f'{tag}: wybór zostaje po przeładowaniu')
     head = await pg.evaluate("document.head.querySelector('script').textContent"); ok('data-look' in head and 'p2027.' in head, f'{tag}: wygląd ustawia skrypt w <head>, przed pierwszym rysowaniem')
     # niebo jest naprawdę narysowane: piksel tuż nad linią horyzontu ma barwę, u góry strony jest ciemno (oba silniki)
     await pg.goto(URL + '#/mpw'); await pg.wait_for_selector('.hz-mh .hz-pb'); await pg.wait_for_timeout(500); y = await pg.evaluate("document.querySelector('.hz-mh .hz-pb').getBoundingClientRect().bottom - 1")
@@ -115,7 +115,7 @@ async def run_przelacznik(pw, w, engine='chromium'):
 
 # Elementy wychodzące poza tor i ucięte teksty: „Horyzont” (szerszy krój) nie może mieć ich więcej niż obecny wygląd na tym samym ekranie
 FIT = """() => { document.querySelectorAll('main details').forEach(d => d.open = true); const out = [], name = e => (e.className?.baseVal ?? e.className) + ' „' + e.textContent.slice(0, 26) + '”';
-  for (const e of document.querySelectorAll('.app :is(button, a, h1, h2, h3, p, td, strong, span, .stat-v, .seg, .chip)')) { if (!e.getClientRects().length) continue;
+  for (const e of document.querySelectorAll('.app :is(button, a, h1, h2, h3, p, td, strong, span, .stat-v, .seg, .chip)')) { if (!e.getClientRects().length || e.closest('.hz-w-r')) continue;
     const s = getComputedStyle(e), r = e.getBoundingClientRect(), p = e.parentElement.getBoundingClientRect(), ps = getComputedStyle(e.parentElement), wide = e.scrollWidth > e.clientWidth + 1;
     if (wide && s.overflowX === 'visible' && s.display !== 'inline' && e.clientWidth) out.push('tekst poza polem: ' + name(e));
     if (wide && s.textOverflow === 'ellipsis' && s.overflowX === 'hidden') out.push('ucięty: ' + name(e));

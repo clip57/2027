@@ -16,6 +16,7 @@ import { reduced } from './ui/motion.js';
 import { renderStandHz } from './modules/stojak_hz.js';
 import { toMin, hhmmNow } from './core/calc/now.js';
 import { renderSettings } from './ui/settings.js';
+import { renderSettingsHz } from './ui/settings_hz.js';
 import { PLAN_START, PLAN_END, DAY_ZERO, setPrivateDoses, PRIVATE_DOSES_KEY } from './core/resolver.js';
 import { diffDays, dayShort, shortDate } from './core/dates.js';
 import { setupShortcuts, searchButton, setCommandExtras } from './ui/search.js';
@@ -26,7 +27,8 @@ import { attachSwipes } from './ui/gestures.js';
 import { captureUi, restoreUi } from './ui/patch.js';
 import { installErrorLog, attachErrorLog } from './core/errlog.js';
 import { renderDzis } from './modules/dzis.js';
-import { renderDane } from './modules/dane.js';
+import { appVersion, renderDane, versionLabel } from './modules/dane.js';
+import { renderMoreHz } from './modules/wiecej_hz.js';
 import { renderDieta } from './modules/dieta.js';
 import { renderSuplementy } from './modules/suplementy.js';
 import { renderZapasy } from './modules/zapasy.js';
@@ -294,7 +296,10 @@ async function render(keepFocus = false) {
     h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/dane' }, 'Przejdź do Dane'),
       h('button', { 'aria-label': 'Zamknij komunikat synchronizacji', onclick: () => { cloudUi.dismissed = true; render(true); } }, 'Zamknij'))));
   if (id === 'ustawienia') {
-    renderSettings(main, { ...ctx, rerender: () => render(true), flash: (text, cls = 'warn', o) => toast(text, cls, o), themeSwitch, modules: modulesOn(today()).filter(m => m.tab || m.id === 'zapasy' || m.id === 'kalendarz'), allModules: modulesOn(today()), defaultTabs: modulesOn(today()).filter(m => m.tab).map(m => m.id) });
+    (isHoryzont() ? renderSettingsHz : renderSettings)(main, { ...ctx, today: renderedDay, setTheme: switchTheme, version: [versionLabel(), appVersion()], rerender: () => render(true), flash: (text, cls = 'warn', o) => toast(text, cls, o), themeSwitch, modules: modulesOn(today()).filter(m => m.tab || m.id === 'zapasy' || m.id === 'kalendarz'), allModules: modulesOn(today()), defaultTabs: modulesOn(today()).filter(m => m.tab).map(m => m.id) });
+  } else if (id === 'wiecej' && isHoryzont()) {   // D-131: pola z wartościami; te same moduły co w „Poprzednim” (poza dolnym paskiem)
+    const all = modulesOn(today()), onTabs = new Set(tabModules(all).map(m => m.id));
+    renderMoreHz(main, { ...ctx, today: renderedDay, modules: all.filter(m => !onTabs.has(m.id)), search: searchButton(() => ctx.store?.state, 'more-search'), themeSwitch, rerender: () => render(true), flash: (text, cls = 'warn', o) => toast(text, cls, o) });
   } else if (id === 'wiecej') {
     add(main, h('h1', {}, 'Więcej'), searchButton(() => ctx.store?.state, 'more-search'),
       GROUPS.map(g => { const all = modulesOn(today()), onTabs = new Set(tabModules(all).map(m => m.id)), list = all.filter(m => m.group === g && !onTabs.has(m.id)); return list.length ? h('section', { class: 'more-sec' },

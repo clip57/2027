@@ -12,6 +12,7 @@ DAY, TIME = '2027-01-12', '18:40'; D = (2027, 1, 12, 18, 40)
 MORE = "document.querySelectorAll('main .hz-more > button[aria-expanded=\"false\"], main .hz-row-m[aria-expanded=\"false\"], main .hz-exp[aria-expanded=\"false\"]').forEach((e, i) => { if (i < 6) e.click(); }); document.querySelectorAll('main details:not([open])').forEach((e, i) => { if (i < 4) e.open = true; })"
 # Moduł → (widoki, daty dodatkowe do kontroli języka)
 MODS = {
+  'wiecej': (['wiecej', 'ustawienia'], [(2026, 11, 23, 9, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 21, 0), (2028, 1, 3, 9, 0)]),
   'pielegnacja': (['pielegnacja', 'pielegnacja?d=2027-01-10', 'pielegnacja?v=tydzien', 'pielegnacja?v=tydzien&d=2027-01-05', 'pielegnacja?v=produkty', 'pielegnacja?v=plan', 'pielegnacja?v=fokus&p=rano', 'pielegnacja?d=2026-11-23'], [(2026, 11, 23, 9, 0), (2026, 12, 6, 21, 0), (2027, 5, 13, 19, 0), (2028, 1, 3, 9, 0)]),
   'kalendarz': (['kalendarz', 'kalendarz?m=2027-03&d=2027-03-20', 'kalendarz?m=2026-11', 'kalendarz?m=2027-06&k=thesis', 'kalendarz?m=2026-12&d=2026-12-24', 'kalendarz?m=2027-12&d=2027-12-31'],
     [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 20, 0), (2028, 1, 3, 9, 0)]),
@@ -46,7 +47,7 @@ async def run_rozmiary(pw, mods, sizes, big=False):
 async def run_jezyk(pw, mods):
     b, pg, errs = await start(pw, 390, 'dark'); bad, k = [], 0
     for d in [D] + sorted({x for m in mods for x in MODS[m][1]}):
-        await pg.clock.set_system_time(at(*d)); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-scene, .hz-fh')
+        await pg.clock.set_system_time(at(*d)); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-wg')
         for r in (r for m in mods if d == D or d in MODS[m][1] for r in MODS[m][0]):
             await show(pg, r); t = (await pg.evaluate("document.querySelector('main').innerText")).replace('\xa0', ' '); k += len(t)
             for x in re.findall(r'.{0,18}(?:\bnull\b|undefined|NaN|\bfalse\b|\btrue\b|\[object).{0,18}', t) + re.findall(r'\d{4}-\d\d-\d\d', t) + re.findall(r'.{0,12}\d %', t) + re.findall(r'[\U0001F300-\U0001FAFF]', t) + re.findall(r'.{0,12}(?: \. | ,|,,|\.\.(?!\.))', t) + re.findall(r'\d\.\d{1,2} (?:kg|g|ml|min)\b', t): bad.append(f'{d} {r}: „{x}”')

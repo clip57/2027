@@ -13,7 +13,7 @@ async def text(pg, sel): return re.sub(r'\s+', ' ', await pg.locator(sel).first.
 async def go(pg, route, sel='.hz-scene'): await pg.goto(URL + '#/' + route); await pg.wait_for_selector(sel)
 async def clock(pg, d, h, m, route='dzis', sel='.hz-scene'):
     """Inna pora: ustawienie zegara i ponowne wejście w widok (jak otwarcie aplikacji o tej godzinie)."""
-    await pg.clock.set_system_time(at(*d, h, m)); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list'); await go(pg, route, sel)
+    await pg.clock.set_system_time(at(*d, h, m)); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-wg'); await go(pg, route, sel)
 
 async def run_zapisy(pw, w, engine='chromium'):
     """Panel „Teraz”: pełne parametry bloku, dawki, seria i krok — zapis tym samym zdarzeniem co w modułach, cofnięcie, następny punkt po upływie czasu."""

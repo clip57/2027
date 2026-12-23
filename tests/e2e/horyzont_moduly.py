@@ -17,7 +17,7 @@ pl = lambda n, a, b, c: a if n == 1 else b if n % 10 in (2, 3, 4) and n % 100 no
 blk = lambda n: f"{n} {pl(n, 'blok', 'bloki', 'bloków')}"
 ROW = '.hz-view.is-dzien .hz-row'
 async def go(pg, route, sel): await pg.goto(URL + '#/' + route); await pg.wait_for_selector(sel)
-async def clock(pg, d, h, m, route, sel): await pg.clock.set_system_time(at(*d, h, m)); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list'); await go(pg, route, sel)
+async def clock(pg, d, h, m, route, sel): await pg.clock.set_system_time(at(*d, h, m)); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-wg'); await go(pg, route, sel)
 wait = lambda pg, js, arg=None: pg.wait_for_function(js, arg=arg)
 
 # Ta sama kolejność czynności w obu stylach musi zapisać te same zdarzenia (bez identyfikatora wpisu dziennika)
@@ -135,8 +135,8 @@ async def run_skupienie(pw, w, engine='chromium'):
     await go(pg, 'mpw?v=fokus&d=2027-02-19', '.hz-fx-e'); ok('Dzień bez bloków nauki' in await text(pg, '.hz-fx-e'), f'{tag}: dzień bez bloków'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
 VIEWS = ['mpw', 'mpw?v=zalegle', 'mpw?v=harmonogram', 'mpw?v=kalendarz', 'mpw?v=log', 'mpw?v=plan', 'mpw?v=praca', 'mpw?v=fokus', 'cfa', 'cfa?v=harmonogram', 'cfa?v=kalendarz', 'cfa?v=plan', 'cfa?v=fokus&d=2027-01-11']
-SMALL = """() => [...document.querySelectorAll('main :is(button, select, input:not([type=hidden]), .hz-btn, .hz-round, .hz-tabs a, a.hz-cd)')].filter(e => e.getClientRects().length).map(e => [e, (e.matches('.hz-se-f input, .hz-zp-q input, .hz-zk-q input') ? e.parentElement : e).getBoundingClientRect()]).filter(([e, r]) => (r.height < 43.5 || r.width < (e.matches('.hz-cd') ? 38 : 43.5)) && !e.matches('.hz-row-b') && r.height > 0).map(([e, r]) => `${e.className || e.tagName} „${(e.textContent || '').slice(0, 20)}” ${Math.round(r.width)}×${Math.round(r.height)}`)"""
-CUT = """() => { const out = []; for (const e of document.querySelectorAll('main :is(h1, h2, h3, p, b, strong, dd, dt, a, button, time, li, span)')) { if (!e.getClientRects().length || e.closest('.sr-only, .hz-tabs, .hz-fx-d, svg') || e.matches('.sr-only')) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect();
+SMALL = """() => [...document.querySelectorAll('main :is(button, select, input:not([type=hidden]), .hz-btn, .hz-round, .hz-tabs a, a.hz-cd)')].filter(e => e.getClientRects().length).map(e => [e, (e.matches('.hz-se-f input, .hz-zp-q input, .hz-zk-q input, .hz-us-k input') ? e.closest('label') || e.parentElement : e).getBoundingClientRect()]).filter(([e, r]) => (r.height < 43.5 || r.width < (e.matches('.hz-cd') ? 38 : 43.5)) && !e.matches('.hz-row-b') && r.height > 0).map(([e, r]) => `${e.className || e.tagName} „${(e.textContent || '').slice(0, 20)}” ${Math.round(r.width)}×${Math.round(r.height)}`)"""
+CUT = """() => { const out = []; for (const e of document.querySelectorAll('main :is(h1, h2, h3, p, b, strong, dd, dt, a, button, time, li, span)')) { if (!e.getClientRects().length || e.closest('.sr-only, .hz-tabs, .hz-fx-d, .hz-w-r, svg') || e.matches('.sr-only')) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect();
   if (s.display !== 'inline' && e.clientWidth && e.scrollWidth > e.clientWidth + 1 && s.overflowX === 'visible') out.push('poza polem: ' + e.className + ' „' + e.textContent.slice(0, 24) + '”'); if (r.right > innerWidth + 1 || r.left < -1) out.push('poza oknem: ' + e.className + ' „' + e.textContent.slice(0, 24) + '”'); } return [...new Set(out)]; }"""
 OPEN = "document.querySelectorAll('.hz-view .hz-row [aria-expanded=\"false\"]').forEach((e, i) => { if (i < 2) e.click(); })"   # dwa wiersze z rozwiniętymi szczegółami
 async def run_rozmiary(pw, sizes, big=False):
@@ -153,7 +153,7 @@ async def run_rozmiary(pw, sizes, big=False):
 async def run_jezyk(pw):
     b, pg, errs = await boot(pw, 390, 'dark', at(*D, 16, 52), data=False); bad, k = [], 0
     for d, h, m in ((D, 16, 52), ((2026, 12, 1), 10, 0), ((2026, 12, 22), 7, 0), ((2027, 2, 21), 17, 0), ((2027, 3, 20), 9, 0), ((2027, 4, 7), 15, 45), ((2027, 5, 13), 8, 0), ((2027, 6, 22), 10, 0), ((2027, 9, 1), 10, 0)):
-        await pg.clock.set_system_time(at(*d, h, m)); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list')
+        await pg.clock.set_system_time(at(*d, h, m)); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-wg')
         for r in VIEWS:
             if 'harmonogram' in r and d != D: continue
             await go(pg, r, '.hz-scene'); await pg.wait_for_timeout(60); t = (await pg.evaluate("document.querySelector('main').innerText")).replace('\xa0', ' '); k += len(t); lab = f'{d} {r}'

@@ -69,3 +69,12 @@ for (const file of ['src/ui/horyzont-dzis.css', 'src/ui/horyzont-moduly.css', 's
   }
   assert.ok(!/infinite|@keyframes/.test(css));
 });
+
+// D-131: dwa ekrany z tą samą nazwą klasy psuły się nawzajem (`.hz-wt` Trening/„Więcej”, `.hz-pd` „Dziś”/Pielęgnacja). Klasa otwierająca regułę w dwóch arkuszach
+// „Horyzontu” musi być wspólna celowo — wtedy dopisz ją tutaj; inaczej zmień nazwę.
+test('D-131: klasa „Horyzontu” opisana w dwóch arkuszach tylko z listy wspólnych', () => {
+  const SHARED = new Set('arc-n fx-e fx-g fx-n fx-u line mh mh-f mp mw num-in pb row sc scene scn sets sj tab tabs tile view wk zp'.split(' ').map(x => `hz-${x}`)), own = new Map();
+  for (const f of fs.readdirSync(path.join(ROOT, 'src/ui')).filter(f => /^horyzont.*\.css$/.test(f))) for (const [, sel] of noComments(read(`src/ui/${f}`)).matchAll(/(?:^|[{};])\s*([^{};@]+)\{/g))
+    for (const part of sel.split(/,(?![^()]*\))/)) { const c = part.match(/^\s*(?::root\[[^\]]*\]\s*)?\.(hz-[a-z0-9-]+)/)?.[1]; if (c) own.set(c, (own.get(c) || new Set()).add(f)); }
+  assert.ok(own.size > 150); assert.deepEqual([...own].filter(([c, s]) => s.size > 1 && !SHARED.has(c)).map(([c, s]) => `${c}: ${[...s].join(', ')}`), []);
+});
