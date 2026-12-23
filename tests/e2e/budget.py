@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright      # noqa: E402
 
 DIST = ROOT / 'dist'
 LIMITS = {
-    'js_kb': 1400, 'js_gzip_kb': 340, 'css_kb': 345, 'single_kb': 2285,          # pakiet (KB = 1000 B); D-125, D-126: dwa wyglądy obok siebie („Horyzont”: reguły ≈ 70 KB, „Dziś” i pasek ≈ 85 KB kodu, krój ≈ 100 KB w jednym pliku); D-128: Nauka i skupienie w „Horyzoncie” (reguły ≈ 30 KB, kod ≈ 45 KB) — po wyborze jednego wrócić do 230 / 1900
+    'js_kb': 1400, 'js_gzip_kb': 365, 'css_kb': 475, 'single_kb': 2600,          # pakiet (KB = 1000 B); D-125, D-126: dwa wyglądy obok siebie („Horyzont”: reguły ≈ 70 KB, „Dziś” i pasek ≈ 85 KB kodu, krój ≈ 100 KB w jednym pliku); D-128: Nauka i skupienie w „Horyzoncie” (reguły ≈ 30 KB, kod ≈ 45 KB); D-129–D-131: wszystkie pozostałe ekrany w „Horyzoncie” (reguły ≈ 125 KB, kod ≈ 150 KB) — po wyborze jednego wrócić do 230 / 1900
     'start_empty_ms': 1500, 'start_50k_ms': 4000,                                 # start: pusty dziennik / 50 tys. zdarzeń (≈ rok)
     'dom_nodes': 3500, 'dom_nodes_list': 8500,                                    # widok zwykły / pełna lista (harmonogram MPW: 394 bloki — D-123)
     'tap_ms': 250,                                                                # dotknięcie → zmiana na ekranie (mediana)

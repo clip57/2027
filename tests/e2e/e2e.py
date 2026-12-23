@@ -2121,8 +2121,8 @@ async def run_d114b(pw, name, url, mobile):
     await pg.goto(url + '#/ustawienia'); await pg.wait_for_selector('.set-cards'); await pg.get_by_role('checkbox', name='Meal prep').check()
     # --- Dane: dwie kolumny sekcji na komputerze
     if not mobile:
-        await pg.goto(url + '#/dane'); await pg.wait_for_selector('.dn-head'); await pg.wait_for_timeout(300)
-        cols = await pg.evaluate("getComputedStyle(document.querySelector('main')).gridTemplateColumns.split(' ').length")
+        await pg.goto(url + '#/dane'); await pg.wait_for_selector('.hz-dn' if look.HZ else '.dn-head'); await pg.wait_for_timeout(300)
+        cols = await pg.evaluate("new Set([...document.querySelectorAll('.hz-dn .panel')].map(e => Math.round(e.getBoundingClientRect().left))).size" if look.HZ else "getComputedStyle(document.querySelector('main')).gridTemplateColumns.split(' ').length")
         ok(cols == 2, f'{tag} Dane: dwie kolumny sekcji ({cols})')
     sw, w = await pg.evaluate('[document.documentElement.scrollWidth, innerWidth]')
     ok(sw <= w, f'{tag} bez przewijania w poziomie ({sw}/{w})')

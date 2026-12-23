@@ -66,15 +66,15 @@ Stan na 22.12.2026. Po każdym etapie zaktualizuj §2, §5 i właściwy rozdzia�
 | 1 | tokeny, krój „Horyzont Sans”, niebo, przełącznik stylu | opublikowane 22.12.2026 | `RAPORT_D125.md` |
 | 2 | „Dziś” jako linia czasu, dolny pasek z kapsułą | opublikowane 22.12.2026 | `RAPORT_D126.md` |
 | 2a | „Horyzont” stylem domyślnym, testy modułów w tym stylu, ten dokument | D-127 | `RAPORT_D127.md` |
-| **3** | **Nauka, Trening, Zapasy, tryb skupienia** | **w toku od 23.12.2026** (wznowiony przez użytkownika: „Przejmij i zacznij”; D-128: **Nauka i skupienie nauki zrobione, publikacja 23.12.2026**, dalej Trening, Zapasy, skupienie treningu i gotowania) | §7–§11, `RAPORT_D128.md` |
-| 4 | Tydzień, Rok, Stojak, własne ikony, przejścia | do zrobienia | §12 |
-| 5 | Dieta, Suplementacja, Meal Prep, Pielęgnacja, Kalendarz, Bezpieczeństwo, Rekompozycja, Dane, Więcej, Ustawienia | do zrobienia | §13 |
+| 3 | Nauka, Trening, Zapasy, tryb skupienia | Nauka opublikowana 23.12.2026 (D-128); Trening, Zapasy, skupienie treningu i gotowania zrobione 23.12.2026 (D-129), czekają na publikację | `RAPORT_D128.md`, `RAPORT_D129.md` |
+| 4 | Tydzień, Rok, Stojak, własne ikony, przejścia | zrobione 23.12.2026 (D-130), czeka na publikację | `RAPORT_D130.md` |
+| 5 | Dieta, Suplementacja, Meal Prep (D-129), Pielęgnacja, Kalendarz, Bezpieczeństwo, Rekompozycja, Dane, Więcej, Ustawienia (D-131) | zrobione 23.12.2026, czeka na publikację | `RAPORT_D129.md`, `RAPORT_D131.md` |
 | Koniec | decyzja o usunięciu stylu „Poprzedni” | tylko za zgodą użytkownika | §14 |
 
-**Jak to dziś wygląda dla użytkownika:** „Dziś” i dolny pasek mają nowy układ. Pozostałe moduły mają nowe kolory, krój i niebo w nagłówku, ale stary układ
-kart. Dlatego aplikacja nie przypomina jeszcze prototypu poza „Dziś”. To właśnie zmieniają etapy 3–5.
+**Jak to dziś wygląda dla użytkownika:** w stylu „Horyzont” każdy ekran ma nowy układ. Opisy etapów w §7–§13 zostają jako uzasadnienie i lista funkcji, których nie wolno zgubić.
 
-**Etap 3 jest w toku** (wznowiony 23.12.2026, D-128). Etapy 4 i 5 czekają na polecenie użytkownika.
+
+**Etapy 3–5 są zrobione** (23.12.2026). Następny krok: publikacja po słowie „Publikuj”, potem decyzja z §14.
 
 **Okres bez zmian układu:** od 20.02 do 20.03.2027 (ostatnie cztery tygodnie przed egzaminem MPW, 20.03.2027 11:00). W tym czasie tylko poprawki błędów. Etapy
 3–5 trzeba więc opublikować przed 20.02 albo odłożyć na po 20.03.
@@ -281,6 +281,9 @@ Bez animacji nieskończonych (sprawdza to test), bez kodu w zdarzeniu `scroll` (
 | `src/ui/hz-head.js` (D-128) | nagłówek modułu i zakładki |
 | `src/ui/hz-chart.js` (D-128) | suwak wykresu, krzywa narastająca, paski, słupki, legenda |
 | `src/modules/study_data.js` (D-128) | dane i zapisy Nauki, wspólne dla obu stylów — wzór dla `trening_data.js` i `zapasy_data.js` |
+| `src/modules/*_data.js`, `zapasy_tools.js`, `trening_parts.js`, `pielegnacja_edit.js` (D-129, D-131) | dane, zapisy i okna wspólne dla obu stylów |
+| `src/modules/wiedza_hz.js`, `wiedza_tab_hz.js` (D-131) | czytanie dokumentów: spis, artykuł, trafienia, tabele jako przyrządy |
+| `src/ui/curtain.js` (D-130) | jednorazowe przejście między modułami |
 
 ### 5.3. „Dziś” w „Horyzoncie” (etap 2) — wzór dla następnych widoków
 
@@ -634,7 +637,7 @@ W prototypie Dieta, Suplementy, Zapasy i Meal prep mają wspólne zakładki gł�
 | `LOOK` | Znaczenie | Używa |
 |---|---|---|
 | brak, `instrument` | wszystko w stylu „Poprzedni” | `npm run e2e` i pozostałe zestawy |
-| `moduly` | moduły w „Horyzoncie”, tylko `#/dzis` w poprzednim układzie | `npm run e2e:moduly` — te same ok. 1600 kontroli co `e2e` |
+| `moduly` | Dane i okna w „Horyzoncie”, przebudowane ekrany w poprzednim układzie (mają własne zestawy) | `npm run e2e:moduly` — te same ok. 1600 kontroli co `e2e` |
 | `horyzont` | wszystko w „Horyzoncie” | trening, WebKit, budżety |
 
 „Dziś” w „Horyzoncie” ma własny zestaw `horyzont_dzis.py`, bo ma inny układ. Miejsca, gdzie style celowo się różnią, rozdziela `look.HZ` w `e2e.py`.
@@ -663,7 +666,7 @@ W trakcie pracy wystarczy budowa, testy jednostkowe i część dotycząca moduł
 
 ### 15.3. Budżety (`tests/e2e/budget.py`)
 
-Po Nauce (D-128): arkusz 335 z 345 KB, jeden plik 2268 z 2285 KB, JS do 1400 KB (340 KB gzip). Trening i Zapasy przekroczą arkusz i jeden plik. Limit podnieś świadomie, o tyle, ile potrzeba, i zapisz powód w raporcie. Start przy 50 tys. zdarzeń i czas reakcji nie mogą się pogorszyć.
+Limity po D-131: arkusz 475 KB, jeden plik 2600 KB, JS 1400 KB (365 KB gzip); pomiary i powód w `RAPORT_D131.md` §5. Start przy 50 tys. zdarzeń i czas reakcji nie mogą się pogorszyć.
 
 ## 16. Praca na gałęzi, publikacja, dokumentacja
 
@@ -699,7 +702,6 @@ Reszta: `docs/PULAPKI.md`.
 
 - **Do decyzji użytkownika (nowe typy danych):** zapisywanie pominiętych dawek, powtórki wpisów z dziennika błędów, data ważności produktów. Nie zaczynaj bez zgody.
 - **Praca dyplomowa — wariant wcześniejszego terminu oddania** jest odłożony przez użytkownika („Zostaw na razie ten temat”). Nie ruszaj planu pisania.
-- **Górny pasek** pokazuje „Za chwilę synchronizacja” także bez skonfigurowanej chmury — do poprawy przy etapie 5 („Dane”).
 - **Niesprawdzone na prawdziwym iPhonie i MacBooku.** Poproś użytkownika o zrzut, gdy coś zależy od urządzenia.
 - **Pomysły z audytu, bez zobowiązań:** linia „teraz” jaśniejsza niż biel dzięki obrazom HDR w Safari; plakat całego roku z generatora PDF; dzień w jednym zdaniu z samych liczb, które aplikacja już ma.
 

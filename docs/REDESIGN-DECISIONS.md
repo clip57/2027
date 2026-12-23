@@ -266,3 +266,14 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
 - **Praca dyplomowa jako widok w Nauce, bez nowego modułu.** Tylko odczyt, bo pisania nie da się odhaczyć; „Za Tobą” jest opisane jako godziny minionych dni.
 - **Kalendarz z niebem dnia** (godzina 17:00) zamiast mapy ciepła: długość dnia i liczba bloków widoczne naraz.
 - **Szczegóły w wąskiej kolumnie zawsze jedna pod drugą.** Dwukolumnowy układ z „Dziś” nachodził na siebie w kalendarzu na komputerze.
+
+## C21. „Horyzont”, etapy 3–5 — wszystkie ekrany (D-129–D-131, 23.12.2026)
+
+- **Jedna budowa każdego ekranu:** niebo z jedną dużą liczbą, wykres jako suwak, fakty, treść. Kto zna jeden moduł, zna wszystkie.
+- **Rzadsze działania pod „Więcej działań”** (Zapasy) zamiast rzędu równych przycisków. Żadna funkcja nie zniknęła.
+- **Ta sama kolejność czynności w obu stylach.** Zapisy porównuje test: te same kliknięcia muszą dać te same zdarzenia.
+- **Bezpieczeństwo i Rekompozycja to dokumenty do czytania:** spis i artykuł, a liczby (temperatury, czasy, fazy) jako przyrządy.
+- **„Więcej” pokazuje wartości, nie same nazwy** — pole bez danych ma tylko nazwę, bez wymyślonych liczb.
+- **Dane bez przebudowy logiki:** synchronizacja i kopie są krytyczne, więc zmienił się tylko układ i nagłówek.
+- **Ruch jednorazowy i do wyłączenia.** Kurtyna niczego nie opóźnia: nowy ekran jest już pod nią.
+- **Własny arkusz na obszar i nazwy klas z obszarem.** Krótkie klasy powtórzone na dwóch ekranach dwa razy zepsuły ekran, którego nikt nie ruszał.
