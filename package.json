@@ -11,7 +11,7 @@
     "e2e": "python3 tests/e2e/e2e.py",
     "e2e:moduly": "LOOK=moduly python3 tests/e2e/e2e.py",
     "a11y": "python3 tests/e2e/a11y.py",
-    "e2e:horyzont": "python3 tests/e2e/horyzont.py && python3 tests/e2e/horyzont_dzis.py && python3 tests/e2e/horyzont_moduly.py && python3 tests/e2e/horyzont_trening.py && python3 tests/e2e/horyzont_zapasy.py && python3 tests/e2e/horyzont_dieta.py && python3 tests/e2e/horyzont_czas.py && python3 tests/e2e/horyzont_ekrany.py",
+    "e2e:horyzont": "python3 tests/e2e/horyzont.py && python3 tests/e2e/horyzont_dzis.py && python3 tests/e2e/horyzont_moduly.py && python3 tests/e2e/horyzont_trening.py && python3 tests/e2e/horyzont_zapasy.py && python3 tests/e2e/horyzont_dieta.py && python3 tests/e2e/horyzont_czas.py && python3 tests/e2e/horyzont_system.py && python3 tests/e2e/horyzont_ekrany.py",
     "e2e:sync": "python3 tests/e2e/sync_update.py",
     "e2e:cloud": "python3 tests/e2e/cloud_sync.py",
     "e2e:trening": "python3 tests/e2e/trening_sheets.py && python3 tests/e2e/trening_log.py",

@@ -97,18 +97,25 @@ export function model(ctx, date, peek = null) {
   return c;
 }
 
+/** Punkty dnia od danej minuty; jednakowe bloki studiów, pracy dyplomowej albo pracy zawodowej jako jeden punkt od pierwszego do ostatniego. */
+export function joined(c, from = -1) {
+  const seen = new Set();
+  return c.points.filter(p => p.m0 > from).flatMap(p => { const key = p.sl.block && !p.b ? p.kind + p.title : p.kind === 'work' ? 'work' : null; if (!key) return [p]; if (seen.has(key)) return []; seen.add(key);
+    const z = c.points.filter(x => x.kind === p.kind && x.m0 >= p.m0).at(-1); return [{ ...p, to: z.to, m1: z.m1 }]; });
+}
+
 // ---- Listy odhaczane: dawki, kroki przygotowania, pielęgnacja — w panelu „Teraz” i w rozwiniętych wierszach
-const check = (c, o, li, body) => { const el = h('li', { class: li }, c.open ? tile(o) : h('span', { class: 'hz-tile is-icon', 'data-domain': o.domain, 'aria-hidden': 'true' }, o.letter || icon(o.ic, { size: 22 })), body);
+export const checkRow = (c, o, li, body) => { const el = h('li', { class: li }, c.open ? tile(o) : h('span', { class: 'hz-tile is-icon', 'data-domain': o.domain, 'aria-hidden': 'true' }, o.letter || icon(o.ic, { size: 22 })), body);
   // gest: przesunięcie wiersza w prawo — wykonane, w lewo — cofnięcie (odpowiednik: kafel w wierszu)
   return c.open ? swipeRow(el, o.on ? { left: { label: 'Cofnij', ic: 'undo-2', tone: 'neutral', run: o.onclick } } : { right: { label: 'Gotowe', ic: 'check', run: o.onclick } }) : el; };
 export const doseList = (c, l, form = false) => h('ul', { class: 'hz-doses', 'data-domain': 'care' }, l.map(d => { const on = c.taken(d), f = form && doseForm(d);
-  return check(c, { key: doseKey(c.date, d), on, ic: 'pill', domain: 'care', aria: `${doseName(d)} ${d.label}, ${d.time}: ${on ? 'przyjęte' : 'do przyjęcia'}`, onclick: () => c.takeDoses([d]) }, on ? 'is-done' : null,
+  return checkRow(c, { key: doseKey(c.date, d), on, ic: 'pill', domain: 'care', aria: `${doseName(d)} ${d.label}, ${d.time}: ${on ? 'przyjęte' : 'do przyjęcia'}`, onclick: () => c.takeDoses([d]) }, on ? 'is-done' : null,
     [h('div', {}, h('b', {}, doseName(d)), f && h('span', {}, nb(f)), d.note && h('i', {}, nb(d.note))), h('strong', {}, nb(d.label))]); }));
 export const timer = (c, key, min, label) => timerChip(key, min, label, c.ctx.flash, { startLabel: `${min} min` });
-export const stepList = (c, card) => h('ol', { class: 'hz-steps', 'data-domain': 'diet' }, card.steps.map((x, i) => check(c, { key: `mp|${x.key}`, on: x.done, letter: x.list ? undefined : String(i + 1), ic: 'package-check', domain: 'diet', aria: `${card.title}, krok ${i + 1}: ${x.done ? 'wykonany' : 'do wykonania'}`, onclick: () => c.toggleStep(card, x) }, x.done ? 'is-done' : null,
+export const stepList = (c, card) => h('ol', { class: 'hz-steps', 'data-domain': 'diet' }, card.steps.map((x, i) => checkRow(c, { key: `mp|${x.key}`, on: x.done, letter: x.list ? undefined : String(i + 1), ic: 'package-check', domain: 'diet', aria: `${card.title}, krok ${i + 1}: ${x.done ? 'wykonany' : 'do wykonania'}`, onclick: () => c.toggleStep(card, x) }, x.done ? 'is-done' : null,
   [h('p', {}, nb(x.text)), x.min && !x.done && c.live && timer(c, `mp|${x.key}`, x.min, card.title)])));
-export const careList = (c, l) => h('ul', { class: 'hz-doses', 'data-domain': 'care' }, l.map(x => check(c, { key: `care|${x.s.id}`, on: x.done, ic: 'sparkles', domain: 'care', aria: `Pielęgnacja, ${x.s.text}: ${x.done ? 'wykonane' : 'do wykonania'}`, onclick: () => c.toggleCare(x) }, x.done ? 'is-done' : null,
-  [h('div', {}, h('b', {}, nb(x.s.text)), x.product && h('span', {}, x.product), x.s.warn && h('i', {}, nb(x.s.warn))), x.s.wait > 0 && !x.done && c.live && timer(c, `care|${x.s.id}`, x.s.wait, x.s.text)])));
+export const careList = (c, l) => h('ul', { class: 'hz-doses', 'data-domain': 'care' }, l.map(x => checkRow(c, { key: `care|${x.s.id}`, on: x.done, ic: 'sparkles', domain: 'care', aria: `Pielęgnacja, ${x.s.text}: ${x.done ? 'wykonane' : 'do wykonania'}`, onclick: () => c.toggleCare(x) }, x.done ? 'is-done' : null,
+  [h('div', {}, h('b', {}, nb(x.s.text)), x.product && h('span', {}, x.product), x.s.warn && h('i', {}, nb(x.s.warn))), x.s.wait > 0 && !x.done && c.live && timer(c, `care|${c.date}|${x.s.id}`, x.s.wait, `Odczekaj po: ${x.s.text}`)])));
 export const careTitle = l => `Pielęgnacja: ${l.filter(x => x.done).length} z ${n(l.length, 'kroku', 'kroków', 'kroków')}`;
 
 // ---- Trening: wyniki słowami

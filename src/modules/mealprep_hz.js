@@ -91,7 +91,7 @@ export function renderPrepFocusHz(root, ctx) {
 
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 // Minutnik kroku: przycisk obok „Krok wykonany”; w czasie odliczania wieże kart zmieniają się w minuty. Odliczanie globalne (signal.js) — trwa po wyjściu z widoku i po odświeżeniu.
-function stepTimer(key, min, name, ctx, light) {
+export function stepTimer(key, min, name, ctx, light) {
   let host = null, towers = null, id = null; const start = btn('', () => { const c = countdown(key); if (c && !c.done) stopCountdown(key); else startCountdown(key, min * 60, name, x => ctx.flash(`Minutnik: ${x}, czas minął.`, 'info')); paint(); }, { ic: null });
   const K = Math.max(12, Math.min(48, min * 4)), num = h('b', {}), say = h('span', {}), bars = Array.from({ length: K }, (_, j) => h('i', { style: { height: `${(16 + 84 * Math.sin(Math.PI * (j + .5) / K)).toFixed(1)}%` } })), view = h('section', { class: 'hz-fx-p', 'aria-label': `Minutnik ${min} min` }, h('p', { class: 'hz-fx-pt', role: 'timer' }, num, say), h('div', { class: 'hz-sc' }, h('div', { class: 'hz-mn', 'aria-hidden': 'true' }, bars)));
   const paint = () => {

@@ -9,7 +9,7 @@ phase = lambda day: '0' if day < '2026-12-07' else '1' if day < '2027-01-11' els
 
 DAYS = [0, 1, 2, 3, 3, 5, 6, 8, 9, 11, 12, 14, 17, 21, 26, 34]   # na ile dni wystarcza kolejna pozycja katalogu
 
-def events(day, time, study=True, train=True, sets=5, stock=False):
+def events(day, time, study=True, train=True, sets=5, stock=False, care=False):
     """Zdarzenia sprzed chwili (day, time): bloki nauki poza kilkoma, treningi od 24.11, w dniu `day` pierwsze `sets` serii."""
     out = []; n = 0
     def ev(t, d, at):
@@ -33,6 +33,16 @@ def events(day, time, study=True, train=True, sets=5, stock=False):
         d += dt.timedelta(days=1)
     for i, p in enumerate(data('catalog')['items'] if stock else ()):
         if p.get('tracked') is not False: ev('inv.count', {'prod': p['id'], 'qty': round((p.get('daily_v31') or 1) * DAYS[i % len(DAYS)], 1), 'date': day}, day)
+    if care:   # plan pielęgnacji z tekstami zastępczymi (fixtures) i odhaczenia od poprzedniego poniedziałku, w dniu `day` tylko rano
+        import fixtures; C = fixtures.synthetic_care_plan()
+        for kind, l in (('product', C['products']), ('step', C['steps'])):
+            for x in l: ev('care.def', {'id': x['id'], 'kind': kind, 'data': {k: v for k, v in x.items() if k != 'id'}}, '2026-11-23')
+        a = last - dt.timedelta(days=last.weekday() + 7)
+        while a <= last:
+            at = a.isoformat(); a += dt.timedelta(days=1)
+            for x in C['steps']:
+                on = not x.get('asNeeded') and (not x.get('days') or dt.date.fromisoformat(at).isoweekday() in x['days']) and x.get('from', at) <= at <= x.get('until', at)
+                if on and at >= '2026-11-24' and (x['pora'] == 'rano' and x['order'] < 3 if at == day else (int(at[8:]) + x['order']) % 5): ev('care.done', {'date': at, 'step': x['id'], 'done': True}, at)
     return out
 
 async def seed(pg, day, time, **k):

@@ -20,7 +20,7 @@ import { hhmmNow, toMin } from '../core/calc/now.js';
 import { nextShopping } from '../core/calc/inventory.js';
 import { isTab, byId } from './registry.js';
 import { ATTN_ACT, activityGrid, dayData, statusStrip, storeSignals } from './dzis_data.js';
-import { blocksText, byTime, macros, model, n, planOf, read, total } from './dzis_hz_kit.js';
+import { blocksText, byTime, joined, macros, model, n, planOf, read, total } from './dzis_hz_kit.js';
 import { nowPanel } from './dzis_hz_panel.js';
 import { blockRow, doseRow, pointRow, ribbon } from './dzis_hz_rows.js';
 
@@ -96,14 +96,7 @@ const preNote = r => r.preStart && h('p', { class: 'hz-note', role: 'note' }, `P
 // ---- Listy planu. Drobne przerwy pomijane w „Dalej”, dawki jako osobne wiersze; siedem jednakowych bloków studiów lub pracy to jeden wiersz.
 /** @returns {[number, () => HTMLElement][]} */
 function ahead(c, cur) {
-  const from = cur ? cur.m0 : -1, seen = new Set(), /** @type {[number, () => HTMLElement][]} */ out = [];
-  for (const p of c.points) {
-    if (p.m0 <= from || p.kind === 'home' || (p.kind === 'free' && p.m1 - p.m0 < 30)) continue;
-    const key = p.sl.block && !p.b ? p.kind + p.title : p.kind === 'work' ? 'work' : null;
-    if (key && seen.has(key)) continue; let q = p;
-    if (key) { seen.add(key); const z = c.points.filter(x => x.kind === p.kind && x.m0 >= p.m0).at(-1); q = { ...p, to: z.to, m1: z.m1 }; }
-    out.push([p.m0, () => pointRow(c, q)]);
-  }
+  const /** @type {[number, () => HTMLElement][]} */ out = joined(c, cur ? cur.m0 : -1).filter(p => p.kind !== 'home' && !(p.kind === 'free' && p.m1 - p.m0 < 30)).map(p => [p.m0, () => pointRow(c, p)]);
   for (const [time, l] of byTime(c.r.slots.flatMap(s => s.doses))) { const m = toMin(time); if (cur?.doses.some(d => d.time === time)) continue; if (m > c.now || (m > c.now - 60 && !l.every(c.taken))) out.push([m - .5, () => doseRow(c, time, l)]); }
   return out.sort((a, b) => a[0] - b[0]);
 }

@@ -63,7 +63,7 @@ const readCss = list => list.map(f => fs.readFileSync(P(f), 'utf8')).join('\n');
 const CSS_LEGACY = ['src/ui/tokens.css', 'src/ui/styles.css', 'src/ui/system.css', 'src/ui/precision.css'];
 const CSS_INSTRUMENT = ['src/ui/instrument.css'];
 // D-125: trzecia warstwa — wygląd „Horyzont”; każda reguła wymaga data-look="horyzont" (przełącznik w Ustawieniach)
-const CSS_HORYZONT = ['src/ui/horyzont.css', 'src/ui/horyzont-dzis.css', 'src/ui/horyzont-moduly.css', 'src/ui/horyzont-trening.css', 'src/ui/horyzont-dieta.css', 'src/ui/horyzont-czas.css'];   // D-126: układ widoku „Dziś” i dolnego paska
+const CSS_HORYZONT = ['src/ui/horyzont.css', 'src/ui/horyzont-dzis.css', 'src/ui/horyzont-moduly.css', 'src/ui/horyzont-trening.css', 'src/ui/horyzont-dieta.css', 'src/ui/horyzont-czas.css', 'src/ui/horyzont-system.css'];   // D-126: układ widoku „Dziś” i dolnego paska
 const cssRaw = `@layer legacy, instrument, horyzont;\n@layer legacy {\n${readCss(CSS_LEGACY)}\n}\n@layer instrument {\n${readCss(CSS_INSTRUMENT)}\n}\n@layer horyzont {\n${readCss(CSS_HORYZONT)}\n}\n`;
 const minCss = async t => (await transform(t, { loader: 'css', minify: true, target: CSS_TARGET, legalComments: 'none', charset: 'utf8' })).code.trim();
 const css = await minCss(cssRaw);

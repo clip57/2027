@@ -13,8 +13,8 @@
   .hz-td > a b { font-size: var(--z-row); font-weight: 660; } .hz-td > a strong { margin-left: auto; font-weight: 600; text-align: right; }
   .hz-td-s { position: relative; } .hz-td .hz-sil { height: 112px; margin: 0; border-radius: 0; } .hz-td.is-now .hz-sil { height: 128px; }
   .hz-td .hz-sil::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 58px; background: linear-gradient(to bottom, color-mix(in oklab, var(--night) 62%, transparent), transparent); }
-  :is(.hz-td, .hz-sj) .hz-sil-w i.is-done { color: var(--g0); background: linear-gradient(to top var(--mix), var(--g2), var(--g3) 46%, var(--g4)); box-shadow: none; } :is(.hz-td, .hz-sj) .hz-sil-w i.is-late { background: color-mix(in oklab, var(--g0) 80%, transparent); box-shadow: inset 0 0 0 1.5px var(--g3); }
-  :is(.hz-td, .hz-sj) .hz-sil-w i.is-past:not([data-domain="home"]) { background: linear-gradient(to top var(--mix), color-mix(in oklab, var(--g2) 70%, var(--g0)), color-mix(in oklab, var(--g3) 74%, var(--g1))); }
+  :is(.hz-td, .hz-sj, .hz-kp) .hz-sil-w i.is-done { color: var(--g0); background: linear-gradient(to top var(--mix), var(--g2), var(--g3) 46%, var(--g4)); box-shadow: none; } :is(.hz-td, .hz-sj, .hz-kp) .hz-sil-w i.is-late { background: color-mix(in oklab, var(--g0) 80%, transparent); box-shadow: inset 0 0 0 1.5px var(--g3); }
+  :is(.hz-td, .hz-sj, .hz-kp) .hz-sil-w i.is-past:not([data-domain="home"]) { background: linear-gradient(to top var(--mix), color-mix(in oklab, var(--g2) 70%, var(--g0)), color-mix(in oklab, var(--g3) 74%, var(--g1))); }
   .hz-td-n { position: absolute; z-index: 1; bottom: 0; width: 2px; height: 84px; margin-left: -1px; background: linear-gradient(to top, var(--on) 70%, transparent); }
   .hz-td > p { max-width: none; display: flex; flex-wrap: wrap; gap: 1px 14px; margin-top: 9px; padding: 0 var(--m); font-size: var(--t-3); line-height: 1.4; color: var(--text-2); } .hz-td > p b { font-weight: 640; color: var(--text); }
 
@@ -64,7 +64,7 @@
     .hz-sj { --ji: 1.9cqw; grid-template-rows: auto auto minmax(0, 1fr); } .hz-sj-c { grid-row: 3; grid-template-columns: minmax(0, 1fr); align-content: center; margin-bottom: 20cqh; gap: 34px; } .hz-sj-t time { font-size: calc(var(--ji) * 17.4); } .hz-sj-s .hz-sil-w { height: 17%; }
     .hz-sj-o { display: block; max-width: none; padding: 0 calc(var(--ji) * 3.4); font-size: var(--t-2); color: var(--on-2); }
   }
-  .hz-fx-g:has(.hz-fx-r) { grid-template-columns: 96px minmax(0, 1fr) 96px; } .hz-fx-r { display: flex; justify-content: flex-end; gap: 8px; }
+  .hz-fx-g:has(.hz-fx-r) { grid-template-columns: 96px minmax(0, 1fr) 96px; } .hz-fx-g .hz-fx-r { display: flex; justify-content: flex-end; gap: 8px; }
 
   /* ---------- Ruch: kurtyna między modułami, wschód wykresu, zapłon (D-130) ---------- */
   .hz-curtain { position: fixed; z-index: 60; inset: 0; pointer-events: none; overflow: hidden; } .hz-curtain i { position: absolute; left: 0; right: 0; height: 50.2%; will-change: transform; }

@@ -4,14 +4,12 @@
 import { h, add, plural } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { isHoryzont } from '../ui/prefs.js';
-import { scales } from '../ui/hz.js';
+import { renderCalendarHz } from './kalendarz_hz.js';
+import { chosen, clampMonth, daysIn, FIRST, LAST, monthName, nextMonth } from './kalendarz_data.js';
 import { resolveDay, PLAN_START, PLAN_END, PLAN_REAL_START } from '../core/resolver.js';
 import { SRC } from '../core/data.js';
-import { addDays, weekday, parse, longDate } from '../core/dates.js';
+import { addDays, weekday, longDate } from '../core/dates.js';
 
-const MONTH = ym => parse(`${ym}-01`).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
-const nextMonth = (ym, n) => { const d = parse(`${ym}-01`); d.setMonth(d.getMonth() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
-const FIRST = PLAN_START.slice(0, 7), LAST = PLAN_END.slice(0, 7);
 const TRAIN_SHORT = n => n.replace('Bez treningu, 2 × sauna', '2 × sauna').replace('Rower + ABS', 'Rower + ABS');
 
 // Opis dnia do komórki: znaczniki (rodzaj, krótki tekst) w kolejności ważności
@@ -37,24 +35,19 @@ const LEGEND = [['train', 'Trening / sauna / basen'], ['cfa', 'Nauka CFA'], ['mp
 
 /** @param {HTMLElement} root @param {import('../core/types').Ctx} ctx */
 export function renderKalendarz(root, ctx) {
+  if (isHoryzont()) return renderCalendarHz(root, ctx);   // D-131
   const today = ctx.today;
-  const clamp = ym => (ym < FIRST ? FIRST : ym > LAST ? LAST : ym);
-  const ym = clamp(/^\d{4}-\d{2}$/.test(ctx.params.get('m') || '') ? ctx.params.get('m') : today.slice(0, 7));
-  const first = `${ym}-01`, days = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+  const { ym, sel } = chosen(ctx.params, today), first = `${ym}-01`, days = daysIn(ym);
   const inPlanDays = [...Array(days)].map((_, i) => addDays(first, i)).filter(d => d >= PLAN_START && d <= PLAN_END).length;
   const link = m => `#/kalendarz?m=${m}`;
-  // F-K1 (D-113): wybrany dzień (d) — podgląd pod siatką; domyślnie dziś, gdy jest w wyświetlanym miesiącu
-  const dRaw = ctx.params.get('d'), sel = /^\d{4}-\d{2}-\d{2}$/.test(dRaw || '') && dRaw.startsWith(ym) ? dRaw : today.startsWith(ym) ? today : null;
-
   add(root,
     h('header', { class: 'dz-head kl-head' },
       h('div', {}, h('h1', {}, 'Kalendarz'),
         h('div', { class: 'topline' }, h('span', { class: 'date' }, `Plan ${longDate(PLAN_REAL_START)} – ${longDate(PLAN_END)}`),
-          h('span', { class: 'chip' }, `${inPlanDays} ${plural(inPlanDays, 'dzień', 'dni', 'dni')} planu w miesiącu`)),
-        isHoryzont() && scales('month', sel || first)),
+          h('span', { class: 'chip' }, `${inPlanDays} ${plural(inPlanDays, 'dzień', 'dni', 'dni')} planu w miesiącu`))),
       h('div', { class: 'row daynav' },
         ym > FIRST && h('a', { class: 'btn dz-nav', href: link(nextMonth(ym, -1)), 'aria-label': 'Poprzedni miesiąc' }, icon('chevron-left', { size: 18 }), h('span', {}, 'Poprzedni')),
-        ym !== clamp(today.slice(0, 7)) && h('a', { class: 'btn dz-nav', href: link(clamp(today.slice(0, 7))) }, 'Ten miesiąc'),
+        ym !== clampMonth(today.slice(0, 7)) && h('a', { class: 'btn dz-nav', href: link(clampMonth(today.slice(0, 7))) }, 'Ten miesiąc'),
         ym < LAST && h('a', { class: 'btn dz-nav', href: link(nextMonth(ym, 1)), 'aria-label': 'Następny miesiąc' }, h('span', {}, 'Następny'), icon('chevron-right', { size: 18 })))));
 
   const cells = [...Array(weekday(first) - 1)].map(() => h('li', { class: 'kl-e', 'aria-hidden': 'true' }));
@@ -70,9 +63,9 @@ export function renderKalendarz(root, ctx) {
   }
   add(root,
     h('section', { class: 'panel kl-month', 'aria-labelledby': 'kl-m-h' },
-      h('h2', { id: 'kl-m-h' }, MONTH(ym)),
+      h('h2', { id: 'kl-m-h' }, monthName(ym)),
       h('ol', { class: 'kl-grid kl-wd', 'aria-hidden': 'true' }, ['pn', 'wt', 'śr', 'czw', 'pt', 'sob', 'nd'].map(x => h('li', {}, x))),
-      h('ol', { class: 'kl-grid', 'aria-label': `Dni: ${MONTH(ym)}` }, cells)),
+      h('ol', { class: 'kl-grid', 'aria-label': `Dni: ${monthName(ym)}` }, cells)),
     sel && preview(sel, today),
     h('ul', { class: 'kl-legend', 'aria-label': 'Legenda' }, LEGEND.map(([k, t]) => h('li', {}, h('span', { class: `kl-dot k-${k}`, 'aria-hidden': 'true' }), t))),
     h('p', { class: 'muted kl-hint' }, 'Wybierz dzień, aby zobaczyć podgląd; „Otwórz w Dziś” pokazuje pełny plan dnia.'));

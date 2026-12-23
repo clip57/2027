@@ -35,3 +35,6 @@ export function head(o) {
 /** Wykres w treści strony: tytuł, małe niebo dziedziny, dane na horyzoncie, pod spodem odczyt i legenda. */
 export const scene = (domain, title, chart, { light = .5, legend = null, sub = null } = {}) => h('section', { class: 'hz-scn', 'data-domain': domain, style: { '--f': light.toFixed(4), '--pod': '0px' } },
   h('h2', {}, title), sub && h('p', { class: 'hz-scn-p' }, sub), h('div', { class: 'hz-sc' }, chart.el), h('div', { class: 'hz-scn-g' }, chart.out, legend));
+
+/** Widok bez nieba (Kalendarz, Więcej, Ustawienia, Bezpieczeństwo…): nagłówek na zwykłym tle, więc paski mają barwy motywu od początku. */
+export function flat(root) { root.classList.add('is-hz', 'is-past', 'is-flat'); }

@@ -52,6 +52,8 @@ HZ_STATES = [('#/dzis?s=dzien', None, 'skala „Dzień”'), ('#/dzis', "documen
   # D-129: Trening i grupa Dieta — skupienie, statystyki, historia, lista zakupów, tryb gotowania, podgląd innego planu
   ('#/trening?v=stat', None, 'statystyki'), ('#/trening?v=historia', None, 'historia'), ('#/trening?v=fokus', None, 'skupienie treningu'), ('#/zapasy?a=zakupy', None, 'lista zakupów'), ('#/zapasy', "document.querySelectorAll('.hz-zp .hz-exp').forEach((e, i) => { if (i < 3) e.click(); })", 'szczegóły pozycji'),
   ('#/dzis?v=tydzien', None, 'tydzień'), ('#/dzis?v=rok', None, 'rok'), ('#/stojak', None, 'widok na stojak'),   # D-130
+  ('#/kalendarz?m=2027-01&k=mpw', None, 'kalendarz z jedną dziedziną'), ('#/kalendarz?m=2027-03&d=2027-03-20', None, 'kalendarz, egzamin'),   # D-131
+  ('#/pielegnacja?v=tydzien', None, 'tydzień pielęgnacji'), ('#/pielegnacja?v=fokus&p=rano', None, 'tryb rutyny'), ('#/pielegnacja?v=plan', "document.querySelector('.hz-cp .hz-round').click()", 'okno edycji kroku'),
   ('#/mealprep?v=fokus', None, 'tryb gotowania'), ('#/mealprep', "document.querySelectorAll('.hz-side2 [aria-expanded=false]').forEach(e => e.click())", 'sprzęt i uzasadnienia'), ('#/dieta?f=2&w=NT', "document.querySelectorAll('.hz-side2 [aria-expanded=false]').forEach(e => e.click())", 'podgląd planu'), ('#/suplementy', "document.querySelector('.is-sup .hz-btn').click(); document.querySelectorAll('.hz-prs [aria-expanded=false]').forEach((e, i) => { if (i < 3) e.click(); })", 'przyjęta pora i preparaty')]
 # Stany zapasów: SYNTETYCZNA kopia (D-065) importowana przed audytem — statusy, paski zapasu, „Do kupienia”, ostrzeżenia w Diecie
 SYN = fixtures.write(fixtures.synthetic_zapasy(dt.date(2026, 9, 27))[0], 'zapasy_syntetyczne.json')
