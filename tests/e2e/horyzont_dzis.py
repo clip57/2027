@@ -53,7 +53,7 @@ async def run_zapisy(pw, w, engine='chromium'):
 async def run_skale(pw, w, engine='chromium'):
     """Skale czasu, linia dnia z klawiatury i dotyku, dni przeszłe, przyszłe i poza planem, wiersze planu, ukrywanie kart."""
     tag = f'skale {w} px {engine}'; D = (2027, 1, 12); b, pg, errs = await boot(pw, w, 'light', at(*D, 16, 52), engine=engine); await go(pg, 'dzis')
-    nav = pg.get_by_role('navigation', name='Skala czasu'); ok(await nav.locator('a').all_text_contents() == ['Teraz', 'Dzień', 'Tydzień', 'Miesiąc'] and await nav.locator('[aria-current=page]').text_content() == 'Teraz', f'{tag}: cztery skale, bieżąca „Teraz”')
+    nav = pg.get_by_role('navigation', name='Skala czasu'); ok(await nav.locator('a').all_text_contents() == ['Teraz', 'Dzień', 'Tydzień', 'Rok'] and await nav.locator('[aria-current=page]').text_content() == 'Teraz', f'{tag}: cztery skale, bieżąca „Teraz”')
     rail = pg.get_by_role('slider', name='Punkt dnia'); v0 = await rail.get_attribute('aria-valuetext'); await rail.focus(); await pg.keyboard.press('ArrowRight'); await pg.wait_for_selector('.hz-back')
     v1 = await rail.get_attribute('aria-valuetext'); ok(v0 != v1 and pg.url.endswith('#/dzis') and await pg.evaluate("document.activeElement.id === 'hz-rail'"), f'{tag}: strzałka pokazuje następny punkt dnia (nie zmienia daty), fokus zostaje na linii ({v0} → {v1})')
     ok(await pg.locator('#hz-now .hz-btn.is-main').count() == 0 or 'Wróć do teraz' in await text(pg, '.hz-back'), f'{tag}: przycisk powrotu do bieżącej godziny'); await pg.keyboard.press('Home'); await pg.wait_for_timeout(120); await pg.keyboard.press('ArrowLeft'); await pg.wait_for_timeout(200)
@@ -71,8 +71,8 @@ async def run_skale(pw, w, engine='chromium'):
     await go(pg, 'dzis?d=2027-01-16'); await pg.wait_for_function("document.querySelector('h1').textContent.includes('Sobota')"); ok(await pg.locator('.hz-next .hz-tile.ck:not([data-domain=mpw], [data-domain=cfa])').count() == 0 and await pg.locator('.hz-next .hz-tile.ck').count() == 9 and await pg.locator('.hz-next .hz-row').count() > 20, f'{tag}: dzień przyszły — pełny plan; z wyprzedzeniem można odhaczyć tylko bloki nauki, jak w module')
     await pg.get_by_role('link', name='Następny dzień').click(); await pg.wait_for_function("document.querySelector('h1').textContent.includes('Niedziela')"); await pg.keyboard.press('ArrowLeft'); await pg.wait_for_function("document.querySelector('h1').textContent.includes('Sobota')"); ok(True, f'{tag}: przyciski i strzałki klawiatury zmieniają dzień')
     for d in ('2026-11-20', '2028-01-03'): await go(pg, f'dzis?d={d}'); await pg.wait_for_selector('.dz-outside'); ok('Poza planem' in await text(pg, '.hz-below') and await pg.locator('.hz-row').count() == 0, f'{tag}: {d} poza planem, bez planu dnia')
-    await go(pg, 'dzis?v=tydzien', '.wk-grid'); ok(await pg.locator('.hz-scales [aria-current=page]').text_content() == 'Tydzień', f'{tag}: tydzień z tym samym przełącznikiem skal')
-    await pg.locator('.hz-scales a', has_text='Miesiąc').click(); await pg.wait_for_selector('.kl-head'); ok(await pg.locator('.hz-scales [aria-current=page]').text_content() == 'Miesiąc', f'{tag}: miesiąc z tym samym przełącznikiem skal')
+    await go(pg, 'dzis?v=tydzien', '.hz-tds'); ok(await pg.locator('.hz-scales [aria-current=page]').text_content() == 'Tydzień', f'{tag}: tydzień z tym samym przełącznikiem skal')
+    await pg.locator('.hz-scales a', has_text='Rok').click(); await pg.wait_for_selector('.hz-yr'); ok(await pg.locator('.hz-scales [aria-current=page]').text_content() == 'Rok', f'{tag}: rok z tym samym przełącznikiem skal')
     await pg.evaluate("localStorage.setItem('p2027.cards', 'inv,plan,act,supp')"); await go(pg, 'dzis'); s = await text(pg, '.hz-side'); ok('Zapasy' not in [t.strip() for t in await pg.locator('.hz-side h2').all_text_contents()] and 'Plany nauki' not in s and 'Aktywność' not in s and await pg.locator('.hz-arc-c[aria-label^="Dawki"]').count() == 0, f'{tag}: karty ukryte w Ustawieniach nie są pokazywane')
     ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
@@ -81,7 +81,7 @@ async def run_pasek(pw, engine='chromium'):
     tag = f'pasek 390 px {engine}'; b, pg, errs = await boot(pw, 390, 'dark', at(2027, 1, 12, 16, 52), engine=engine); await go(pg, 'dzis')
     c = await pg.evaluate(CAP); ok(c[:2] == ['Dziś', 'wt 12.01'] and c[3] == 'page' and c[5], f'{tag}: w „Dziś” kapsuła z datą ({c})')
     ok([t.strip() for t in await pg.locator('.tabs > a:not(.hz-cap)').all_text_contents()] == ['Dieta', 'Trening', 'Nauka', 'Więcej'], f'{tag}: Dieta, Trening, Nauka, Więcej')
-    await go(pg, 'dieta', '.dt-head'); c = await pg.evaluate(CAP); ok(c[:2] == ['MPW Q', 'do 17:33'] and c[2].startswith('MPW Q do 17:33') and c[3] is None and c[4] == 'mpw', f'{tag}: w innym module bieżący punkt planu ({c})')
+    await go(pg, 'dieta', '.hz-mh'); c = await pg.evaluate(CAP); ok(c[:2] == ['MPW Q', 'do 17:33'] and c[2].startswith('MPW Q do 17:33') and c[3] is None and c[4] == 'mpw', f'{tag}: w innym module bieżący punkt planu ({c})')
     ok(await pg.locator('.lv:visible').count() == 0, f'{tag}: pigułka „na żywo” nie powtarza punktu planu')
     ring = "document.querySelector('.hz-cap circle.is-on').getAttribute('stroke-dasharray').split(' ').map(Number)"; a = await pg.evaluate(ring); await pg.clock.set_system_time(at(2027, 1, 12, 17, 20)); await pg.clock.run_for(31000); z = await pg.evaluate(ring)
     ok(abs(a[0] / a[1] - 12 / 53) < .03 and abs(z[0] / z[1] - 40 / 53) < .04, f'{tag}: pierścień pokazuje upływ bloku i rośnie z zegarem ({a[0] / a[1]:.2f} → {z[0] / z[1]:.2f})')
@@ -97,7 +97,7 @@ async def run_pasek(pw, engine='chromium'):
     ok(not long, f'{tag}: nazwy punktów całego dnia mieszczą się w kapsule ({long})')
     await pg.locator('.hz-cap').click(); await pg.wait_for_selector('.hz-scene'); ok(await pg.evaluate("location.hash") == '#/dzis', f'{tag}: kapsuła prowadzi do „Dziś”')
     await pg.evaluate("localStorage.setItem('p2027.tabs', 'dzis,cfa,mpw,zapasy')"); await go(pg, 'mpw', '.hz-mh'); ok([t.strip() for t in await pg.locator('.tabs > a:not(.hz-cap)').all_text_contents()] == ['CFA', 'MPW', 'Zapasy', 'Więcej'] and await pg.locator('.hz-cap').count() == 1, f'{tag}: własne zakładki z Ustawień bez zmian nazw')
-    await pg.evaluate("localStorage.setItem('p2027.tabs', 'dieta,cfa,mpw,zapasy')"); await go(pg, 'cfa', '.hz-mh'); await pg.goto(URL + '#/dieta'); await pg.wait_for_selector('.dt-head'); ok(await pg.locator('.hz-cap').count() == 0 and await pg.locator('.tabs > a').count() == 5, f'{tag}: bez „Dziś” w pasku nie ma kapsuły')
+    await pg.evaluate("localStorage.setItem('p2027.tabs', 'dieta,cfa,mpw,zapasy')"); await go(pg, 'cfa', '.hz-mh'); await pg.goto(URL + '#/dieta'); await pg.wait_for_selector('.hz-mh'); ok(await pg.locator('.hz-cap').count() == 0 and await pg.locator('.tabs > a').count() == 5, f'{tag}: bez „Dziś” w pasku nie ma kapsuły')
     ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
 async def run_obecny(pw):

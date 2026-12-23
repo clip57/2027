@@ -1,7 +1,7 @@
 // Preferencje interfejsu PER URZĄDZENIE (motyw, zwinięty panel). Celowo poza dziennikiem zdarzeń i plikiem synchronizacji:
 // nie są danymi użytkownika i nie powinny nadpisywać wyboru na innym urządzeniu. Brak dostępu do localStorage = wartości domyślne.
 const KEY = { theme: 'p2027.theme', side: 'p2027.sidebar', sound: 'p2027.sound', accent: 'p2027.accent', density: 'p2027.density', text: 'p2027.text', start: 'p2027.start',
-  oled: 'p2027.oled', sfx: 'p2027.sfx', tabs: 'p2027.tabs', cards: 'p2027.cards', look: 'p2027.look' };
+  oled: 'p2027.oled', sfx: 'p2027.sfx', tabs: 'p2027.tabs', cards: 'p2027.cards', look: 'p2027.look', motion: 'p2027.motion' };
 const get = (k, d) => { try { return localStorage.getItem(KEY[k]) ?? d; } catch { return d; } };
 const set = (k, v) => { try { localStorage.setItem(KEY[k], v); } catch { /* tryb prywatny — tylko bieżąca sesja */ } };
 
@@ -20,10 +20,15 @@ export function applyTheme(pref = themePref()) {
   if (pref === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', pref === 'light' ? 'light' : 'dark');
   const dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   if (isHoryzont()) root.setAttribute('data-look', 'horyzont'); else root.removeAttribute('data-look');
+  if (isHoryzont() && motionPref() === 'calm') root.setAttribute('data-motion', 'calm'); else root.removeAttribute('data-motion');
   // D-114: głęboka czerń (OLED) — atrybut data-oled działa tylko w motywie ciemnym (tokens.css); kolor paska = --bg
   if (oledOn()) root.setAttribute('data-oled', ''); else root.removeAttribute('data-oled');
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.setAttribute('content', dark && oledOn() ? '#000000' : BAR[lookPref()][dark ? 'dark' : 'light']); m.removeAttribute('media'); });
 }
+// D-130: „Ruch” w „Horyzoncie” — pełny (przejścia między modułami, wschód wykresu, zapłon) albo spokojny (bez animacji, jak ograniczenie ruchu w systemie)
+export const MOTIONS = [['full', 'Pełny'], ['calm', 'Spokojny']];
+export const motionPref = () => (get('motion', 'full') === 'calm' ? 'calm' : 'full');
+export function setMotion(v) { set('motion', v === 'calm' ? 'calm' : 'full'); applyTheme(); }
 export const saveTheme = pref => set('theme', pref);
 export function setTheme(pref) { saveTheme(pref); applyTheme(pref); }
 export const sideCollapsed = () => get('side', 'expanded') === 'collapsed';

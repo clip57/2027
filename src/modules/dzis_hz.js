@@ -9,6 +9,7 @@ import { arc, energyBar } from '../ui/gauges.js';
 import { hm, silhouette, skyBand, skyline } from '../ui/skyline.js';
 import { skyRange } from '../ui/sky.js';
 import { hiddenCards } from '../ui/prefs.js';
+import { reduced } from '../ui/motion.js';
 import { SRC } from '../core/data.js';
 import { loadPlanTasks } from '../core/plan-tasks.js';
 import { PLAN_END, PLAN_REAL_START, PLAN_START, DIET_START, TRAIN_START, resolveDay } from '../core/resolver.js';
@@ -47,7 +48,7 @@ export function renderDzisHz(root, ctx) {
   const choose = (m, byKey, from) => { if (m === c.t) { line.set(m); return; } film = from; peek = m === c.now ? null : { date, t: m, at: Date.now() }; ctx.rerender(); if (byKey) document.getElementById('hz-rail')?.focus({ preventScroll: true }); };
   // Skala „Dzień”: dotknięcie wieży prowadzi do wiersza planu
   const show = m => { const p = c.points.find(x => x.m0 <= m && m < x.m1), el = p && document.getElementById(p.id); if (live) line.set(c.now); if (!el) return;
-    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.add('is-shown'); setTimeout(() => el.classList.remove('is-shown'), 1600); };
+    el.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); el.classList.add('is-shown'); setTimeout(() => el.classList.remove('is-shown'), 1600); };
   if (film != null && now && Math.abs(film - c.t) > 2) line.glide(film, c.t);
   film = null;
 

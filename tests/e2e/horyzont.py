@@ -56,9 +56,9 @@ async def contrast(pg, label, bad, css='.tabs, .lv, .toast, .appbar { display: n
         if c < need - .05: bad.append(f'{label}: {c:.2f} < {need} — „{txt}” [{cls}] {px:.0f}px')
     return n
 
-async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium'):
+async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium', motion='reduce'):
     b = await getattr(pw, engine).launch(); mob = w < 700
-    ctx = await b.new_context(viewport={'width': w, 'height': 844}, is_mobile=mob, has_touch=mob, color_scheme=theme, timezone_id='Europe/Warsaw', locale='pl-PL', reduced_motion='reduce')
+    ctx = await b.new_context(viewport={'width': w, 'height': 844}, is_mobile=mob, has_touch=mob, color_scheme=theme, timezone_id='Europe/Warsaw', locale='pl-PL', reduced_motion=motion)
     await ctx.clock.install(time=clock)
     if look: await ctx.add_init_script(f"if (!sessionStorage.t) {{ sessionStorage.t = 1; localStorage.setItem('p2027.theme', '{theme}'); localStorage.setItem('p2027.look', '{look}'); }}")
     pg = await ctx.new_page(); errs = []; pg.set_default_timeout(15000)

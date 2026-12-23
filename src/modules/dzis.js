@@ -9,8 +9,9 @@ import { play, onChange } from '../ui/motion.js';
 import { checkBtn, markToggled } from '../ui/check.js';
 import { sfx } from '../ui/signal.js';
 import { hiddenCards, isHoryzont } from '../ui/prefs.js';
-import { scales } from '../ui/hz.js';
 import { renderDzisHz } from './dzis_hz.js';
+import { renderWeekHz } from './dzis_hz_tydzien.js';
+import { renderYearHz } from './dzis_hz_rok.js';
 import { sparkline, donut } from '../ui/charts.js';
 import { region, swap } from '../ui/patch.js';
 import { icon } from '../ui/icons.js';
@@ -25,7 +26,7 @@ import { nextShopping } from '../core/calc/inventory.js';
 import { careModel, stepsFor, progress, slotProgress, placeSlotProgress, slotDefs } from '../core/calc/care.js';
 import { mpwDaySpan } from '../core/calc/mpw.js';
 import { doseKey, doseDone } from '../core/calc/checks.js';
-import { suppName, dayData, statusStrip, activityGrid, ATTN_ACT, storeSignals } from './dzis_data.js';
+import { suppName, dayData, dayExec, statusStrip, activityGrid, ATTN_ACT, storeSignals } from './dzis_data.js';
 import { byId, isTab } from './registry.js';
 import { slotClock, currentSlot, toMin, minLabel } from '../core/calc/now.js';
 
@@ -162,19 +163,6 @@ function daySummary(rows) {
 }
 
 // Tydzień (I3): 7 dni z resolvera — trening, sauna, dieta, bloki CFA, recall, zakupy, wyjątki. Komputer: 7 kolumn; telefon: lista.
-// F-G3 (D-113): wykonanie planu dnia z dziennika — serie, bloki CFA / MPW, dawki (tylko dni do dziś)
-function dayExec(st, d) {
-  const r = resolveDay(d);
-  if (r.outside) return null;
-  const sets = (r.training || []).reduce((a, e) => a + e.seriesToday, 0);
-  const setsDone = (r.training || []).reduce((a, e) => a + [...Array(e.seriesToday)].filter((_, i) => st?.train?.[`${d}|${e.id}|${i + 1}`]?.done).length, 0);
-  const doses = r.slots.flatMap(x => x.doses);
-  const rows = [['Serie', setsDone, sets], ['CFA', r.cfa.blocks.filter(b => st?.cfaDone?.has(b.nr)).length, r.cfa.blocks.length],
-    ['MPW', r.mpw.blocks.filter(b => st?.mpwDone?.has(b.nr)).length, r.mpw.blocks.length],
-    ['Dawki', doses.filter(x => doseDone(st?.settings, d, x)).length, doses.length]].filter(x => x[2] > 0);
-  return { rows, done: rows.reduce((a, x) => a + x[1], 0), total: rows.reduce((a, x) => a + x[2], 0) };
-}
-
 function renderWeek(root, ctx, date) {
   const week = weekSummary(date), mon = mondayOf(date), sun = addDays(mon, 6);
   const st = ctx.store?.state, ex = Object.fromEntries(week.filter(x => x.date <= ctx.today).map(x => [x.date, dayExec(st, x.date)]));
@@ -183,8 +171,7 @@ function renderWeek(root, ctx, date) {
   add(root, h('header', { class: 'dz-head' },
     h('div', {}, h('h1', {}, 'Tydzień'),
       h('div', { class: 'topline' }, h('span', { class: 'date' }, spanDate(mon, sun)),
-        wTot > 0 && h('span', { class: 'chip wk-exec-sum' }, `wykonanie planu do dziś: ${pct((wDone / wTot) * 100)} (${ratio(wDone, wTot)})`)),
-      isHoryzont() && scales('week', date)),
+        wTot > 0 && h('span', { class: 'chip wk-exec-sum' }, `wykonanie planu do dziś: ${pct((wDone / wTot) * 100)} (${ratio(wDone, wTot)})`))),
     h('div', { class: 'row daynav' },
       mondayOf(PLAN_START) < mon && h('a', { class: 'btn dz-nav', href: wlink(addDays(mon, -7)), 'aria-label': 'Poprzedni tydzień' }, icon('chevron-left', { size: 18 }), h('span', {}, 'Poprzedni tydzień')),
       h('a', { class: 'btn dz-nav', href: `#/dzis${date === ctx.today ? '' : `?d=${date < PLAN_START ? PLAN_START : date}`}` }, 'Dzień'),
@@ -212,8 +199,9 @@ function renderWeek(root, ctx, date) {
 /** @param {HTMLElement} root @param {import('../core/types').Ctx} ctx */
 export function renderDzis(root, ctx) {
   const date = ctx.params.get('d') || ctx.today;
-  if (ctx.params.get('v') === 'tydzien') return renderWeek(root, ctx, date);
-  if (isHoryzont()) return renderDzisHz(root, ctx);   // D-126: osobny widok stylu „Horyzont” (ten sam plan i dziennik)
+  const v = ctx.params.get('v');
+  if (isHoryzont()) return v === 'tydzien' ? renderWeekHz(root, ctx) : v === 'rok' ? renderYearHz(root, ctx) : renderDzisHz(root, ctx);   // D-126, D-130: osobne widoki stylu „Horyzont” (ten sam plan i dziennik)
+  if (v === 'tydzien') return renderWeek(root, ctx, date);
   const r = resolveDay(date);
   // Dzień sprzed startu planu (D-088): bez planu dnia — tylko informacja i przejście do pierwszego dnia planu
   const nav = (n, label, ic) => h('a', { class: 'btn dz-nav', href: `#/dzis?d=${addDays(date, n)}`, 'aria-label': label }, n < 0 && icon(ic, { size: 18 }), h('span', {}, label), n > 0 && icon(ic, { size: 18 }));

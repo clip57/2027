@@ -1,8 +1,9 @@
 // I3: tydzień zgodny z resolverem dnia dla 12 kolejnych tygodni (od tygodnia startu planu).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { weekSummary, mondayOf } from '../../src/core/calc/week.js';
-import { resolveDay } from '../../src/core/resolver.js';
+import { AREAS, dayMinutes, milestones, planWeeks, weekSummary, mondayOf } from '../../src/core/calc/week.js';
+import { PLAN_END, PLAN_START, resolveDay } from '../../src/core/resolver.js';
+import { SRC } from '../../src/core/data.js';
 import { addDays } from '../../src/core/dates.js';
 
 test('Tydzień = 7 dni od poniedziałku, każdy dzień zgodny z resolveDay (58 tygodni — od Dnia zero 23.11.2026 do końca planu 31.12.2027, D-117, D-121)', () => {
@@ -36,4 +37,24 @@ test('Tydzień = 7 dni od poniedziałku, każdy dzień zgodny z resolveDay (58 t
   assert.ok(weekSummary('2027-03-29').every(x => !x.outside), 'od 29.03 dalej w planie (D-116)');
   assert.ok(weekSummary('2027-06-30').every(x => !x.outside), 'lipiec 2027 w planie (D-117)');
   assert.deepEqual(weekSummary('2027-12-31').map(x => x.outside), [false, false, false, false, false, true, true], 'koniec planu 31.12.2027 (D-117)');
+});
+
+test('D-130: tygodnie planu — sumy godzin z punktów dnia, raz na sesję', async () => {
+  const { dayPoints } = await import('../../src/core/calc/day-points.js');
+  const T = planWeeks(); assert.equal(T, planWeeks(), 'liczone raz');
+  assert.equal(T.length, 58); assert.equal(T[0].from, '2026-11-23'); assert.ok(T.at(-1).from <= PLAN_END && addDays(T.at(-1).from, 6) >= PLAN_END);
+  for (const w of [T[0], T[7], T[16], T[25], T[40], T[57]]) {
+    const sum = Object.fromEntries(AREAS.map(k => [k, 0]));
+    for (let i = 0; i < 7; i++) { const r = resolveDay(addDays(w.from, i)); if (r.outside) continue; for (const p of dayPoints(r)) if (AREAS.includes(p.kind)) sum[p.kind] += p.m1 - p.m0; }
+    assert.deepEqual(w.min, sum, w.from); assert.equal(w.sum, Object.values(sum).reduce((a, x) => a + x, 0));
+  }
+  assert.ok(T.filter(w => w.min.mpw).every(w => w.from <= SRC.mpw.exam) && T.filter(w => w.min.cfa).every(w => w.from <= SRC.cfa.exam), 'nauka tylko do egzaminu');
+  assert.deepEqual(dayMinutes(dayPoints(resolveDay('2027-03-20'))).studies, 0, 'dzień egzaminu nie jest studiami');
+});
+
+test('D-130: ważne daty planu — rosnąco, bez minionych, egzaminy i obrona', () => {
+  const L = milestones(PLAN_START), at = t => L.find(x => x.text === t)?.date;
+  assert.deepEqual([at('Egzamin MPW'), at('Egzamin CFA'), at('Obrona pracy dyplomowej')], [SRC.mpw.exam, SRC.cfa.exam, '2027-06-21']);
+  assert.deepEqual(L.map(x => x.date), L.map(x => x.date).sort()); assert.equal(L.filter(x => /^Arkusz MPW/.test(x.text)).length, SRC.mpw.D.mockCFA.length);
+  assert.ok(milestones('2027-03-21').every(x => x.date > '2027-03-20')); assert.deepEqual(milestones('2027-12-01'), []);
 });

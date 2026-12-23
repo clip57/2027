@@ -1,6 +1,7 @@
 // Okno globalnego wyszukiwania (I4) i skróty klawiaturowe na komputerze (I5). Bez zmian w danych — tylko nawigacja.
 import { h, clear } from './dom.js';
 import { sheet } from './components.js';
+import { isHoryzont } from './prefs.js';
 import { icon } from './icons.js';
 import { buildIndex, search, kindLabel } from '../core/search.js';
 import { moduleData, loadModuleData } from '../core/module-data.js';
@@ -34,6 +35,8 @@ export function commands(q, extra = {}) {
   const list = [
     { title: 'Dziś', sub: 'plan dnia', href: '#/dzis', ic: 'sun' },
     { title: 'Tydzień', sub: 'przegląd 7 dni', href: '#/dzis?v=tydzien', ic: 'calendar-range' },
+    isHoryzont() && { title: 'Rok', sub: 'godziny każdego tygodnia i ważne daty', href: '#/dzis?v=rok', ic: 'activity' },
+    isHoryzont() && { title: 'Widok na stojak', sub: 'zegar i bieżące zajęcie na cały ekran', href: '#/stojak', ic: 'smartphone' },
     { title: 'Plan zakupów', sub: 'Zapasy — lista na najbliższe zakupy', href: '#/zapasy?a=zakupy', ic: 'shopping-cart' },
     { title: 'Dodaj pozycję do Zapasów', sub: 'Zapasy — nowa pozycja', href: '#/zapasy?a=dodaj', ic: 'plus' },
     { title: 'Trening dnia', sub: 'serie, przerwy, dziennik sesji', href: `#/trening?d=${t}`, ic: 'dumbbell' },

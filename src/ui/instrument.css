@@ -16,6 +16,11 @@ h1 { font-size: var(--fs-display); }
   from { box-shadow: 0 0 0 0 color-mix(in oklch, var(--dc, var(--accent)) 60%, transparent), inset 0 0 0 999px color-mix(in oklch, var(--dc, var(--accent)) 12%, transparent); }
   to { box-shadow: 0 0 0 12px transparent, inset 0 0 0 999px transparent; } }
 .mo-flip { animation: mo-flip var(--dur-3) var(--ease-emph); }
+/* D-130: klatki ruchu „Horyzontu” (używa ich tylko horyzont-czas.css): kurtyna między modułami, wschód wykresu, zapłon kafla */
+@keyframes hz-up { to { transform: translateY(-101%); opacity: .5; } }
+@keyframes hz-down { to { transform: translateY(101%); opacity: .5; } }
+@keyframes hz-rise { from { transform: scaleY(.25); opacity: 0; } }
+@keyframes hz-ignite { 0% { transform: scale(.86); filter: brightness(1); } 35% { transform: scale(1.08); filter: brightness(1.7); } 100% { transform: none; filter: none; } }
 .mo-pop { animation: mo-pop var(--dur-3) var(--ease-spring); }
 .mo-glow { animation: mo-glow 1.1s var(--ease-out); }
 .stat-v.mo-flip { display: inline-block; }

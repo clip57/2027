@@ -2,7 +2,8 @@
 // i dziennika zdarzeń, więc oba widoki pokazują te same liczby.
 import { h, plural } from '../ui/dom.js';
 import { cloudStatus } from '../core/sync/cloud-local.js';
-import { PLAN_START } from '../core/resolver.js';
+import { PLAN_START, resolveDay } from '../core/resolver.js';
+import { doseDone } from '../core/calc/checks.js';
 import { addDays, listDate } from '../core/dates.js';
 import { SRC } from '../core/data.js';
 import { stockAt, forecast, statusInfo, shoppingList, nextShopping, allItems } from '../core/calc/inventory.js';
@@ -78,4 +79,17 @@ export async function storeSignals(ctx) {
   const own = ctx.store.allEvents().filter(e => e.dev === ctx.store.device && (!exp || e.hlc > exp.hlc)).length;
   return own && (!exp || Date.now() - Date.parse(exp.at) > 24 * 3600e3)
     ? [{ level: 'info', text: `Niewysłane zmiany z tego urządzenia: ${own} — wyślij plik synchronizacji`, href: '#/dane' }] : [];
+}
+
+// F-G3 (D-113): wykonanie planu dnia z dziennika — serie, bloki CFA / MPW, dawki (tylko dni do dziś)
+export function dayExec(st, d) {
+  const r = resolveDay(d);
+  if (r.outside) return null;
+  const sets = (r.training || []).reduce((a, e) => a + e.seriesToday, 0);
+  const setsDone = (r.training || []).reduce((a, e) => a + [...Array(e.seriesToday)].filter((_, i) => st?.train?.[`${d}|${e.id}|${i + 1}`]?.done).length, 0);
+  const doses = r.slots.flatMap(x => x.doses);
+  const rows = [['Serie', setsDone, sets], ['CFA', r.cfa.blocks.filter(b => st?.cfaDone?.has(b.nr)).length, r.cfa.blocks.length],
+    ['MPW', r.mpw.blocks.filter(b => st?.mpwDone?.has(b.nr)).length, r.mpw.blocks.length],
+    ['Dawki', doses.filter(x => doseDone(st?.settings, d, x)).length, doses.length]].filter(x => x[2] > 0);
+  return { rows, done: rows.reduce((a, x) => a + x[1], 0), total: rows.reduce((a, x) => a + x[2], 0) };
 }

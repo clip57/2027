@@ -11,7 +11,7 @@ assert LOOK in ('instrument', 'horyzont', 'moduly'), f'LOOK={LOOK}'
 HZ = LOOK != 'instrument'          # moduły w „Horyzoncie”
 _RAZ = f"try {{ if (!sessionStorage.getItem('t.look')) {{ sessionStorage.setItem('t.look', '1'); if (!localStorage.getItem('p2027.look')) localStorage.setItem('p2027.look', '{LOOK}'); }} }} catch (e) {{}}"
 # Zapis tylko przy zmianie stylu (ostatni w sessionStorage): w pliku file:// odczyt localStorage na samym początku przeładowanej strony bywa pusty
-_TRASA = """(() => { const ust = () => { try { const hz = !/^(#\\/?)?(dzis|cfa|mpw|trening|zapasy|dieta|suplementy|mealprep|$)/.test(location.hash), w = hz ? 'horyzont' : 'instrument';
+_TRASA = """(() => { const ust = () => { try { const hz = !/^(#\\/?)?(dzis|cfa|mpw|trening|zapasy|dieta|suplementy|mealprep|stojak|$)/.test(location.hash), w = hz ? 'horyzont' : 'instrument';
   if (sessionStorage.getItem('t.look') !== w) { sessionStorage.setItem('t.look', w); localStorage.setItem('p2027.look', w); }
   const r = document.documentElement; if (r) { if (hz) r.setAttribute('data-look', 'horyzont'); else r.removeAttribute('data-look'); } } catch (e) {} };
   ust(); addEventListener('hashchange', ust, true); addEventListener('popstate', ust, true); })()"""

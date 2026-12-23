@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ICONS } from '../../src/ui/icons.js';
+import { HORIZON, ICONS } from '../../src/ui/icons.js';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../node_modules/lucide-static/icons');
 const hasSrc = fs.existsSync(DIR);
@@ -22,4 +22,10 @@ test('ikony zgodne z plikami SVG Lucide (elementy i wszystkie atrybuty)', { skip
       .map(([, t, a]) => [t, Object.fromEntries([...a.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => [m[1], m[2]]))]);
     assert.deepEqual(els, src, name);
   }
+});
+
+test('D-130: znaki modułów „Horyzontu” stoją na wspólnej linii i zastępują istniejące ikony', async () => {
+  const { MODULES } = await import('../../src/modules/registry.js');
+  for (const m of MODULES) assert.ok(HORIZON[m.icon], `${m.id}: brak znaku „Horyzontu” dla ikony ${m.icon}`);
+  for (const [name, d] of Object.entries(HORIZON)) { assert.ok(ICONS[name], `${name}: nieznana nazwa`); assert.match(d, /M3 18\.5h18$/, `${name}: bez linii horyzontu`); }
 });

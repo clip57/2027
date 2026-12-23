@@ -15,7 +15,7 @@ const QUIET = new Set(['home', 'free', 'work']);
 export const isQuiet = kind => QUIET.has(kind);
 
 /** Pas nieba z prawdziwych barw kolejnych chwil: trzy warstwy (środek, horyzont, zenit). */
-export const skyBand = cols => { const g = i => blend('90deg', cols.map(c => c[i])); return h('div', { class: 'hz-band', 'aria-hidden': 'true' }, [1, 3, 0].map(i => h('i', { style: { backgroundImage: g(i) } }))); };
+export const skyBand = cols => { const g = i => blend('90deg', cols.map(c => c[i])); return h('div', { class: 'hz-band', 'aria-hidden': 'true' }, [1, 3, 0].map(i => h('i', { style: { backgroundImage: g(i), backgroundColor: cols[0][i] } }))); };
 
 /**
  * @param {{ date: string, points: any[], doses: any[], scale: 'now'|'day', t: number, live: boolean, now: number, state: (p: any) => string, taken: (d: any) => boolean, windows: (p: any) => number,

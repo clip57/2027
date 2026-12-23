@@ -12,6 +12,8 @@ DAY, TIME = '2027-01-12', '18:40'; D = (2027, 1, 12, 18, 40)
 MORE = "document.querySelectorAll('main .hz-more > button[aria-expanded=\"false\"], main .hz-row-m[aria-expanded=\"false\"], main .hz-exp[aria-expanded=\"false\"]').forEach((e, i) => { if (i < 6) e.click(); }); document.querySelectorAll('main details:not([open])').forEach((e, i) => { if (i < 4) e.open = true; })"
 # Moduł → (widoki, daty dodatkowe do kontroli języka)
 MODS = {
+  'czas': (['dzis?v=tydzien', 'dzis?v=tydzien&d=2026-11-24', 'dzis?v=tydzien&d=2027-03-20', 'dzis?v=tydzien&d=2027-12-31', 'dzis?v=rok', 'stojak'],
+    [(2026, 11, 23, 9, 0), (2026, 12, 24, 23, 30), (2027, 1, 12, 7, 5), (2027, 1, 12, 18, 40), (2027, 3, 20, 12, 0), (2027, 7, 6, 13, 0), (2027, 12, 31, 20, 0), (2028, 1, 3, 9, 0)]),
   'trening': (['trening', 'trening?v=stat', 'trening?v=stat&r=28&ex=Reverse+crunch', 'trening?v=historia', 'trening?v=fokus', 'trening?d=2027-01-13', 'trening?d=2027-01-14', 'trening?d=2027-01-17', 'trening?d=2026-11-23', 'trening?d=2027-01-14&v=fokus'],
     [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 3, 28, 12, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 20, 0)]),
   'zapasy': (['zapasy', 'zapasy?s=shop&sort=urgent', 'zapasy?q=ma&c=Lunch', 'zapasy?q=qqq', 'zapasy?a=zakupy'], [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 12, 31, 20, 0), (2028, 1, 3, 9, 0)]),
@@ -24,7 +26,7 @@ async def start(pw, w, theme, big=False):
     b, pg, errs = await boot(pw, w, theme, at(*D)); await seed(pg, DAY, TIME, stock=True)
     if big: await pg.add_init_script("addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '125%'; })")
     return b, pg, errs
-async def show(pg, r): await pg.goto(URL + '#/' + r); await pg.wait_for_selector('.hz-scene'); await pg.evaluate(MORE); await pg.wait_for_timeout(170)
+async def show(pg, r): await pg.goto(URL + '#/' + r); await pg.wait_for_selector('.hz-scene, .hz-sj'); await pg.evaluate(MORE); await pg.wait_for_timeout(170)
 
 async def run_rozmiary(pw, mods, sizes, big=False):
     b, pg, errs = await start(pw, sizes[0], 'light', big); wide, small, cut = [], [], []; n = 0

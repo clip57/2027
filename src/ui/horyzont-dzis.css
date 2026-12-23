@@ -25,7 +25,7 @@
 
   /* ---------- Scena: niebo nad Warszawą, horyzont, ziemia w barwie zajęcia ---------- */
   .hz-scene { position: relative; isolation: isolate; color: var(--on); --bleed: 0px; --floor: var(--floor-1); padding-bottom: 1px; background-color: var(--floor); clip-path: inset(-160px 0 var(--foot) calc(-1 * var(--bleed)) round 0 0 var(--foot-r) var(--foot-r)); }
-  :is(.hz-scene, .hz-scn, .app:has(> .main.is-hz:not(.is-past)) > :is(.topbar, .appbar)) { --lum: 1; color-scheme: dark;
+  :is(.hz-scene, .hz-scn, .hz-sj, .app:has(> .main.is-hz:not(.is-past)) > :is(.topbar, .appbar)) { --lum: 1; color-scheme: dark;
     --text: var(--on); --text-2: var(--on-2); --muted: var(--on-3); --border: var(--on-l); --border-strong: var(--on-l2); --veil: var(--on-l); --veil-1: var(--on-b); --veil-2: var(--on-l2); --surface: var(--on-b); --surface-2: var(--on-b); --sunken: var(--on-s); --btn: var(--on-b); --btn-hover: var(--on-l);
     --p-col: var(--p-on); --c-col: var(--c-on); --f-col: var(--f-on); --accent: var(--on); --accent-hi: var(--on); --accent-ink: var(--g0); }
   .hz-scene.is-quiet, .hz-scene.is-quiet > .hz-panel { --g0: color-mix(in oklab, var(--n0) 45%, var(--night)); --g1: color-mix(in oklab, var(--n0) 88%, var(--n1)); --g2: color-mix(in oklab, var(--n0) 52%, var(--n1)); --g3: color-mix(in oklab, var(--n2) 80%, var(--on)); --g4: color-mix(in oklab, var(--n3) 45%, var(--on)); }

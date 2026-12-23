@@ -1,7 +1,7 @@
 // Ruch jako odpowiedź (D-114, System 4.0 „Instrument”): animuje się tylko to, co właśnie się zmieniło — po zapisie użytkownika albo
 // z upływem czasu. Wyłącznie animacje jednorazowe (bez pętli — D-112), na transform/opacity/stroke; przy ograniczeniu ruchu — nic.
 // Treść (tekst, atrybuty, aria-*) ma od razu wartość końcową — animacja jest tylko wizualna (czytniki ekranu i testy widzą stan od razu).
-export const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+export const reduced = () => globalThis.document?.documentElement?.dataset?.motion === 'calm' || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true);   // D-130: także ustawienie „Ruch: spokojny”
 
 // Pamięć wartości między przerysowaniami (klucz → poprzednia wartość): komponent wie, czy i skąd animować.
 // Zwraca poprzednią wartość (undefined przy pierwszym wyświetleniu) i zapamiętuje nową.

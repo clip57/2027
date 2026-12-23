@@ -62,6 +62,6 @@ export const finder = (label, hint, value, on) => h('label', { class: 'hz-find' 
 
 /** Skale czasu „Horyzontu”: ta sama linia w czterech przybliżeniach. `cur` — wybrana skala, `date` — oglądany dzień. */
 export function scales(cur, date) {
-  const now = today(), l = [['now', 'Teraz', '#/dzis'], ['day', 'Dzień', date === now ? '#/dzis?s=dzien' : `#/dzis?d=${date}`], ['week', 'Tydzień', `#/dzis?v=tydzien&d=${date}`], ['month', 'Miesiąc', `#/kalendarz?m=${date.slice(0, 7)}`]];
+  const now = today(), l = [['now', 'Teraz', '#/dzis'], ['day', 'Dzień', date === now ? '#/dzis?s=dzien' : `#/dzis?d=${date}`], ['week', 'Tydzień', `#/dzis?v=tydzien&d=${date}`], ['year', 'Rok', '#/dzis?v=rok']];
   return h('nav', { class: 'hz-scales', 'aria-label': 'Skala czasu' }, l.map(([id, name, href]) => h('a', { href, 'aria-current': id === cur ? 'page' : null }, name)));
 }

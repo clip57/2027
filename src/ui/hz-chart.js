@@ -5,15 +5,15 @@ import { nb, svg } from './hz.js';
 
 /**
  * Wykres jako suwak: wskaźnik myszy, palec albo strzałki wybierają pozycję; odczyt pojawia się pod spodem, a światło nagłówka idzie za wskaźnikiem i wraca po zjechaniu.
- * @param {Element} chart @param {{ label: string, n: number, start?: number, read: (i: number) => any[], onMove?: (i: number) => void, onPick?: (i: number) => void, cls?: string }} o
+ * @param {Element} chart @param {{ label: string, n: number, start?: number, read: (i: number) => any[], onMove?: (i: number) => void, onPick?: (i: number) => void, cls?: string, keep?: boolean }} o `keep` — wybór zostaje po zjechaniu ze wskaźnikiem (odczyt z przyciskiem poza wykresem)
  * @returns {{ el: HTMLElement, out: HTMLElement, light: number }}
  */
-export function probe(chart, { label, n, start = 0, read, onMove, onPick, cls = '' }) {
+export function probe(chart, { label, n, start = 0, read, onMove, onPick, cls = '', keep = false }) {
   const out = h('p', { class: 'hz-pb-t' }), el = h('div', { class: `hz-pb ${cls}`.trim(), role: 'slider', tabindex: '0', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': String(n - 1) }, chart), at = k => (k + .5) / n;
   let i = start, base = null;
   const light = k => { const p = /** @type {HTMLElement|null} */ (el.closest('.hz-mh, .hz-scn')); if (!p) return; base ??= p.style.getPropertyValue('--f'); p.style.setProperty('--f', k == null ? base : at(k).toFixed(4)); };
   const set = (k, move = true) => { i = Math.max(0, Math.min(n - 1, k)); const t = read(i).filter(Boolean); el.setAttribute('aria-valuenow', String(i)); el.setAttribute('aria-valuetext', t.join(', ')); clear(out); add(out, t.map((x, j) => h(j ? 'span' : 'b', {}, nb(x)))); onMove?.(i); if (move) light(i); };
-  const point = e => { const r = el.getBoundingClientRect(); set(Math.floor((e.clientX - r.left) / r.width * n)); }, home = () => { set(start, false); light(null); };
+  const point = e => { const r = el.getBoundingClientRect(); set(Math.floor((e.clientX - r.left) / r.width * n)); }, home = () => { if (keep) return; set(start, false); light(null); };
   el.addEventListener('pointerdown', point); el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) point(e); }); el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') home(); }); el.addEventListener('blur', home);
   if (onPick) el.addEventListener('click', () => onPick(i));
   el.addEventListener('keydown', e => {

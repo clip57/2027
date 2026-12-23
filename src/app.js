@@ -11,6 +11,9 @@ import { GROUPS, byId, modulesOn } from './modules/registry.js';
 import { icon } from './ui/icons.js';
 import { THEMES, themePref, applyTheme, saveTheme, sideCollapsed, setSideCollapsed, startPref, tabsPref, isHoryzont } from './ui/prefs.js';
 import { paintSky, clearSky } from './ui/sky.js';
+import { curtain } from './ui/curtain.js';
+import { reduced } from './ui/motion.js';
+import { renderStandHz } from './modules/stojak_hz.js';
 import { toMin, hhmmNow } from './core/calc/now.js';
 import { renderSettings } from './ui/settings.js';
 import { PLAN_START, PLAN_END, DAY_ZERO, setPrivateDoses, PRIVATE_DOSES_KEY } from './core/resolver.js';
@@ -122,13 +125,13 @@ async function onCloudState(s) {
   if (text !== cloudUi.shown) { cloudUi.shown = text; if (route().id !== 'dane') softRender(); }
 }
 
-const PAGES = { wiecej: 'Więcej', ustawienia: 'Ustawienia' };
+const PAGES = { wiecej: 'Więcej', ustawienia: 'Ustawienia', stojak: 'Widok na stojak' };   // D-130: stojak tylko w „Horyzoncie” — w „Poprzednim” adres prowadzi do „Dziś”
 function route() {
   const [path, qs] = (location.hash.replace(/^#\/?/, '') || 'dzis').split('?');
   // D-113: ekran startowy z Ustawień (tylko przy pustym adresie); strona Ustawienia — jak „Więcej”, poza rejestrem modułów
   const start = !location.hash.replace(/^#\/?/, '') && byId[startPref()] ? startPref() : null;
   const id = start || path;
-  return { id: byId[id] || PAGES[id] ? id : 'dzis', params: new URLSearchParams(start ? '' : qs || '') };
+  return { id: byId[id] || (PAGES[id] && (id !== 'stojak' || isHoryzont())) ? id : 'dzis', params: new URLSearchParams(start ? '' : qs || '') };
 }
 
 // Przełącznik motywu (per urządzenie): ciemny / jasny / systemowy
@@ -136,14 +139,14 @@ function themeSwitch(compact = false) {
   const cur = themePref();
   return h('div', { class: `theme-switch${compact ? ' is-compact' : ''}`, role: 'group', 'aria-label': 'Motyw' },
     THEMES.map(([v, label, ic]) => h('button', { class: 'ts-b', 'aria-pressed': String(cur === v), 'aria-label': `Motyw: ${label}`, title: label,
-      onclick: e => switchTheme(v, e.currentTarget) }, icon(ic, { size: 18 }), !compact && h('span', {}, label))));
+      onclick: e => switchTheme(v, e.currentTarget) }, icon(ic === 'sun' && isHoryzont() ? 'sun-medium' : ic, { size: 18 }), !compact && h('span', {}, label))));
 }
 // D-110: zmiana motywu odsłaniana kołem od wybranego przycisku (View Transitions; bez obsługi lub przy ograniczeniu ruchu — natychmiast).
 // Wybór zapisany od razu (przeładowanie w trakcie przejścia go nie gubi); wygląd zmienia się w przejściu.
 function switchTheme(v, btn) {
   saveTheme(v);
   const apply = () => { applyTheme(v); return render(true); };
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+  if (!document.startViewTransition || reduced()) { apply(); return; }
   const r = btn.getBoundingClientRect(), root = document.documentElement;
   root.style.setProperty('--vt-x', `${Math.round(r.left + r.width / 2)}px`);
   root.style.setProperty('--vt-y', `${Math.round(r.top + r.height / 2)}px`);
@@ -263,7 +266,7 @@ async function render(keepFocus = false) {
   renderedDay = today(); tick = null;
   setPrivateDoses(ctx.store?.state?.settings?.[PRIVATE_DOSES_KEY]);   // D-121: dawki z prywatnego pliku (import w „Dane”)
   // D-114: tryb skupienia (Trening, Nauka, Meal Prep) — pełny ekran bez paneli nawigacji, ekran nie gaśnie; każda inna trasa kończy tryb
-  const focus = ['trening', 'cfa', 'mpw', 'mealprep', 'pielegnacja'].includes(id) && params.get('v') === 'fokus';
+  const focus = id === 'stojak' || (['trening', 'cfa', 'mpw', 'mealprep', 'pielegnacja'].includes(id) && params.get('v') === 'fokus');
   document.documentElement.toggleAttribute('data-focus', focus);
   keepAwake(focus);
   setCustomItems(ctx.store?.state?.catalogUser || []);
@@ -304,7 +307,7 @@ async function render(keepFocus = false) {
     const mod = byId[id];
     const c = { ...ctx, params, today: renderedDay, rerender: () => render(true), flash: (text, cls = 'warn', o) => toast(text, cls, o),
       soft: softRender, tick: fn => { tick = fn; } };
-    try { await (RENDER[id] || ((r) => renderPlaceholder(r, mod)))(main, c); }
+    try { await (id === 'stojak' ? renderStandHz : RENDER[id] || ((r) => renderPlaceholder(r, mod)))(main, c); }
     catch (e) { main.append(h('div', { class: 'banner err', role: 'alert' }, `Błąd modułu: ${e.message}`)); console.error(e); }
   }
   // Dostępność: przewijane obszary osiągalne z klawiatury (WCAG 2.1.1, axe: scrollable-region-focusable)
@@ -372,11 +375,12 @@ function navigate() {
   if (shownKey) scrollMemo.set(shownKey, scrollY);   // opuszczany widok
   if (!k) stampEntry();
   shownKey = entryKey();
-  const next = route(), type = transitionType(shownRoute, next);
+  const next = route(), type = transitionType(shownRoute, next), shownBefore = shownRoute;
   shownRoute = next;
   const top = back ?? (forceTop || type === 'module' || type === 'view' ? 0 : null);
   forceTop = false;
-  enterType = type && !matchMedia('(prefers-reduced-motion: reduce)').matches ? type : null;
+  if (type === 'module' && shownBefore) curtain();   // D-130: kurtyna tylko przy zmianie modułu, nie przy pierwszym otwarciu
+  enterType = type && !reduced() ? type : null;
   if (top === 0) scrollTo(0, 0);
   const seq = ++navSeq, at = performance.now();
   render().then(() => { if (top && seq === navSeq && touchedAt < at) scrollTo(0, top); });
@@ -393,7 +397,7 @@ function inPageLink(e) {
   let el = null;
   try { el = document.getElementById(decodeURIComponent(href.slice(1))); } catch { /* niepoprawny zapis %xx — brak celu */ }
   if (!el) return;
-  el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  el.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
   if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
   el.focus({ preventScroll: true });
 }
@@ -443,7 +447,7 @@ async function boot() {
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.getAttribute('href') === (location.hash || '#/dzis')) {
       e.preventDefault();
-      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
     } else forceTop = true;
   });
   // D-110: komputer (mysz) — delikatna poświata pod kursorem na kartach (pozycja jako zmienne CSS karty; bez wpływu na treść)

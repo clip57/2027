@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / 'public' / 'splash'
-BG = '#090a0d'
+BG = '#050508'   # tło „Horyzontu” w motywie ciemnym (styl domyślny, D-127)
 # Ekrany iPhone'ów (pionowo): szerokość i wysokość w punktach CSS, gęstość pikseli — od iPhone'a SE (2. gen.) do serii 17
 DEVICES = [
     (375, 667, 2),   # SE 2./3. gen.
