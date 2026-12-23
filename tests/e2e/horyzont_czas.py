@@ -2,7 +2,7 @@
 Uruchomienie: python3 tests/e2e/horyzont_czas.py [tydzien] [rok] [stojak] [ruch]. Wygląd: horyzont_ekrany.py czas. Dane syntetyczne."""
 import asyncio, json, os, re, sys
 os.environ.setdefault('LOOK', 'horyzont')
-from horyzont import URL, ROOT, at, boot, ok, results
+from horyzont import URL, ROOT, at, boot, drawn, ok, results
 from horyzont_zapasy import go, text, wait
 from hz_seed import seed
 from playwright.async_api import async_playwright
@@ -41,7 +41,7 @@ async def run_stojak(pw):
     await pg.clock.set_system_time(at(2027, 1, 12, 16, 55)); await pg.clock.run_for(31000); await wait(pg, "() => /16:5[56]/.test(document.querySelector('.hz-sj-t').textContent) && /3[78] min/.test(document.querySelector('.hz-sj-t').textContent)"); ok(True, f'{tag}: zegar i pozostały czas idą same')
     await pg.clock.set_system_time(at(2027, 1, 12, 18, 30)); await pg.clock.run_for(31000); await wait(pg, "t => document.querySelector('.hz-sj')?.textContent.includes(t)", 'Seria'); ok('LOWER 1' in await text(pg, '.hz-sj'), f'{tag}: po zmianie punktu dnia pokazuje serię treningu')
     await pg.keyboard.press('Escape'); await pg.wait_for_selector('.hz-line'); ok('dzis' in pg.url, f'{tag}: Escape zamyka widok'); await go(pg, 'mpw?v=fokus', '.hz-fx-g'); await pg.get_by_role('link', name='Widok na stojak').click(); await pg.wait_for_selector('.hz-sj'); await pg.get_by_role('link', name='Zamknij widok na stojak').click(); await wait(pg, "() => location.hash === '#/mpw?v=fokus'"); ok(True, f'{tag}: wejście ze skupienia nauki i powrót do niego')
-    await pg.evaluate("localStorage.setItem('p2027.look', 'instrument')"); await pg.goto(URL + '#/wiecej'); await pg.reload(); await pg.goto(URL + '#/stojak'); await pg.wait_for_selector('.dz-head', timeout=6000); ok(await pg.locator('.hz-sj').count() == 0, f'{tag}: w stylu „Poprzedni” adres prowadzi do „Dziś”'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
+    await pg.evaluate("localStorage.setItem('p2027.look', 'instrument')"); await pg.goto(URL + '#/wiecej'); await pg.reload(); await pg.goto(URL + '#/stojak'); await pg.wait_for_selector('.dz-head'); ok(await pg.locator('.hz-sj').count() == 0, f'{tag}: w stylu „Poprzedni” adres prowadzi do „Dziś”'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
 SPY = "new MutationObserver(r => { for (const x of r) for (const n of x.addedNodes) if (n.classList?.contains('hz-curtain')) window.__k = (window.__k || 0) + 1; }).observe(document.documentElement, { childList: true, subtree: true })"
 async def run_ruch(pw):
@@ -52,7 +52,7 @@ async def run_ruch(pw):
         await pg.goto(URL + '#/dzis'); await pg.reload(); await pg.wait_for_selector('.hz-line'); await pg.evaluate(SPY)
         if hidden: await pg.evaluate("Object.defineProperty(document, 'hidden', { get: () => true })")
         k = []
-        for r in ('dzis?v=tydzien', 'dieta', 'dieta?d=2027-01-14', 'mpw'): await pg.evaluate("r => { location.hash = '#/' + r; }", r); await pg.wait_for_timeout(60); k.append(await pg.evaluate('window.__k || 0'))
+        for r in ('dzis?v=tydzien', 'dieta', 'dieta?d=2027-01-14', 'mpw'): await pg.evaluate("r => { location.hash = '#/' + r; }", r); await drawn(pg); await pg.wait_for_timeout(60); k.append(await pg.evaluate('window.__k || 0'))
         await pg.clock.run_for(900); await pg.wait_for_timeout(60); left = await pg.locator('.hz-curtain').count(); run = await pg.evaluate("document.getAnimations().filter(a => a.playState === 'running').length") if calm else 0
         out[name] = k; ok(left == 0 and not errs and run == 0, f'Ruch, {name}: po przejściu brak śladów w DOM ({left}, animacje {run}, {errs[:1]})'); await b.close()
     ok(out['pełny'] == [0, 1, 1, 2], f"Ruch: kurtyna tylko przy zmianie modułu ({out['pełny']})"); ok(all(out[k] == [0, 0, 0, 0] for k in ('system ogranicza', 'spokojny', 'w tle')), f'Ruch: bez kurtyny przy ograniczeniu ruchu, ustawieniu „spokojny” i w tle ({out})')

@@ -48,7 +48,9 @@ jobs:
       - name: Dostępność (axe-core, oba wyglądy, jasny i ciemny motyw)
         run: npm run a11y
       - name: Wygląd „Horyzont” (przełącznik, kontrast z pikseli, mieszczenie się tekstów — D-125)
-        run: npm run e2e:horyzont
+        run: |   # te same zestawy co `npm run e2e:horyzont`, ale wszystkie mimo błędu — jeden przebieg pokazuje komplet usterek
+          for p in '' _dzis _moduly _trening _zapasy _dieta _czas _system _ekrany; do python3 tests/e2e/horyzont$p.py || bad=1; done
+          exit ${bad:-0}
       - name: Trening — arkusze i dziennik sesji
         run: npm run e2e:trening
       - name: Synchronizacja plikiem i aktualizacja kodu

@@ -2,14 +2,13 @@
 Uruchomienie: python3 tests/e2e/horyzont_trening.py [sesja] [skupienie] [liczby] albo `webkit`. Wygląd (rozmiary, język, kontrast): horyzont_ekrany.py trening. Dane syntetyczne."""
 import asyncio, os, re, sys
 os.environ.setdefault('LOOK', 'horyzont')
-from horyzont import URL, at, boot, ok, results
+from horyzont import URL, at, boot, ok, results, wait
 from horyzont_dzis import EV, text
 from hz_seed import data, events, phase, seed, WD
 from playwright.async_api import async_playwright
 
 DAY = '2027-01-12'; D = (2027, 1, 12, 18, 40); T = data('training')['days']; PLAN = [(e, e['series'][phase(DAY)]) for e in T['wt']]; TOTAL = sum(n for _, n in PLAN)
 async def go(pg, route, sel): await pg.goto(URL + '#/' + route); await pg.wait_for_selector(sel)
-wait = lambda pg, js, arg=None: pg.wait_for_function(js, arg=arg)
 sets = lambda pg: pg.evaluate(EV, 'train.set')
 clean = lambda t: re.sub(r'\s+', ' ', t.replace('\xa0', ' ')).strip()
 

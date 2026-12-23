@@ -4,7 +4,7 @@ Uruchomienie: python3 tests/e2e/horyzont_moduly.py [zapisy] [widoki] [skupienie]
 przeglądarki naraz) albo `webkit` — zapisy, widoki i skupienie w silniku Safari. Dane syntetyczne."""
 import asyncio, collections, datetime as dt, json, os, re, sys
 os.environ.setdefault('LOOK', 'horyzont')
-from horyzont import URL, at, boot, contrast, ok, results
+from horyzont import URL, at, boot, contrast, ok, results, wait
 from horyzont_dzis import EV, PLAN, text
 from e2e import odmiana_zla
 from playwright.async_api import async_playwright
@@ -18,7 +18,6 @@ blk = lambda n: f"{n} {pl(n, 'blok', 'bloki', 'bloków')}"
 ROW = '.hz-view.is-dzien .hz-row'
 async def go(pg, route, sel): await pg.goto(URL + '#/' + route); await pg.wait_for_selector(sel)
 async def clock(pg, d, h, m, route, sel): await pg.clock.set_system_time(at(*d, h, m)); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-wg'); await go(pg, route, sel)
-wait = lambda pg, js, arg=None: pg.wait_for_function(js, arg=arg)
 
 # Ta sama kolejność czynności w obu stylach musi zapisać te same zdarzenia (bez identyfikatora wpisu dziennika)
 async def sequence(pw, look):

@@ -34,6 +34,21 @@ HIDE = "html .app *, html .app *::before, html .app *::after { color: transparen
 lin = np.where(np.arange(256) / 255 <= .04045, np.arange(256) / 255 / 12.92, ((np.arange(256) / 255 + .055) / 1.055) ** 2.4)
 lum = lambda a: lin[a[..., 0]] * .2126 + lin[a[..., 1]] * .7152 + lin[a[..., 2]] * .0722
 
+# Adres zmienia się od razu, a widok powstaje dopiero w zdarzeniu `hashchange` (na wolnej maszynie sporo później) — warunek dotyczący adresu
+# czeka więc także na narysowany widok (docs/PULAPKI.md, D-131). `__href` = adres, dla którego aplikacja dostała już zdarzenie albo sama go wpisała.
+TRACK = """(() => { window.__href = location.href; addEventListener('hashchange', () => { window.__href = location.href; }, true);
+  for (const k of ['replaceState', 'pushState']) { const f = history[k]; history[k] = function (...a) { const r = f.apply(this, a); window.__href = location.href; return r; }; } })()"""
+# LATE=300 — aplikacja dostaje każdą zmianę adresu z opóźnieniem (ms): test, który czyta starą stronę, pada wtedy zawsze, a nie raz na kilka przebiegów w CI
+if os.environ.get('LATE'): TRACK = "addEventListener('hashchange', e => { if (e.late) return; e.stopImmediatePropagation(); setTimeout(() => { const n = new HashChangeEvent('hashchange', { oldURL: e.oldURL, newURL: e.newURL }); n.late = 1; dispatchEvent(n); }, %d); }, true);" % int(os.environ['LATE']) + TRACK
+async def wait(pg, js, arg=None):
+    await pg.wait_for_function(js, arg=arg)
+    if 'location.hash' in js: await drawn(pg)
+async def drawn(pg): await pg.wait_for_function("() => window.__href === location.href && !!document.querySelector('main')?.childElementCount")
+def settle(pg):   # `goto` w obrębie strony wraca od razu po zmianie adresu — tu dopiero po narysowaniu widoku
+    goto = pg.goto
+    async def go(url, **k): r = await goto(url, **k); await drawn(pg); return r
+    pg.goto = go
+
 async def contrast(pg, label, bad, css='.tabs, .lv, .toast, .appbar { display: none !important; } .hz-view :is(.is-panel, .is-side) { max-height: none !important; }'):
     """Najgorszy kontrast (3. percentyl pikseli pod wierszem) każdego tekstu; próg WCAG AA: 4,5:1, duży tekst 3:1."""
     await pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity)", timeout=8000)
@@ -62,7 +77,7 @@ async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium
     ctx = await b.new_context(viewport={'width': w, 'height': 844}, is_mobile=mob, has_touch=mob, color_scheme=theme, timezone_id='Europe/Warsaw', locale='pl-PL', reduced_motion=motion)
     await ctx.clock.install(time=clock)
     if look: await ctx.add_init_script(f"if (!sessionStorage.t) {{ sessionStorage.t = 1; localStorage.setItem('p2027.theme', '{theme}'); localStorage.setItem('p2027.look', '{look}'); }}")
-    pg = await ctx.new_page(); errs = []; pg.set_default_timeout(15000)
+    await ctx.add_init_script(TRACK); pg = await ctx.new_page(); settle(pg); errs = []; pg.set_default_timeout(15000)
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     if os.environ.get('SLOW') and engine == 'chromium': await (await ctx.new_cdp_session(pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['SLOW'])})   # SLOW=4 — jak obciążona maszyna CI (wykrywa wyścigi w testach)
     await pg.goto(URL + '#/dane'); await pg.wait_for_selector('text=Stan zapisu')

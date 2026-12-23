@@ -2,7 +2,7 @@
 Uruchomienie: python3 tests/e2e/horyzont_zapasy.py [zapisy] [stany] [zakupy] [brzegi]. Wygląd: horyzont_ekrany.py zapasy. Dane syntetyczne."""
 import asyncio, os, re, sys
 os.environ.setdefault('LOOK', 'horyzont')
-from horyzont import URL, at, boot, ok, results
+from horyzont import URL, at, boot, ok, results, wait
 from horyzont_dzis import EV
 from hz_seed import data, seed
 from playwright.async_api import async_playwright
@@ -12,7 +12,6 @@ clean = lambda t: re.sub(r'\s+', ' ', t.replace('\xa0', ' ')).strip()
 async def text(pg, sel): return clean(await pg.locator(sel).first.inner_text())
 async def go(pg, route, sel='.hz-scene'): await pg.goto(URL + '#/' + route); await pg.wait_for_selector(sel)
 async def evs(pg, *types): return [e for t in types for e in await pg.evaluate(EV, t)]
-wait = lambda pg, js, arg=None: pg.wait_for_function(js, arg=arg)
 async def fresh(pw, w, look='horyzont', stock=True, day=D):
     b, pg, errs = await boot(pw, w, 'dark', at(*day), look=look, data=False)
     if stock: await seed(pg, DAY, '18:40', study=False, train=False, stock=True)
