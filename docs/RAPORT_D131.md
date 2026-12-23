@@ -19,6 +19,8 @@ Po tej części **każdy ekran ma układ „Horyzontu”**. Styl „Poprzedni”
 - Plakietka w pasku górnym nie pokazuje „Za chwilę synchronizacja”, gdy chmura nie jest skonfigurowana (oba style).
 - Daty w diagnostyce i w podglądzie importu w polskim zapisie zamiast rrrr-mm-dd (oba style).
 - Pole „Powtórz hasło szyfrowania” na drugim urządzeniu pozostaje ukryte (błąd nowego arkusza znaleziony w teście chmury, przed publikacją).
+- „Czas treningu” bez tła termometru: dwa ekrany miały tę samą nazwę klasy. Nowy test wykrywa takie kolizje na wszystkich ekranach.
+- Plakietka synchronizacji po zmianie ekranu od razu pokazuje ostatni stan, bez chwili pustego pola (oba style).
 
 ## 3. Pliki
 
