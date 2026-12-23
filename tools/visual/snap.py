@@ -22,9 +22,10 @@ ROUTES = [('dzis', '#/dzis'), ('tydzien', '#/dzis?v=tydzien'), ('kalendarz', '#/
   ('cfa', '#/cfa'), ('cfa-dzien', '#/cfa?v=dzien&d=2027-01-13'), ('mpw', '#/mpw'), ('mpw-dzien', '#/mpw?v=dzien&d=2027-01-13'),
   ('bezp', '#/bezpieczenstwo'), ('bezp-por', '#/bezpieczenstwo?m=poradnik'), ('dane', '#/dane'), ('wiecej', '#/wiecej'), ('ustawienia', '#/ustawienia'),
   ('dzis-past', '#/dzis?d=2027-01-11'), ('fokus', '#/trening?v=fokus&d=2027-01-12'), ('fokus-past', '#/trening?v=fokus&d=2027-01-11'), ('fx-mpw', '#/mpw?v=fokus&d=2027-01-13'), ('fx-prep', '#/mealprep?v=fokus')]
-STATES = [('sheet', '#/trening?d=2027-01-11', "document.querySelector('.ex-tech').click()"),
-  ('fokus-rest', '#/trening?v=fokus&d=2027-01-12', "document.querySelector('.fx-go').click()"),
-  ('live', '#/zapasy', "location.hash = '#/trening?d=2027-01-12'; setTimeout(() => { document.querySelector('.set:not(.set-h) .set-toggle').click(); setTimeout(() => { location.hash = '#/zapasy'; }, 300); }, 300)"),
+# D-129: zrzuty bazy i bieżącego commitu mogą mieć różny układ — selektory obu
+STATES = [('sheet', '#/trening?d=2027-01-11', "(document.querySelector('.hz-ex details > summary') || document.querySelector('.ex-tech')).click()"),
+  ('fokus-rest', '#/trening?v=fokus&d=2027-01-12', "document.querySelector('.fx-go, .hz-scene.is-focus .hz-btn.is-main').click()"),
+  ('live', '#/zapasy', "location.hash = '#/trening?d=2027-01-12'; setTimeout(() => { document.querySelector('.set:not(.set-h) .set-toggle, .hz-se .hz-tile').click(); setTimeout(() => { location.hash = '#/zapasy'; }, 300); }, 300)"),
   ('search', '#/dzis', "document.dispatchEvent(new KeyboardEvent('keydown', { key: '/' })); setTimeout(() => { const i = document.querySelector('.gs-input'); i.value = 'kefir'; i.dispatchEvent(new Event('input')); }, 50)")]
 MASK_VERSION = r"""(() => { const v = document.querySelector('meta[name="app-version"]')?.getAttribute('content') || ''; const h = (v.split('+')[1] || '').slice(0, 6);
   const b = document.querySelector('meta[name="app-built"]')?.getAttribute('content') || ''; const d = b ? `${b.slice(8, 10)}.${b.slice(5, 7)}.${b.slice(0, 4)}` : '';
@@ -55,7 +56,7 @@ async def main():
         await pg.click('dialog >> text=Scal dane'); await pg.wait_for_timeout(400)
         await pg.goto(url + '#/trening?d=2027-01-11'); await pg.wait_for_timeout(300)
         for i in range(3):
-          await pg.evaluate(f"document.querySelectorAll('.set:not(.set-h) .set-toggle')[{i}]?.click()"); await pg.wait_for_timeout(120)
+          await pg.evaluate(f"document.querySelectorAll('.set:not(.set-h) .set-toggle, .hz-se .hz-tile')[{i}]?.click()"); await pg.wait_for_timeout(120)
         for name, r, action in [(n, r, None) for n, r in ROUTES] + STATES:
           if FILTER and not any(f in name for f in FILTER.split(',')): continue
           await pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close())")

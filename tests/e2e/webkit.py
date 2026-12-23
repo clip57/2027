@@ -8,6 +8,7 @@ CSP z Trusted Types i service worker (wariant web); paleta ⌘K; dostępność a
 Dane syntetyczne (D-065), zegar testu 18.11.2026 10:40 (Europe/Warsaw)."""
 import asyncio, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import look                                              # noqa: E402
 from e2e import serve, at, ROOT, wait_js                 # noqa: E402
 from a11y import ROUTES as A11Y_ROUTES                   # noqa: E402
 from playwright.async_api import async_playwright        # noqa: E402
@@ -17,6 +18,9 @@ CLOCK = at(2026, 12, 9, 10, 40)
 ROUTES = list(dict.fromkeys(A11Y_ROUTES + ['#/ustawienia', '#/trening?v=fokus&d=2026-12-09', '#/mpw?v=fokus&d=2026-12-09', '#/mealprep?v=fokus']))
 AXE_ROUTES = ['#/dzis', '#/zapasy', '#/trening?d=2026-11-30', '#/suplementy', '#/mpw', '#/mpw?v=plan', '#/kalendarz', '#/dane', '#/ustawienia', '#/mpw?v=fokus&d=2026-12-09']
 results = []
+# D-129: elementy tych samych czynności w obu stylach (dawka, lista zapasów, tryb skupienia)
+HZ = look.LOOK == 'horyzont'
+DOSE, INV, FOCUS, ROW = ('.hz-doses .hz-tile', '.hz-zp', '.hz-scene.is-focus', '.hz-doses li') if HZ else ('.dose-ck', '.inv', '.fx', '.dose-list li')
 
 
 def ok(cond, msg):
@@ -70,14 +74,15 @@ async def run_interactions(pw, name, url, mobile):
     b = await pw.webkit.launch()
     ctx, pg, errs = await new_page(b, mobile, 'light')
     # Zapis w IndexedDB i odczyt po przeładowaniu (dawka w Suplementacji)
-    await pg.goto(url + '#/suplementy'); await pg.wait_for_selector('.dose-ck')
-    k0 = await pg.locator('.dose-ck[aria-pressed="true"]').count()
-    await pg.locator('.dose-ck[aria-pressed="false"]').first.click()
-    await wait_js(pg, "k => document.querySelectorAll('.dose-ck[aria-pressed=\"true\"]').length > k", k0)
-    await pg.reload(); await pg.wait_for_selector('.dose-ck', state='attached')   # D-119: przyjęta pora zwinięta
-    ok(await pg.locator('.dose-ck[aria-pressed="true"]').count() == k0 + 1, f'{tag} IndexedDB: odhaczenie dawki po przeładowaniu')
+    await pg.goto(url + '#/suplementy'); await pg.wait_for_selector(DOSE)
+    k0 = await pg.locator(f'{DOSE}[aria-pressed="true"]').count()
+    await pg.locator(f'{DOSE}[aria-pressed="false"]').first.click()
+    await wait_js(pg, f"k => document.querySelectorAll('{DOSE}[aria-pressed=\"true\"]').length > k", k0)
+    await pg.reload(); await pg.wait_for_selector(DOSE, state='attached')   # D-119: przyjęta pora zwinięta
+    ok(await pg.locator(f'{DOSE}[aria-pressed="true"]').count() == k0 + 1, f'{tag} IndexedDB: odhaczenie dawki po przeładowaniu')
     # Okno (arkusz): otwarcie i zamknięcie klawiszem Esc — po zamknięciu usunięte z DOM
-    await pg.goto(url + '#/zapasy'); await pg.wait_for_selector('.inv')
+    await pg.goto(url + '#/zapasy'); await pg.wait_for_selector(INV)
+    if HZ: await pg.evaluate("document.querySelector('#zap-wiecej').open = true")
     add_btn = pg.locator('main button', has_text='Dodaj').first
     opened = await add_btn.count() > 0
     if opened: await add_btn.click()
@@ -87,19 +92,19 @@ async def run_interactions(pw, name, url, mobile):
     else:
         ok(False, f'{tag} okno: nie znaleziono przycisku dodania pozycji')
     # Tryb skupienia Treningu: nawigacja schowana, wyjście przywraca
-    await pg.goto(url + '#/trening?v=fokus&d=2026-12-09'); await pg.wait_for_selector('.fx')
+    await pg.goto(url + '#/trening?v=fokus&d=2026-12-09'); await pg.wait_for_selector(FOCUS)
     ok(await pg.evaluate("document.documentElement.hasAttribute('data-focus')"), f'{tag} tryb skupienia: html[data-focus]')
     await pg.goto(url + '#/dzis'); await pg.wait_for_selector('main h1')
     ok(not await pg.evaluate("document.documentElement.hasAttribute('data-focus')"), f'{tag} tryb skupienia: wyjście')
     if mobile:
         # Gest na liście (zdarzenia dotyku, D-112 / D-114): dawka w Suplementacji
-        await pg.goto(url + '#/wiecej'); await pg.goto(url + '#/suplementy'); await pg.wait_for_selector('.dose-list li', state='attached')
+        await pg.goto(url + '#/wiecej'); await pg.goto(url + '#/suplementy'); await pg.wait_for_selector(ROW, state='attached')
         has = await pg.evaluate("'ontouchstart' in window || navigator.maxTouchPoints > 0")
         if has:
-            k1 = await pg.locator('.dose-ck[aria-pressed="true"]').count()
-            await pg.evaluate(SWIPE, ['.dose-list li:has(.dose-ck[aria-pressed="false"])', 220])
-            await wait_js(pg, "k => document.querySelectorAll('.dose-ck[aria-pressed=\"true\"]').length > k", k1)
-            ok(await pg.locator('.dose-ck[aria-pressed="true"]').count() == k1 + 1, f'{tag} gest: przesunięcie w prawo odhacza dawkę')
+            k1 = await pg.locator(f'{DOSE}[aria-pressed="true"]').count()
+            await pg.evaluate(SWIPE, [f'{ROW}:has({DOSE.split()[-1]}[aria-pressed="false"])', 220])
+            await wait_js(pg, f"k => document.querySelectorAll('{DOSE}[aria-pressed=\"true\"]').length > k", k1)
+            ok(await pg.locator(f'{DOSE}[aria-pressed="true"]').count() == k1 + 1, f'{tag} gest: przesunięcie w prawo odhacza dawkę')
         else:
             ok(False, f'{tag} gest: WebKit z emulacją dotyku nie zgłasza obsługi dotyku')
     else:

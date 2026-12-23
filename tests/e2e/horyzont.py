@@ -57,6 +57,7 @@ async def contrast(pg, label, bad, css='.tabs, .lv, .toast, .appbar { display: n
     return n
 
 async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium', motion='reduce'):
+    engine = os.environ.get('ENGINE') or engine   # ENGINE=webkit — cały zestaw w silniku Safari (CI)
     b = await getattr(pw, engine).launch(); mob = w < 700
     ctx = await b.new_context(viewport={'width': w, 'height': 844}, is_mobile=mob, has_touch=mob, color_scheme=theme, timezone_id='Europe/Warsaw', locale='pl-PL', reduced_motion=motion)
     await ctx.clock.install(time=clock)

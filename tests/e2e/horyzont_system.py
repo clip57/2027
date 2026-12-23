@@ -66,6 +66,7 @@ async def run_wiecej(pw, w):
 async def run_ustawienia(pw, w):
     # look=None: bez skryptu startowego testu — przy file:// Chromium gubi z nim zapisy localStorage po przeładowaniu (docs/PULAPKI.md)
     tag = f'Ustawienia {w} px'; b, pg, errs = await fresh(pw, w, look=None); await go(pg, 'ustawienia', '.hz-us'); ls = lambda k: pg.evaluate(f"localStorage.getItem('p2027.{k}')"); pick = lambda g, n: pg.get_by_role('group', name=g, exact=True).get_by_role('button', name=n, exact=True).click()
+    ok(await pg.get_by_role('button', name='Bursztyn').count() == 0 and await pg.get_by_text('Akcent', exact=True).count() == 0, f'Ustawienia {w} px: bez wyboru akcentu (kolor oznacza dziedzinę)')
     count = "new Promise(r => { const q = indexedDB.open('p2027'); q.onsuccess = () => { const c = q.result.transaction('events').objectStore('events').count(); c.onsuccess = () => { q.result.close(); r(c.result); }; }; })"; n0 = await pg.evaluate(count)
     ok(await pg.locator('.hz-th .hz-sil').count() == 3 and await pg.evaluate("!document.getElementById('app').classList.contains('is-scrolled') && document.querySelector('h1').getBoundingClientRect().top >= 0"), f'{tag}: trzy podglądy motywu, tytuł widoczny, bez paska tytułu')
     await pick('Motyw', 'Jasny'); await pg.wait_for_function("document.documentElement.dataset.theme === 'light'"); await wait(pg, "() => document.querySelector('.hz-th.is-light').getAttribute('aria-pressed') === 'true'"); ok(await ls('theme') == 'light', f'{tag}: motyw')

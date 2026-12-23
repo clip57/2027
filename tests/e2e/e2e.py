@@ -1462,7 +1462,8 @@ async def run_d108(pw, name, url, mobile):
     v = await axe_audit(pg); ok(not v, f'{tag} U4: Trening z przełączaniem tygodni — dostępność {v[:2]}')
     # U3: skróty g + litera — każdy moduł; „g n” = bieżący plan nauki (od 12.11 MPW — oba plany trwają, D-116)
     async def keys(*k):
-        await pg.locator('main h1').first.click()
+        if look.HZ: await pg.evaluate('document.activeElement?.blur()')   # D-131: w „Horyzoncie” nagłówek h1 bywa tylko dla czytnika ekranu
+        else: await pg.locator('main h1').first.click()
         for x in k: await pg.keyboard.press(x)
         await pg.wait_for_timeout(300)
     for k, want in (('k', '#/kalendarz'), ('p', '#/pielegnacja'), ('e', '#/mpw'), ('n', '#/mpw'), ('c', '#/cfa')):
@@ -1546,7 +1547,7 @@ async def run_d113(pw, name, url, mobile):
     await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano')
     # Ustawienia: akcent zapisany per urządzenie i stosowany przed pierwszym renderem
     await pg.goto(url + '#/ustawienia'); await pg.wait_for_selector('.set-sec')
-    if look.HZ:   # w „Horyzoncie” kolor oznacza dziedzinę — bez wyboru akcentu (D-125)
+    if look.LOOK == 'horyzont':   # D-131: LOOK=moduly ma Ustawienia w poprzednim układzie; w „Horyzoncie” kolor oznacza dziedzinę — bez wyboru akcentu (D-125)
         ok(await pg.get_by_role('button', name='Bursztyn').count() == 0, f'{tag} Ustawienia: bez wyboru akcentu')
         v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia: dostępność {v[:2]}')
     else:
@@ -2112,7 +2113,7 @@ async def run_d114b(pw, name, url, mobile):
     v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia (pasek, karty): dostępność {v[:2]}')
     await pg.get_by_role('button', name='Domyślne').click(); await pg.wait_for_timeout(150)
     tabs = await pg.eval_on_selector_all('.tabs a', 'e => e.map(x => x.textContent.trim())')
-    ok(tabs[1:] == ['Dieta', 'Trening', 'Nauka' if look.HZ else 'MPW', 'Więcej'] and (look.HZ or tabs[0] == 'Dziś'), f'{tag} Pasek dolny: przywrócone domyślne ({tabs})')
+    ok(tabs[1:] == ['Dieta', 'Trening', 'Nauka' if look.LOOK == 'horyzont' else 'MPW', 'Więcej'] and (look.HZ or tabs[0] == 'Dziś'), f'{tag} Pasek dolny: przywrócone domyślne ({tabs})')
     await pg.get_by_role('checkbox', name='Meal prep').uncheck()
     await pg.goto(url + '#/dzis'); await pg.wait_for_selector('.dz-aside')
     cards = await pg.eval_on_selector_all('.dz-card h2', 'e => e.map(x => x.textContent)')

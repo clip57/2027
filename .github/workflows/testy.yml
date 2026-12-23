@@ -104,6 +104,29 @@ jobs:
       - name: Wygląd „Horyzont” w WebKit (D-125, D-126, D-128)
         run: python3 tests/e2e/horyzont.py webkit && python3 tests/e2e/horyzont_dzis.py webkit && python3 tests/e2e/horyzont_moduly.py webkit && python3 tests/e2e/horyzont_trening.py webkit
 
+  # D-129–D-131: zestawy ekranów „Horyzontu” napisane po Nauce i Treningu — te same kontrole w silniku Safari (ENGINE=webkit, tests/e2e/horyzont.py)
+  webkit-horyzont:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - run: npm ci
+      - run: npm run build
+      - name: Playwright i WebKit
+        run: |
+          python3 -m pip install playwright==1.56.0 numpy pillow
+          python3 -m playwright install --with-deps webkit
+      - name: Zapasy, Dieta, Czas, System i rozmiary wszystkich ekranów w WebKit
+        run: |
+          for p in zapasy dieta czas system; do python3 tests/e2e/horyzont_$p.py || bad=1; done
+          python3 tests/e2e/horyzont_ekrany.py rozmiary || bad=1
+          exit ${bad:-0}
+        env: { ENGINE: webkit }
+
   # D-115 (T5): strażnik wizualny — zrzuty commitu bazowego i bieżącego na tej samej maszynie, różnice jako artefakt i w podsumowaniu.
   # Zmiana wyglądu jest zwykle zamierzona, więc różnice nie zatrzymują testów — chyba że opis commitu ma osobną linię „[wygląd bez zmian]”
   # (porządki stylów, refaktoryzacja): wtedy każda różnica jest błędem (wzmianka w zdaniu się nie liczy).
