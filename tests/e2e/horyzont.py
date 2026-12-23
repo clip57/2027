@@ -4,6 +4,7 @@ naraz) albo `webkit` — przełącznik i rysowanie nieba w silniku Safari (zadan
 import asyncio, datetime as dt, io, os, pathlib, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fixtures
+from pamiec import przeladuj
 import numpy as np
 from PIL import Image
 from playwright.async_api import async_playwright
@@ -44,6 +45,8 @@ if os.environ.get('LATE'): TRACK = "addEventListener('hashchange', e => { if (e.
 SAVE = "(() => { const wait = setTimeout, P = IDBTransaction.prototype, d = Object.getOwnPropertyDescriptor(P, 'oncomplete'); Object.defineProperty(P, 'oncomplete', { ...d, set(f) { d.set.call(this, f && this.mode !== 'readonly' ? e => { window.__busy++; wait(() => { f.call(this, e); wait(() => { window.__busy--; }, 0); }, %d); } : f); } }); })()" % int(os.environ.get('SAVE') or 0)
 # Zapis do bazy jest asynchroniczny: `idle` czeka na koniec wszystkich transakcji i odświeżenie widoku po nich (zamiast stałej pauzy)
 BUSY = "(() => { const wait = setTimeout, P = IDBDatabase.prototype, t = P.transaction; window.__busy = 0; P.transaction = function (...a) { const x = t.apply(this, a), end = () => wait(() => { window.__busy--; }, 0); window.__busy++; for (const k of ['complete', 'abort']) x.addEventListener(k, end); return x; }; })()"
+# Identyfikator urządzenia (`randomId(8)`) jest losowy, a „m” to najszerszy z jego znaków: tu zawsze same „m”, żeby to, czy mieści się w polu, nie zależało od losu
+DEVICE = "(() => { const g = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => a instanceof Uint8Array && a.length === 8 ? a.fill(12) : g(a); })()"
 async def idle(pg): await pg.wait_for_function('() => !window.__busy')
 async def wait(pg, js, arg=None):
     await pg.wait_for_function(js, arg=arg)
@@ -81,7 +84,7 @@ async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium
     b = await getattr(pw, engine).launch(args=['--font-render-hinting=full'] if os.environ.get('HINT') and engine == 'chromium' else [])   # HINT=1 — szerokości liter zaokrąglane do pełnych pikseli, jak na maszynie CI
     mob = w < 700
     ctx = await b.new_context(viewport={'width': w, 'height': 844}, is_mobile=mob, has_touch=mob, color_scheme=theme, timezone_id='Europe/Warsaw', locale='pl-PL', reduced_motion=motion)
-    await ctx.add_init_script(BUSY + (';' + SAVE if os.environ.get('SAVE') else ''))   # przed zegarem testów — liczy się czas rzeczywisty
+    await ctx.add_init_script(BUSY + ';' + DEVICE + (';' + SAVE if os.environ.get('SAVE') else ''))   # przed zegarem testów — liczy się czas rzeczywisty
     await ctx.clock.install(time=clock)
     if look: await ctx.add_init_script(f"if (!sessionStorage.t) {{ sessionStorage.t = 1; localStorage.setItem('p2027.theme', '{theme}'); localStorage.setItem('p2027.look', '{look}'); }}")
     await ctx.add_init_script(TRACK); pg = await ctx.new_page(); settle(pg); errs = []; pg.set_default_timeout(15000)
@@ -120,12 +123,12 @@ async def run_przelacznik(pw, w, engine='chromium'):
     a = await attr(); ok(a[:3] == ['horyzont', '#050508', 'Horyzont Sans'] and 0 < float(a[3]) < .2, f'{tag}: bez wyboru działa „Horyzont” — barwa paska, krój, światło rano po lewej ({a})')
     n0 = await pg.evaluate(N); await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row, .hz-us'); ok(await pg.locator('.set-swatch').count() == 0, f'{tag}: bez wiersza „Akcent” (kolor tylko w danych)')
     pick = lambda name: pg.get_by_role('group', name='Styl').get_by_role('button', name=name).click()
-    await pick('Poprzedni'); await pg.wait_for_function('!document.documentElement.dataset.look'); a = await attr(); ok(a == [None, '#090a0d', 'Inter', ''], f'{tag}: „Poprzedni” od razu, bez śladu „Horyzontu” ({a})')
+    stary = lambda: pick('Poprzedni'); nowy = lambda: pick('Horyzont'); await stary(); await pg.wait_for_function('!document.documentElement.dataset.look'); a = await attr(); ok(a == [None, '#090a0d', 'Inter', ''], f'{tag}: „Poprzedni” od razu, bez śladu „Horyzontu” ({a})')
     ok(await pg.locator('.set-swatch').count() == 1, f'{tag}: wiersz „Akcent” we wcześniejszym wyglądzie')
-    await pg.reload(); await pg.wait_for_selector('.set-row, .hz-us'); a = await attr(); ok(a[0] is None, f'{tag}: „Poprzedni” zostaje po przeładowaniu')
+    await przeladuj(pg, '.set-row, .hz-us', stary, tag); a = await attr(); ok(a[0] is None, f'{tag}: „Poprzedni” zostaje po przeładowaniu')
     await pg.goto(URL + '#/dzis'); await pg.wait_for_selector('.dz-now-dial, .dz-dayface'); fonts = await pg.evaluate("[...document.fonts].filter(f => f.family.includes('Horyzont') && f.status !== 'unloaded').length"); ok(fonts == 0, f'{tag}: krój „Horyzontu” nie jest pobierany we wcześniejszym wyglądzie')
-    await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row, .hz-us'); await pick('Horyzont'); await pg.wait_for_function("document.documentElement.dataset.look === 'horyzont'"); a = await attr(); ok(a[:3] == ['horyzont', '#050508', 'Horyzont Sans'], f'{tag}: powrót do „Horyzontu” od razu ({a})')
-    await pg.reload(); await pg.wait_for_selector('.set-row, .hz-us'); a = await attr(); ok(a[0] == 'horyzont', f'{tag}: wybór zostaje po przeładowaniu')
+    await pg.goto(URL + '#/ustawienia'); await pg.wait_for_selector('.set-row, .hz-us'); await nowy(); await pg.wait_for_function("document.documentElement.dataset.look === 'horyzont'"); a = await attr(); ok(a[:3] == ['horyzont', '#050508', 'Horyzont Sans'], f'{tag}: powrót do „Horyzontu” od razu ({a})')
+    await przeladuj(pg, '.set-row, .hz-us', nowy, tag); a = await attr(); ok(a[0] == 'horyzont', f'{tag}: wybór zostaje po przeładowaniu')
     head = await pg.evaluate("document.head.querySelector('script').textContent"); ok('data-look' in head and 'p2027.' in head, f'{tag}: wygląd ustawia skrypt w <head>, przed pierwszym rysowaniem')
     # niebo jest naprawdę narysowane: piksel tuż nad linią horyzontu ma barwę, u góry strony jest ciemno (oba silniki)
     await pg.goto(URL + '#/mpw'); await pg.wait_for_selector('.hz-mh .hz-pb'); await pg.wait_for_timeout(500); y = await pg.evaluate("document.querySelector('.hz-mh .hz-pb').getBoundingClientRect().bottom - 1")

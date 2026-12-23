@@ -1,6 +1,8 @@
 /* D-131 („Horyzont”, etap 5): Dane i synchronizacja — nagłówek z zapisami, dziennik według rodzaju i sekcje bez ramek. Tylko styl „Horyzont”; tokeny z tokens.css. */
 :root[data-look="horyzont"] {
   .hz-dn-t { display: flex; align-items: center; min-height: 48px; font-size: var(--z-code); font-weight: 640; font-stretch: 108%; letter-spacing: -.015em; }
+  /* Identyfikator urządzenia to dziewięć losowych znaków: z samych szerokich liter („m”) bywa szerszy niż kolumna. W rzędzie najpierw zwężają się sąsiednie fakty, a identyfikator łamie się dopiero, gdy to nie wystarcza */
+  .hz-dn-id { white-space: normal; overflow-wrap: anywhere; } .hz-mh-f:has(.hz-dn-id) > * { flex-shrink: 9999; } .hz-mh-f > :has(.hz-dn-id) { flex-shrink: 1; }
   .hz-dn { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 38px; min-width: 0; } .hz-dn > .dn-slot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 38px; } .hz-dn > [role="status"]:empty { display: none; }
 
   /* Sekcja: tytuł, treść, bez ramki; odstęp zamiast karty */

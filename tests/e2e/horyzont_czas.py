@@ -5,6 +5,7 @@ os.environ.setdefault('LOOK', 'horyzont')
 from horyzont import URL, ROOT, at, boot, drawn, ok, results
 from horyzont_zapasy import go, text, wait
 from hz_seed import seed
+from pamiec import przeladuj
 from playwright.async_api import async_playwright
 
 DAY = '2027-01-12'; D = (2027, 1, 12, 16, 40)
@@ -50,8 +51,8 @@ async def run_ruch(pw):
     out = {}
     for name, reduce, calm, hidden in (('pełny', False, False, False), ('system ogranicza', True, False, False), ('spokojny', False, True, False), ('w tle', False, False, True)):
         b, pg, errs = await fresh(pw, 390, motion='reduce' if reduce else 'no-preference')
-        if calm: await pg.evaluate("localStorage.setItem('p2027.motion', 'calm')")
-        await pg.goto(URL + '#/dzis'); await pg.reload(); await pg.wait_for_selector('.hz-line'); await pg.evaluate(SPY)
+        ruch = lambda: pg.evaluate("calm => { if (calm) localStorage.setItem('p2027.motion', 'calm'); }", calm); await ruch()
+        await pg.goto(URL + '#/dzis'); await przeladuj(pg, '.hz-line', ruch, f'ruch {name}'); await pg.evaluate(SPY)
         if hidden: await pg.evaluate("Object.defineProperty(document, 'hidden', { get: () => true })")
         k = []
         for r in ('dzis?v=tydzien', 'dieta', 'dieta?d=2027-01-14', 'mpw'): await pg.evaluate("r => { location.hash = '#/' + r; }", r); await drawn(pg); await pg.wait_for_timeout(60); k.append(await pg.evaluate('window.__k || 0'))

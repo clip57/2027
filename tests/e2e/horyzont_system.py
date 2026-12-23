@@ -6,6 +6,7 @@ import fixtures
 from horyzont import URL, ROOT, at, boot, idle, ok, results
 from horyzont_zapasy import evs, go, text, wait
 from hz_seed import seed
+from pamiec import przeladuj
 from playwright.async_api import async_playwright
 
 DAY = '2027-01-12'; D = (2027, 1, 12, 16, 40)
@@ -59,7 +60,7 @@ async def run_wiecej(pw, w):
     ok('350 h' in await T('mpw?v=praca') and 'obrona za 160 dni' in await T('mpw?v=praca'), f'{tag}: praca dyplomowa 350 h, 160 dni do 21.06.2027'); ok('Ciemny' in await T('ustawienia') and await pg.locator('.hz-w[href="#/ustawienia"] .hz-band').count() == 1, f'{tag}: Ustawienia z nazwą motywu')
     await pg.locator('.hz-w-t').get_by_role('button', name='Motyw: Jasny').click(); await pg.wait_for_function("document.documentElement.dataset.theme === 'light'"); await wait(pg, "() => document.querySelector('.hz-w[href=\"#/ustawienia\"]').textContent.includes('Jasny')"); ok(True, f'{tag}: szybki wybór motywu, pole odświeżone')
     if w < 900: await pg.locator('.more-search').click(); await pg.wait_for_selector('dialog[open]'); ok(True, f'{tag}: wyszukiwarka'); await pg.keyboard.press('Escape')
-    await pg.evaluate("localStorage.setItem('p2027.tabs', 'cfa,zapasy,dane,dzis')"); await pg.reload(); await pg.wait_for_selector('.hz-w'); hrefs = await pg.eval_on_selector_all('.hz-w', 'e => e.map(a => a.getAttribute("href"))')
+    wlasny = lambda: pg.evaluate("localStorage.setItem('p2027.tabs', 'cfa,zapasy,dane,dzis')"); await wlasny(); await przeladuj(pg, '.hz-w', wlasny, tag); hrefs = await pg.eval_on_selector_all('.hz-w', 'e => e.map(a => a.getAttribute("href"))')
     ok(not {'#/cfa', '#/zapasy', '#/dane'} & set(hrefs) and {'#/dieta', '#/trening', '#/mpw'} <= set(hrefs), f'{tag}: własny pasek, reszta modułów w „Więcej”'); await pg.locator('.hz-w[href="#/dieta"]').click(); await wait(pg, "() => location.hash === '#/dieta'"); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
     b, pg, errs = await boot(pw, w, 'dark', at(*D), look='horyzont', data=False); await go(pg, 'wiecej', '.hz-w'); ok(await pg.locator('.hz-w').count() == 12 and 'stany i lista zakupów' in await T('zapasy') and 'plan z pliku' in await T('pielegnacja') and not errs, f'{tag}: bez danych pola bez zmyślonych wartości ({errs[:2]})'); await b.close()
 
@@ -70,8 +71,11 @@ async def run_ustawienia(pw, w):
     count = "new Promise(r => { const q = indexedDB.open('p2027'); q.onsuccess = () => { const c = q.result.transaction('events').objectStore('events').count(); c.onsuccess = () => { q.result.close(); r(c.result); }; }; })"; n0 = await pg.evaluate(count)
     ok(await pg.locator('.hz-th .hz-sil').count() == 3 and await pg.evaluate("!document.getElementById('app').classList.contains('is-scrolled') && document.querySelector('h1').getBoundingClientRect().top >= 0"), f'{tag}: trzy podglądy motywu, tytuł widoczny, bez paska tytułu')
     await pick('Motyw', 'Jasny'); await pg.wait_for_function("document.documentElement.dataset.theme === 'light'"); await wait(pg, "() => document.querySelector('.hz-th.is-light').getAttribute('aria-pressed') === 'true'"); ok(await ls('theme') == 'light', f'{tag}: motyw')
-    root = lambda: pg.evaluate("({ ...document.documentElement.dataset, fs: getComputedStyle(document.documentElement).fontSize })"); a = await root(); await pick('Rozmiar tekstu', 'Większy'); await pick('Odstępy', 'Zwarte'); await pick('Ruch', 'Spokojny'); await pick('Głęboka czerń', 'Włączona'); c = await root()
-    ok(a != c and all([await ls(k) for k in ('text', 'density', 'motion', 'oled')]), f'{tag}: tekst, odstępy, ruch i czerń działają od razu ({c})'); await pg.reload(); await pg.wait_for_selector('.hz-us'); z = await root(); k = await pg.locator('.hz-sg [aria-pressed=true]').count(); ok(z == c and k == 7, f'{tag}: wybory zostają po przeładowaniu ({z}, {k})')
+    root = lambda: pg.evaluate("({ ...document.documentElement.dataset, fs: getComputedStyle(document.documentElement).fontSize })"); a = await root()
+    async def wybory():
+        for g, n in (('Motyw', 'Jasny'), ('Rozmiar tekstu', 'Większy'), ('Odstępy', 'Zwarte'), ('Ruch', 'Spokojny'), ('Głęboka czerń', 'Włączona')): await pick(g, n)
+    await wybory(); c = await root()
+    ok(a != c and all([await ls(k) for k in ('text', 'density', 'motion', 'oled')]), f'{tag}: tekst, odstępy, ruch i czerń działają od razu ({c})'); await przeladuj(pg, '.hz-us', wybory, tag); z = await root(); k = await pg.locator('.hz-sg [aria-pressed=true]').count(); ok(z == c and k == 7, f'{tag}: wybory zostają po przeładowaniu ({z}, {k})')
     await pick('Dźwięk odhaczania', 'Włączony'); ok(await pg.get_by_role('button', name='Sprawdź dźwięk odhaczania').is_enabled(), f'{tag}: „Sprawdź” aktywne po włączeniu dźwięku'); await pick('Sygnał minutników', 'Wyłączony'); ok(await pg.get_by_role('button', name='Sprawdź sygnał minutników').is_disabled(), f'{tag}: „Sprawdź” wygaszone bez sygnału')
     await pg.locator('.hz-us select').first.select_option('zapasy'); ok('zapasy' in (await ls('start') or ''), f'{tag}: ekran startowy')
     ok(await pg.locator('.hz-us-p select').count() == 3 and await pg.get_by_role('button', name='Domyślne').count() == 0, f'{tag}: trzy miejsca paska'); await pg.get_by_label('Miejsce 1').select_option('zapasy'); await wait(pg, "() => (localStorage.getItem('p2027.tabs') || '').split(',').includes('zapasy')"); t = (await ls('tabs')).split(','); ok(len(t) == 4 and 'dzis' in t and 'dieta' not in t, f'{tag}: wybór miejsca, „Dziś” zostaje ({t})')

@@ -3,6 +3,7 @@ Uruchomienie: python3 tests/e2e/e2e.py  (wymaga dist/ oraz opcjonalnie SOURCES_D
 import asyncio, re, json, os, sys, time, threading, http.server, functools, tempfile, pathlib, math
 from playwright.async_api import async_playwright
 import look                                           # noqa: E402,F401  (D-127: wygląd w testach — LOOK)
+from pamiec import przeladuj                          # noqa: E402  (ustawienia urządzenia po przeładowaniu)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fixtures
 
@@ -164,8 +165,8 @@ async def run_variant(pw, name, url, mobile):
         dcs = await pg.eval_on_selector_all('.more-list a', 'e => e.map(a => a.style.getPropertyValue("--dc"))')
         ok(all(dcs) and await pg.eval_on_selector('.more-ic', 'e => getComputedStyle(e).color') != await pg.eval_on_selector('.more-n', 'e => getComputedStyle(e).color'),
            f'{tag} Więcej: ikony w kolorze domeny modułu (zmienna --dc ustawiona)')
-        await pg.get_by_role('button', name='Motyw: Jasny').click(); await pg.wait_for_timeout(200)
-        await pg.reload(); await pg.wait_for_selector('.more-list')
+        jasny = pg.get_by_role('button', name='Motyw: Jasny').click
+        await jasny(); await pg.wait_for_timeout(200); await przeladuj(pg, '.more-list', jasny, tag)
         ok(await pg.evaluate("document.documentElement.getAttribute('data-theme')") == 'light', f'{tag} Motyw: wybór jasnego zapamiętany po przeładowaniu')
         await pg.get_by_role('button', name='Motyw: Systemowy').click()
         # D-110: wygląd zmienia się w przejściu (odsłonięcie od przycisku) — czekamy na zastosowanie, nie stały czas
@@ -177,8 +178,8 @@ async def run_variant(pw, name, url, mobile):
         groups = await pg.eval_on_selector_all('.side .side-gl', 'e => e.map(x => x.textContent.trim())')
         ok(groups == ['Dzień', 'Trening', 'Dieta', 'Nauka', 'System'], f'{tag} Panel: grupy {groups}')
         ok(await pg.locator('.side .side-groups .side-a').count() == 13 and await pg.locator('.side .side-set').count() == 1, f'{tag} Panel: 13 modułów (z Kalendarzem D-097) + Ustawienia (D-113)')
-        await pg.get_by_role('button', name='Zwiń panel').click(); await pg.wait_for_timeout(200)
-        await pg.reload(); await pg.wait_for_selector('.side')
+        zwin = pg.get_by_role('button', name='Zwiń panel').click
+        await zwin(); await pg.wait_for_timeout(200); await przeladuj(pg, '.side', zwin, tag)
         ok(await pg.locator('.side.is-min').count() == 1, f'{tag} Panel: zwinięcie zapamiętane')
         await pg.get_by_role('button', name='Rozwiń panel').click(); await pg.wait_for_timeout(200)
     await pg.goto(url + f'#/dzis?d={TEST_NOW.date().isoformat()}'); await pg.wait_for_selector('.dz-kpis')
@@ -1551,8 +1552,8 @@ async def run_d113(pw, name, url, mobile):
         ok(await pg.get_by_role('button', name='Bursztyn').count() == 0, f'{tag} Ustawienia: bez wyboru akcentu')
         v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia: dostępność {v[:2]}')
     else:
-        await pg.get_by_role('button', name='Bursztyn').click(); await pg.wait_for_timeout(200)
-        await pg.reload(); await pg.wait_for_selector('.set-sec')
+        bursztyn = pg.get_by_role('button', name='Bursztyn').click
+        await bursztyn(); await pg.wait_for_timeout(200); await przeladuj(pg, '.set-sec', bursztyn, tag)
         ok(await pg.evaluate("document.documentElement.dataset.accent") == 'amber' and await pg.evaluate("localStorage.getItem('p2027.accent')") == 'amber',
            f'{tag} Ustawienia: akcent zapamiętany i stosowany od startu')
         v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia: dostępność {v[:2]}')
@@ -1947,15 +1948,11 @@ async def run_d114(pw, name, url, mobile):
     ok(ex == [False, 1, '3'], f'{tag} Tryb skupienia: wyjście — ta sama seria w widoku sesji (te same zapisy) ({ex})')
     # --- Ustawienia: głęboka czerń (OLED) i dźwięki interfejsu
     await pg.goto(url + '#/ustawienia'); await pg.wait_for_selector('.set-sec')
-    await pg.get_by_role('group', name='Głęboka czerń').get_by_role('button', name='Włączona').click(); await pg.wait_for_timeout(200)
+    czern = pg.get_by_role('group', name='Głęboka czerń').get_by_role('button', name='Włączona').click
+    await czern(); await pg.wait_for_timeout(200)
     oled = await pg.evaluate(D114_BG)
     ok(oled == [True, '0,0,0', '#000000', '1'], f'{tag} Ustawienia: głęboka czerń — tło czarne, pasek przeglądarki czarny ({oled})')
-    await pg.reload(); await pg.wait_for_selector('.set-sec')
-    # file:// ze skryptem stylu: Chromium czasem oddaje po przeładowaniu localStorage sprzed chwili (docs/PULAPKI.md, D-131). Powtórka tylko wtedy, gdy zniknął sam zapis —
-    # zapis obecny bez atrybutu to nadal błąd aplikacji, tak samo ponowna strata i każda strata po http
-    if url.startswith('file:') and await pg.evaluate("localStorage.getItem('p2027.oled')") != '1':
-        print('UWAGA', tag, 'localStorage zgubiony przez przeglądarkę — jedna powtórka')
-        await pg.get_by_role('group', name='Głęboka czerń').get_by_role('button', name='Włączona').click(); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_selector('.set-sec')
+    await przeladuj(pg, '.set-sec', czern, tag)
     ok(await pg.evaluate("document.documentElement.hasAttribute('data-oled')"), f'{tag} Ustawienia: głęboka czerń od startu (przed pierwszym renderem)')
     v = await axe_audit(pg); ok(not v, f'{tag} Ustawienia (OLED): dostępność {v[:2]}')
     await pg.get_by_role('group', name='Głęboka czerń').get_by_role('button', name='Wyłączona').click()

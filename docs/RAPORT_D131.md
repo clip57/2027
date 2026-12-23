@@ -56,6 +56,11 @@ Po publikacji (commit `f10909a`, 23.12.2026) poprawione same testy, aplikacja be
 ekran sprzed zapisu do bazy. Zestawy „Horyzontu” czekają teraz na koniec zapisu (`idle` w `tests/e2e/horyzont.py`), a tryb `SAVE=400` opóźnia każdy zapis
 i wykrywa takie miejsca lokalnie. Wszystkie zestawy przechodzą zwykle, z `LATE=300` i z `SAVE=400`.
 
+Tego samego dnia poprawiony nagłówek „Dane” (na gałęzi roboczej, wejdzie z następną publikacją): identyfikator urządzenia jest losowy i złożony z szerokich liter („dqwvmmmzs”)
+wychodził poza okno telefonu przy piśmie 125%. Teraz się łamie, a typowy wygląda jak wcześniej. W testach „Horyzontu” identyfikator ma zawsze najszersze litery, więc wynik nie zależy od losu.
+Druga poprawka jest tylko w testach: kontrole „wybór zostaje po przeładowaniu” przeładowują stronę przez `przeladuj` (`tests/e2e/pamiec.py`), bo Chromium przy pliku otwartym z dysku
+gubi czasem (ok. 1 raz na 90) zapis sprzed chwili. Aplikacja, która sama kasowałaby ustawienie, nadal nie przejdzie tej kontroli.
+
 ## 5. Budżet wydajności
 
 Limity podniesione świadomie, bo w pakiecie są dwa pełne układy: arkusz 462 KB (limit 475, było 345), jeden plik 2546 KB (limit 2600, było 2285), JS po kompresji 349 KB (limit 365, było 340),
