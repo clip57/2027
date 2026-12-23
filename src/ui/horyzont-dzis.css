@@ -15,7 +15,7 @@
   .nw, .nw-s b { white-space: nowrap; }
 
   /* Barwy pochodne rampy: szkło kafla, światło „zrobione”, stopnie danych */
-  .main.is-hz, .main.is-hz [data-domain], .hz-scene, .tabs [data-domain] {
+  .main.is-hz, .main.is-hz [data-domain], .hz-scene, .tabs [data-domain], .sheet .hz-row {
     --L: calc(var(--lum) * 100%);
     --fill: linear-gradient(to top var(--mix), color-mix(in oklab, color-mix(in oklab, var(--g2) 82%, var(--g1)) var(--L), color-mix(in oklab, var(--g4) 82%, var(--g3))), color-mix(in oklab, var(--g1) var(--L), color-mix(in oklab, var(--g4) 46%, var(--glint))) 78%);
     --fill-ink: color-mix(in oklab, var(--on) var(--L), var(--g1)); --edge: color-mix(in oklab, color-mix(in oklab, var(--g3) 78%, transparent) var(--L), color-mix(in oklab, var(--g2) 62%, transparent));
@@ -25,7 +25,7 @@
 
   /* ---------- Scena: niebo nad Warszawą, horyzont, ziemia w barwie zajęcia ---------- */
   .hz-scene { position: relative; isolation: isolate; color: var(--on); --bleed: 0px; --floor: var(--floor-1); padding-bottom: 1px; background-color: var(--floor); clip-path: inset(-160px 0 var(--foot) calc(-1 * var(--bleed)) round 0 0 var(--foot-r) var(--foot-r)); }
-  :is(.hz-scene, .app:has(> .main.is-hz:not(.is-past)) > :is(.topbar, .appbar)) { --lum: 1; color-scheme: dark;
+  :is(.hz-scene, .hz-scn, .app:has(> .main.is-hz:not(.is-past)) > :is(.topbar, .appbar)) { --lum: 1; color-scheme: dark;
     --text: var(--on); --text-2: var(--on-2); --muted: var(--on-3); --border: var(--on-l); --border-strong: var(--on-l2); --veil: var(--on-l); --veil-1: var(--on-b); --veil-2: var(--on-l2); --surface: var(--on-b); --surface-2: var(--on-b); --sunken: var(--on-s); --btn: var(--on-b); --btn-hover: var(--on-l);
     --p-col: var(--p-on); --c-col: var(--c-on); --f-col: var(--f-on); --accent: var(--on); --accent-hi: var(--on); --accent-ink: var(--g0); }
   .hz-scene.is-quiet, .hz-scene.is-quiet > .hz-panel { --g0: color-mix(in oklab, var(--n0) 45%, var(--night)); --g1: color-mix(in oklab, var(--n0) 88%, var(--n1)); --g2: color-mix(in oklab, var(--n0) 52%, var(--n1)); --g3: color-mix(in oklab, var(--n2) 80%, var(--on)); --g4: color-mix(in oklab, var(--n3) 45%, var(--on)); }
@@ -41,7 +41,6 @@
   .hz-scales { display: flex; gap: var(--s-4); margin-top: var(--s-1); }
   .hz-scales a { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-size: var(--z-code); font-stretch: 108%; font-weight: 500; letter-spacing: -.015em; color: inherit; text-decoration: none; }
   .hz-scales a[aria-current="page"] { font-weight: 640; }
-  .hero-tr-main > .hz-scales { grid-column: 1 / -1; margin: 0 0 var(--s-1); gap: 20px; }
   .hz-scales a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; border-radius: 2px; background: radial-gradient(closest-side, currentColor, color-mix(in oklab, currentColor 50%, transparent) 60%, transparent); }
 
   /* Linia dnia: niebo sięga nad nagłówek, wieże stoją na horyzoncie, pod nim podziałka godzin i dawki */
@@ -102,8 +101,8 @@
   .hz-btn.is-main { color: var(--cta-ink); background: var(--cta); box-shadow: var(--cta-glow); }
   .hz-btn:hover:not(:disabled), .hz-round:hover:not(:disabled) { filter: brightness(1.12); } .hz-btn:active, .hz-round:active { transform: scale(.98); } .hz-btn:disabled { opacity: .5; cursor: default; }
   .hz-round { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--text); background: var(--accent-soft); cursor: pointer; }
-  .hz-scene :is(.hz-btn:not(.is-main), .hz-round) { color: var(--on); background: var(--on-b); box-shadow: inset 0 0 0 1px var(--on-l2); }
-  .hz-scene .hz-btn.is-main { color: var(--g0); background: linear-gradient(to top var(--mix), var(--g4), var(--on) 62%); box-shadow: 0 6px 26px -8px color-mix(in oklab, var(--g3) 80%, transparent); }
+  :is(.hz-scene, .hz-scn) :is(.hz-btn:not(.is-main), .hz-round) { color: var(--on); background: var(--on-b); box-shadow: inset 0 0 0 1px var(--on-l2); }
+  :is(.hz-scene, .hz-scn) .hz-btn.is-main { color: var(--g0); background: linear-gradient(to top var(--mix), var(--g4), var(--on) 62%); box-shadow: 0 6px 26px -8px color-mix(in oklab, var(--g3) 80%, transparent); }
 
   /* ---------- Kafel odhaczenia i kafel z ikoną ---------- */
   .hz-tile, .hz-tile.ck { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 12px; font-size: var(--z-row); font-weight: 700; font-stretch: 112%; line-height: 1; color: var(--fill-ink); background: var(--fill); box-shadow: inset 0 0 0 1px var(--edge); }

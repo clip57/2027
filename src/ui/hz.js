@@ -24,7 +24,7 @@ export const ranges = t => { const l = String(t).split(', '); return l.flatMap((
 export const btn = (label, onclick, { ic = null, cls = '', ...rest } = {}) => h('button', { type: 'button', class: `hz-btn ${cls}`.trim(), onclick, ...rest }, ic && icon(ic, { size: 20 }), h('span', {}, label));
 /** @type {(label: any, href: string, o?: BtnOpt) => HTMLElement} */
 export const link = (label, href, { ic = null, cls = '', ...rest } = {}) => h('a', { class: `hz-btn ${cls}`.trim(), href, ...rest }, ic && icon(ic, { size: 20 }), h('span', {}, label));
-export const roundBtn = (ic, label, onclick, cls = '') => h('button', { type: 'button', class: `hz-round ${cls}`.trim(), 'aria-label': label, title: label, onclick }, icon(ic, { size: 22 }));
+export const roundBtn = (ic, label, onclick, cls = '', rest = {}) => h('button', { type: 'button', class: `hz-round ${cls}`.trim(), 'aria-label': label, title: label, onclick, ...rest }, icon(ic, { size: 22 }));
 export const roundLink = (ic, label, href, cls = '') => h('a', { class: `hz-round ${cls}`.trim(), href, 'aria-label': label, title: label }, icon(ic, { size: 22 }));
 
 /** Kafel odhaczenia 44 px (wspólny checkBtn): litera bloku albo ikona, po odhaczeniu znacznik.
@@ -36,13 +36,14 @@ export const more = (key, title, open, ...body) => h('details', { class: 'hz-mor
 export const facts = (...rows) => h('dl', { class: 'hz-dl' }, rows.filter(Boolean).map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v))));
 
 /**
+ * `pick` — zamiast rozwijania wybór wiersza (szczegóły obok listy).
  * Wiersz planu: godzina, kafel, nazwa, wartość, treść i rozwijane szczegóły (budowane dopiero po otwarciu). Otwarcie pamiętane w `openRows` do przeładowania.
- * @param {{ id?: string, key: string, time: string, sub?: any, tile: any, title: string, value?: any, body?: any, details?: (() => any) | null, domain: string, cls?: string, tag?: string }} o
+ * @param {{ id?: string, key: string, time: string, sub?: any, tile: any, title: string, value?: any, body?: any, details?: (() => any) | null, domain: string, cls?: string, tag?: string, pick?: (() => void) | null, picked?: boolean }} o
  */
 export function row(o) {
   let box = null;
   const open = () => openRows.has(o.key), head = nb(o.title);
-  const btnEl = o.details ? h('button', { type: 'button', class: 'hz-row-b', 'aria-expanded': String(open()), onclick: () => { if (open()) openRows.delete(o.key); else openRows.add(o.key); paint(); } }, head) : null;
+  const btnEl = o.details ? h('button', { type: 'button', class: 'hz-row-b', 'aria-expanded': String(open()), onclick: () => { if (open()) openRows.delete(o.key); else openRows.add(o.key); paint(); } }, head) : o.pick ? h('button', { type: 'button', class: 'hz-row-b', 'aria-pressed': String(!!o.picked), onclick: o.pick }, head) : null;
   const el = h('article', { class: `hz-row ${o.cls || ''}`.trim(), 'data-domain': o.domain, id: o.id || null },
     h('div', { class: 'hz-row-t' }, h('time', {}, o.time), o.sub && h('small', {}, o.sub)), o.tile,
     h('div', { class: 'hz-row-c' }, h('div', { class: 'hz-row-h' }, h(o.tag || 'h3', {}, btnEl || head), o.value && h('strong', {}, o.value), o.details && icon('chevron-down', { size: 20, cls: 'hz-row-ch' })), o.body));

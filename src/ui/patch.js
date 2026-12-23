@@ -55,7 +55,7 @@ export function region(build) {
 // przechodzi na odpowiednik w nowym drzewie, znaleziony po kluczu: `id` › `data-key` › tekst nagłówka sekcji (z numerem powtórzenia),
 // a dla pasków — znacznik i pierwsza klasa z numerem. Przenoszone jest tylko to, co użytkownik zmienił (otwarta sekcja, przesunięty
 // pasek) — sekcja, którą moduł sam rysuje jako otwartą, zostaje otwarta.
-const SCROLLERS = '.scroll-x, .day-strip, .tl-chips, .pills, .seg, .tabs-x, .wk-strip, .kl-strip';
+const SCROLLERS = '.hz-tabs, .scroll-x, .day-strip, .tl-chips, .pills, .seg, .tabs-x, .wk-strip, .kl-strip';
 const textKey = el => (el.querySelector(':scope > summary')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
 function detailsKeys(root) {
   const seen = new Map(), out = [];

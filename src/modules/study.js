@@ -6,21 +6,18 @@ import { checkBtn, checkInput } from '../ui/check.js';
 import { gen, parts, ratio } from '../ui/text.js';
 import { segmented, progressRing, section, timerChip, sheet } from '../ui/components.js';
 import { segRing } from '../ui/rings.js';
-import { completionDates, tempo } from '../core/calc/tempo.js';
 import { renderStudyFocus, taskDetails } from './study_focus.js';
 import { areaChart, heatmap } from '../ui/charts.js';
 import { cfaSourceLine, sourceText } from '../core/resolver.js';
 import { SRC } from '../core/data.js';
 import { addDays, diffDays, headDate, listDate, shortDate, dayShort, weekday, parse } from '../core/dates.js';
-import { previewEvents, apply } from '../core/sync/bundle.js';
-import { cfaErrorLogEvents } from '../core/migrate/cfa.js';
-import { sha256 } from '../core/hash.js';
-import { cfaPace } from '../core/calc/cfa.js';
+import { KINDS, dayTitle, doneEvent, errorEntries, errorPut, exportErrors, filterBlocks, importErrors, markDay, planDate, planMonths, progressSeries, studyState, weekOf } from './study_data.js';
 import { icon } from '../ui/icons.js';
 import { region, swap } from '../ui/patch.js';
 import { isHoryzont } from '../ui/prefs.js';
+import { renderStudyHz } from './study_hz.js';
+import { renderStudyFocusHz } from './study_focus_hz.js';
 
-const KINDS = ['brak wiedzy', 'pomyłka rachunkowa', 'niezrozumienie pytania', 'błąd interpretacyjny', 'błąd pamięciowy', 'pośpiech', 'błędna strategia'];
 const VIEWS = [{ value: 'dzien', label: 'Dzień' }, { value: 'harmonogram', label: 'Harmonogram' }, { value: 'kalendarz', label: 'Kalendarz' },
   { value: 'log', label: 'Error log' }, { value: 'plan', label: 'Plan' }];
 const harmoPast = {};   // U-b: rozwinięcie minionych dni harmonogramu (pamięć modułu, osobno dla każdego planu)
@@ -34,7 +31,9 @@ export function renderStudy(root, ctx, P) {
   const { store, today } = ctx;
   const D = P.D, EXAM = P.exam, R = P.recall;
   root.dataset.plan = P.id;   // D-124: barwa planu — w widokach MPW wspólne reguły nauki (--cfa) biorą --mpw
-  const view = ctx.params.get('v') || 'dzien';
+  // D-128: adresy widoków „Horyzontu” działają też tutaj (`zalegle` → harmonogram zaległych, `praca` → dzień)
+  const v = ctx.params.get('v') || 'dzien', view = v === 'zalegle' ? 'harmonogram' : v === 'praca' ? 'dzien' : v;
+  if (isHoryzont() && view !== 'fokus') return renderStudyHz(root, ctx, P);
   const link = o => `#/${P.id}?${new URLSearchParams({ v: view, ...Object.fromEntries(ctx.params), ...o })}`;
   // Ten sam adres nie wywołuje hashchange (np. drugi wpis error logu z rzędu) — wtedy przerysowanie wprost
   const go = o => { const to = link(o); if (location.hash === to) ctx.rerender(); else location.hash = to; };
@@ -42,15 +41,7 @@ export function renderStudy(root, ctx, P) {
   // fragmentach widoku czyta już bieżące wartości.
   let done, pace, late, settings, rs, tm;
   const derive = () => {
-    done = store?.state?.[P.fields.done] || new Set();
-    // Tempo względem harmonogramu (D-070): wyłącznie daty bloków z planu i dziennik postępu
-    pace = cfaPace(D.bloki, done, today);
-    late = pace.overdue.length;
-    // Recall 22:00 (I11, tylko CFA): odhaczenie jako ustawienie `cfa.recall:<data>` (istniejący typ `setting`)
-    settings = store?.state?.settings || {};
-    rs = R ? R.stats(settings, today) : null;
-    // D-119: szacunek tempa — daty odhaczeń z dziennika zdarzeń (prawdziwe dane), oznaczany zawsze jako szacunek
-    tm = tempo({ dates: completionDates(store?.allEvents?.() || [], P.types.done, done), total: D.bloki.length, doneCount: done.size, today, planEnd: D.stat.end });
+    ({ done, pace, late, settings, rs, tm } = studyState(P, store, today));
   };
   derive();
   // Po zapisie: widok dnia i harmonogramu odświeżają tylko zmienione fragmenty (P2); pozostałe widoki — pełne przerysowanie
@@ -60,12 +51,12 @@ export function renderStudy(root, ctx, P) {
   const err = e => clear(msg).append(h('div', { class: 'banner err' }, e.message || String(e)));
   const toggle = async (nr, value) => {
     if (!store) return err(new Error('Baza danych jest niedostępna.'));
-    try { await store.record(P.types.done, { block: nr, done: value, ...P.doneExtra }); after([nr]); } catch (e) { err(e); }
+    try { await store.record(...doneEvent(P, nr, value)); after([nr]); } catch (e) { err(e); }
   };
   // D-116: termin egzaminu może być jeszcze nieznany (plan CFA 2027) — odliczanie do końca planu
   const toExam = EXAM ? diffDays(today, EXAM) : null, toEnd = diffDays(today, D.stat.end), toStart = diffDays(today, D.stat.start);
   // D-114 etap 2: tryb skupienia — jeden blok naraz, minutnik 53 min (te same zapisy co widok dnia)
-  if (view === 'fokus') return renderStudyFocus(root, ctx, P, { done: () => store?.state?.[P.fields.done] || new Set(), toggle });
+  if (view === 'fokus') return (isHoryzont() ? renderStudyFocusHz : renderStudyFocus)(root, ctx, P, { done: () => store?.state?.[P.fields.done] || new Set(), toggle });
   const toggleRecall = async (date, value) => {
     if (!store) return err(new Error('Baza danych jest niedostępna.'));
     try { await store.record('setting', { key: R.key(date), value }); after([]); } catch (e) { err(e); }
@@ -77,7 +68,6 @@ export function renderStudy(root, ctx, P) {
   return h('section', { class: `hero-tr hero-cfa hero-${P.id}` },
     h('div', { class: 'hero-tr-main' },
       // D-126 („Horyzont”): przejście między planami w nagłówku — dolny pasek ma wspólną zakładkę „Nauka”
-      other && isHoryzont() && h('nav', { class: 'hz-scales', 'aria-label': 'Plan nauki' }, [{ id: 'mpw', name: 'MPW' }, { id: 'cfa', name: 'CFA' }].map(x => h('a', { href: `#/${x.id}`, 'aria-current': x.id === P.id ? 'page' : null }, x.name))),
       h('p', { class: 'eyebrow' }, parts(P.eyebrow)),
       h('h1', {}, toExam == null ? (toEnd >= 0 ? `${toEnd} ${plural(toEnd, 'dzień', 'dni', 'dni')} do końca planu` : 'Po planie')
         : toExam > 0 ? `${toExam} ${plural(toExam, 'dzień', 'dni', 'dni')} do egzaminu` : toExam === 0 ? 'Egzamin dziś' : 'Po egzaminie'),
@@ -92,7 +82,7 @@ export function renderStudy(root, ctx, P) {
         : h('span', { class: 'chip cf-ok' }, icon('circle-check', { size: 16 }), 'Na bieżąco'),
       tm.ok && !tm.finished && h('span', { class: `chip cf-tempo${tm.delta > 0 ? ' is-late' : ''}`, title: 'Szacunek z tempa ostatnich dni (bloki odhaczone ÷ dni)' },
         icon('activity', { size: 16 }), `Szacunek: koniec ok. ${shortDate(tm.end)}${tm.end.slice(0, 4) === today.slice(0, 4) ? '' : `.${tm.end.slice(0, 4)}`}`),
-      other && !isHoryzont() && h('a', { class: 'chip cf-other', href: `#/${other.id}` }, icon(other.id === 'mpw' ? 'landmark' : 'graduation-cap', { size: 16 }), `Równolegle: ${other.name}`),
+      other && h('a', { class: 'chip cf-other', href: `#/${other.id}` }, icon(other.id === 'mpw' ? 'landmark' : 'graduation-cap', { size: 16 }), `Równolegle: ${other.name}`),
       h('span', { class: 'chip' }, `Plan do wczoraj: ${pace.doneDue} / ${pace.due}`),
       pace.ahead > 0 && h('span', { class: 'chip' }, `Z wyprzedzeniem: ${pace.ahead}`),
       rs?.due > 0 && h('span', { class: 'chip cf-recall-chip' }, `Recall: ${rs.doneDue} / ${rs.due}`)),
@@ -139,12 +129,12 @@ export function renderStudy(root, ctx, P) {
   // ---------------- Dzień
   if (view === 'dzien') {
     const first = D.stat.start, last = D.stat.end;
-    let date = ctx.params.get('d') || (today < first ? first : today > last ? last : today);
+    const date = planDate(P, ctx.params, today);
     const blocks = P.byDay[date] || [];
     const isMock = D.mockCFA.includes(date);
     const recall = !!R && R.days().includes(date);
     const markAll = value => async () => {
-      try { await store.recordMany(blocks.filter(b => done.has(b.nr) !== value).map(b => [P.types.done, { block: b.nr, done: value, ...P.doneExtra }])); after(); } catch (e) { err(e); }
+      try { await store.recordMany(markDay(P, blocks, done, value)); after(); } catch (e) { err(e); }
     };
     // Zaległe z poprzednich dni i panel dnia — odświeżane po odhaczeniu (P2)
     // D-119: zaległe jako jeden pasek — liczba, najstarszy dzień, 3 najstarsze bloki; pełna lista w arkuszu „Plan nadrabiania”
@@ -202,13 +192,9 @@ export function renderStudy(root, ctx, P) {
 
   // ---------------- Harmonogram z filtrami
   if (view === 'harmonogram') {
-    const q = (ctx.params.get('q') || '').toLowerCase();
-    const kat = ctx.params.get('kat') || '', tryb = ctx.params.get('tryb') || '', todo = ctx.params.get('todo') === '1', zal = ctx.params.get('zal') === '1';
+    const { q, kat, tryb, todo, zal, list, byDay } = filterBlocks(P, v === 'zalegle' ? new URLSearchParams({ ...Object.fromEntries(ctx.params), zal: '1' }) : ctx.params, done, today);
     const sel = (name, label, opts, val) => h('label', { class: 'field' }, h('span', {}, label),
       h('select', { onchange: e => go({ [name]: e.target.value }) }, h('option', { value: '' }, 'wszystkie'), opts.map(o => h('option', { value: o, selected: o === val }, o))));
-    const list = D.bloki.filter(b => (!kat || b.kategoria === kat) && (!tryb || b.tryb === tryb) && (!todo || !done.has(b.nr)) && (!zal || (b.data < today && !done.has(b.nr)))
-      && (!q || `${b.temat} ${b.zrodlo} ${b.zakres} ${b.data} ${b.knf || ''}`.toLowerCase().includes(q)));
-    const byDay = list.reduce((m, b) => ((m[b.data] ||= []).push(b), m), {});
     const lateLabel = region(() => h('label', { class: 'chk' }, checkInput(h('input', { type: 'checkbox', checked: zal, onchange: e => go({ zal: e.target.checked ? '1' : '' }) })), ` tylko zaległe (przed dziś: ${late})`));
     add(root, h('div', { class: 'panel filters' },
       h('label', { class: 'field' }, h('span', {}, 'Szukaj'), h('input', { type: 'search', value: ctx.params.get('q') || '', placeholder: P.searchHint || 'temat, źródło, strony, data',
@@ -241,7 +227,7 @@ export function renderStudy(root, ctx, P) {
     }
     // D-119: ścieżka — nagłówki tygodni (zakres dat i wykonanie tygodnia) między dniami
     let wk = '';
-    const weekOf = d => addDays(d, 1 - weekday(d)), weekHead = new Map();
+    const weekHead = new Map();
     add(root, days.filter(x => !past.includes(x)).flatMap(x => {
       const w = weekOf(x[0]), out = [];
       if (w !== wk && !q && !zal) { wk = w;
@@ -264,7 +250,7 @@ export function renderStudy(root, ctx, P) {
 
   // ---------------- Kalendarz
   if (view === 'kalendarz') {
-    const months = [...new Set(Object.keys(P.byDay).map(d => d.slice(0, 7)).concat(EXAM ? [EXAM.slice(0, 7)] : []))].sort();
+    const months = planMonths(P);
     add(root, h('div', { class: 'cal-legend' },
       h('span', { class: 'cl c-0' }, '0%'), h('span', { class: 'cl c-1' }, 'część'), h('span', { class: 'cl c-2' }, '100%'),
       h('span', { class: 'cl c-mock' }, P.mock.word.toLowerCase()), h('span', { class: 'cl c-exam' }, 'egzamin')));
@@ -290,11 +276,7 @@ export function renderStudy(root, ctx, P) {
 
   // ---------------- Error log
   if (view === 'log') {
-    const all = [...(store?.state?.[P.fields.errors] || [])].sort((a, b) => (a.data < b.data ? 1 : -1));
-    const lk = ctx.params.get('lk') || '', lq = (ctx.params.get('lq') || '').toLowerCase();
-    const entries = all.filter(x => (!lk || x.rodzaj === lk) && (!lq || `${x.temat} ${x.regula} ${x.data}`.toLowerCase().includes(lq)));
-    const edit = ctx.params.get('e');
-    const cur = entries.find(x => x.id === edit) || {};
+    const { all, lk, entries, cur, counts } = errorEntries(P, store, ctx.params);
     const f = {
       data: h('input', { type: 'date', value: cur.data || today }),
       temat: h('input', { value: cur.temat || '', placeholder: P.log.placeholder }),
@@ -303,23 +285,12 @@ export function renderStudy(root, ctx, P) {
     };
     const saveEntry = async () => {
       if (!f.temat.value.trim()) return err(new Error('Podaj temat lub źródło.'));
-      const id = cur.id || `e_${Date.now().toString(36)}`;
       try {
-        await store.record(P.types.errPut, { id, data: { egz: P.name, data: f.data.value, temat: f.temat.value.trim(), rodzaj: f.rodzaj.value, regula: f.regula.value.trim() } });
+        await store.record(...errorPut(P, cur.id, { data: f.data.value, temat: f.temat.value, rodzaj: f.rodzaj.value, regula: f.regula.value }));
         ctx.flash(cur.id ? 'Zapisano zmiany wpisu.' : 'Dodano wpis do error logu.'); go({ e: '' });
       } catch (e) { err(e); }
     };
-    // Import CSV zgodny z v3 — tylko CFA (plik error logu z poprzedniej wersji aplikacji CFA)
-    const csvInput = P.log.importV3 && h('input', { type: 'file', accept: '.csv,text/csv', hidden: true, onchange: async () => {
-      const file = csvInput.files[0]; if (!file) return;
-      try {
-        const pv = previewEvents(store, await cfaErrorLogEvents(await file.text(), sha256), 'cfa-errors');
-        if (!pv.ok) return err(new Error(pv.errors.join(' ')));
-        if (!confirm(`Nowe wpisy: ${pv.fresh.length}, już znane: ${pv.known}. Zaimportować?`)) return;
-        const n = await apply(store, pv); ctx.flash(`Zaimportowano ${n} wpisów.`); ctx.rerender();
-      } catch (e) { err(e); }
-    } });
-    const counts = KINDS.map(k => [k, all.filter(x => x.rodzaj === k).length]).filter(([, n]) => n);
+    const csvInput = importErrors(P, ctx, err);
     add(root, h('section', { class: 'panel' }, h('h2', {}, cur.id ? 'Edytuj wpis' : 'Nowy wpis'),
       h('div', { class: 'form-grid' },
         h('label', { class: 'field' }, h('span', {}, 'Data'), f.data),
@@ -335,12 +306,7 @@ export function renderStudy(root, ctx, P) {
       h('button', { class: 'chip-b', 'aria-pressed': String(!lk), onclick: () => go({ lk: '' }) }, `Wszystkie: ${all.length}`),
       counts.map(([k, n]) => h('button', { class: 'chip-b', 'aria-pressed': String(lk === k), onclick: () => go({ lk: lk === k ? '' : k }) }, `${k}: ${n}`))),
     h('div', { class: 'row' },
-      h('button', { disabled: !all.length, onclick: () => {
-        const head = 'egzamin;data;temat_zrodlo;rodzaj_bledu;prawidlowa_regula';
-        const rows = all.map(e => [e.egz || P.name, e.data, e.temat, e.rodzaj, e.regula].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
-        const file = new File(['﻿' + head + '\n' + rows.join('\n')], P.log.csv, { type: 'text/csv' });
-        const a = h('a', { href: URL.createObjectURL(file), download: file.name }); document.body.append(a); a.click(); a.remove();
-      } }, 'Eksport CSV'),
+      h('button', { disabled: !all.length, onclick: () => exportErrors(P, all) }, 'Eksport CSV'),
       csvInput && h('button', { disabled: !store, onclick: () => { csvInput.value = ''; csvInput.click(); } }, 'Import CSV (v3)'), csvInput),
     entries.length === 0 ? h('p', { class: 'muted' }, all.length ? 'Brak wpisów spełniających filtr.' : 'Error log jest pusty.') :
       h('div', { class: 'log-list' }, entries.map(e => h('article', { class: 'log-item' },
@@ -383,18 +349,13 @@ export function renderStudy(root, ctx, P) {
   // F-N1 / F-N3 (D-113): postęp względem planu — bloki wykonane (wg dnia bloku w planie) narastająco na tle planu, z kreską „dziś”,
   // i mapa wykonania dni (tygodnie × dni). Wyłącznie z planu i dziennika postępu.
   function progressPanel() {
-    const days = [...new Set(D.bloki.map(b => b.data))].sort(), by = new Map(days.map(d => [d, D.bloki.filter(b => b.data === d)]));
-    let cp = 0, cd = 0, /** @type {number | null} */ mark = null;
-    const planCum = [], doneCum = [];
-    days.forEach((d, i) => { const l = by.get(d); cp += l.length; cd += l.filter(b => done.has(b.nr)).length;
-      planCum.push(cp); doneCum.push(d <= today ? cd : null); if (d <= today) mark = i; });
-    const dueNow = mark == null ? 0 : planCum[mark], doneNow = mark == null ? 0 : doneCum[mark];
-    const mon = d => addDays(d, 1 - weekday(d)), first = mon(days[0]), last = days[days.length - 1];
+    const { days, by, planCum, doneCum, mark, dueNow, doneNow } = progressSeries(P, done, today);
+    const first = weekOf(days[0]), last = days[days.length - 1];
     const weeks = [];
     for (let w = first; w <= last; w = addDays(w, 7)) weeks.push([...Array(7)].map((_, i) => { const d = addDays(w, i), l = by.get(d);
       if (d < days[0] || d > last) return null;
       return { date: d, today: d === today, v: !l ? null : d > today ? null : l.filter(b => done.has(b.nr)).length / l.length,
-        title: `${dayShort(d)} ${shortDate(d)}: ${l ? `${l.filter(b => done.has(b.nr)).length} / ${l.length} ${gen(l.length, 'bloku', 'bloków')}` : 'bez bloków'}` }; }));
+        title: dayTitle(d, l, done) }; }));
     return h('section', { class: 'panel cf-progress', 'aria-labelledby': 'cf-prog-h', style: { '--ch': 'var(--cfa)' } },
       h('div', { class: 'cf-prog-head' }, h('h2', { id: 'cf-prog-h' }, 'Postęp względem planu'),
         h('p', { class: 'muted' }, mark == null ? `Plan zaczyna się ${dayShort(days[0])} ${shortDate(days[0])}.` : `Do dziś wg planu: ${dueNow} ${plural(dueNow, 'blok', 'bloki', 'bloków')} · wykonane z nich: ${doneNow} (${dueNow ? Math.round((doneNow / dueNow) * 100) : 0}%)`)),

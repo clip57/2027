@@ -3,6 +3,7 @@ import { h, clear, add } from './ui/dom.js';
 import { Store } from './core/storage/store.js';
 import { IdbAdapter } from './core/storage/adapter-idb.js';
 import { today } from './core/dates.js';
+import { SRC } from './core/data.js';
 import { createAutoSync } from './core/sync/cloud-auto.js';
 import { autoRound, autoCheck, describeError, cloudStatus } from './core/sync/cloud-local.js';
 import { setCustomItems } from './core/calc/inventory.js';
@@ -198,6 +199,8 @@ function tabModules(MODULES) {
   const ids = tabsPref(MODULES.map(m => m.id));
   return ids ? ids.map(id => MODULES.find(m => m.id === id)) : MODULES.filter(m => m.tab);
 }
+// D-128: „Nauka” w pasku prowadzi do planu, który trwa: do egzaminu MPW, potem do egzaminu CFA, potem do pracy dyplomowej
+const studyHome = (d = today()) => (d <= SRC.mpw.exam ? '#/mpw' : d <= (SRC.cfa.exam || '') ? '#/cfa' : '#/mpw?v=praca');
 function nav(current) {
   // Zakładki i kolejność w grupach zależne od dnia (D-095: od 12.11.2026 MPW zamiast CFA)
   const MODULES = modulesOn(today());
@@ -206,7 +209,7 @@ function nav(current) {
   // D-126 („Horyzont”): zakładka „Dziś” jako kapsuła z niebem i bieżącym punktem planu; domyślna zakładka planu nauki nazywa się „Nauka” i jest bieżąca
   // w obu planach (przejście między nimi — odnośnik w nagłówku planu). Własny wybór zakładek z Ustawień zostaje bez zmian.
   const hz = isHoryzont(), cap = hz && tabs.some(m => m.id === 'dzis'), study = ['mpw', 'cfa'], one = hz && !tabsPref(MODULES.map(m => m.id)) && tabs.filter(m => study.includes(m.id)).length === 1;
-  const tab = m => { const both = one && study.includes(m.id); return h('a', { href: `#/${m.id}`, 'aria-current': m.id === current || (both && study.includes(current)) ? 'page' : null }, icon(both ? 'book-open' : m.icon, { size: 22 }), h('span', {}, both ? 'Nauka' : m.name)); };
+  const tab = m => { const both = one && study.includes(m.id); return h('a', { href: both ? studyHome() : `#/${m.id}`, 'aria-current': m.id === current || (both && study.includes(current)) ? 'page' : null }, icon(both ? 'book-open' : m.icon, { size: 22 }), h('span', {}, both ? 'Nauka' : m.name)); };
   return [
     h('a', { class: 'skip-link', href: '#main' }, 'Przejdź do treści'),   // U-i: pominięcie panelu nawigacji
     // D-110: pasek tytułu na telefonie — widoczny po przewinięciu poza nagłówek strony (duplikat h1, ukryty dla czytników ekranu)

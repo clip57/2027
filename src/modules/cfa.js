@@ -58,7 +58,7 @@ export const CFA_PLAN = {
   modeClass: MODE_CLASS,
   // Recall 22:00 (I11): odhaczenie jako ustawienie `cfa.recall:<data>` (istniejący typ `setting`)
   recall: HAS_RECALL ? { days: recallDays, key: recallKey, done: recallDone, stats: recallStats } : null,
-  mock: { word: 'Arkusz LES', day: () => 'próba egzaminu (arkusz LES)' },
+  mock: { word: 'Arkusz LES', day: () => 'próba egzaminu (arkusz LES)', short: () => 'arkusz LES', title: () => 'LES 2027' }, examNote: 'Level I',
   log: { placeholder: 'np. FI — duration, LM 3', csv: 'error-log.csv', importV3: true },
   // D-116: punkty KNF / priorytet (bloki lektury) i zadania bloków (wczytywane osobno jak w MPW — U6)
   // D-123: w planie 2027 pole knf to powiązania z obszarami KNF (MPW) — już z prefiksem „KNF”

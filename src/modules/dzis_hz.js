@@ -4,6 +4,7 @@
 import { h, add, fmt, pct, plural } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { btn, facts, link, nb, roundLink, scales } from '../ui/hz.js';
+import { watchScene } from '../ui/hz-head.js';
 import { arc, energyBar } from '../ui/gauges.js';
 import { hm, silhouette, skyBand, skyline } from '../ui/skyline.js';
 import { skyRange } from '../ui/sky.js';
@@ -28,9 +29,6 @@ let film = null;   // skąd jedzie linia dnia po wybraniu punktu
 const PEEK_MS = 15 * 60e3;
 globalThis.addEventListener?.('hashchange', () => { peek = null; });
 
-// Górny pasek ma barwy sceny tylko wtedy, gdy pod nim jest scena (jasny motyw — niżej jest jasna treść)
-const past = 'IntersectionObserver' in globalThis ? new IntersectionObserver(es => { for (const e of es) e.target.parentElement?.classList.toggle('is-past', !e.isIntersecting && e.boundingClientRect.bottom < 56); }, { rootMargin: '-48px 0px 0px 0px' }) : null;
-
 const cap = s => s && s[0].toUpperCase() + s.slice(1);
 const dayUrl = (d, today) => (d === today ? '#/dzis' : `#/dzis?d=${d}`);
 
@@ -41,7 +39,7 @@ export function renderDzisHz(root, ctx) {
   if (r.outside) { outside(root, c); return; }
 
   const head = header(c, scale), hz = h('section', { class: `hz-top is-${scale}`, 'aria-label': 'Linia dnia' }, head), scene = h('div', { class: `hz-scene is-${scale}${live ? '' : ' is-other'}` }, hz);
-  add(root, scene); root.classList.add('is-hz'); past?.observe(scene);
+  add(root, scene); root.classList.add('is-hz'); watchScene(scene);
   const line = skyline({ date, points: c.points, doses: r.slots.flatMap(s => s.doses), scale, t: live ? c.t : 720, live, now: c.now, state: c.state, taken: c.taken, windows: windowsOf(c), width: hz.clientWidth || innerWidth,
     onSky: (cols, f) => { scene.style.setProperty('--hx', f.toFixed(4)); cols.forEach((x, i) => scene.style.setProperty(`--n${i}`, x)); }, onPick: (m, byKey, from) => (now ? choose(m, byKey, from) : byKey ? line.set(m, true) : show(m)) });
   line.rail.id = 'hz-rail'; hz.append(line.el); line.fit();

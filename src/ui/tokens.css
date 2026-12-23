@@ -251,7 +251,7 @@
 :root[data-look="horyzont"][data-mod="dane"], :root[data-look="horyzont"][data-mod="wiecej"], :root[data-look="horyzont"][data-mod="ustawienia"] { --g0: oklch(0.1411 0.0112 275.2); --g1: oklch(0.228 0.02 271.7); --g2: oklch(0.3692 0.0304 269.7); --g3: oklch(0.7202 0.0299 263.4); --g4: oklch(0.9505 0.008 253.9); --gz: oklch(0.2999 0.0502 284.6); }
 /* D-126: widok „Dziś” — skala pisma odczytów, biel na niebie (scena jest ciemna w obu motywach), sposób mieszania barw w przejściach */
 :root[data-look="horyzont"] {
-  --z-text: .9375rem; --z-lead: 1.0625rem; --z-row: 1.125rem; --z-code: 1.25rem; --z-h2: 1.5rem; --z-title: 1.625rem; --z-now: 2rem; --z-read: 2.25rem; --z-num: 4.75rem;
+  --z-text: .9375rem; --z-lead: 1.0625rem; --z-row: 1.125rem; --z-code: 1.25rem; --z-h2: 1.5rem; --z-title: 1.625rem; --z-now: 2rem; --z-read: 2.25rem; --z-num: 4.75rem; --z-hero: 6.5rem; --z-hero-w: 9.25rem; --z-clock: min(27.5vw, 6.6875rem); --z-clock-w: 10.5rem; --field-edge: color-mix(in oklab, var(--text) 24%, transparent);
   --p-on: oklch(0.9499 0.0992 138.1); --c-on: oklch(0.7487 0.1962 152); --f-on: oklch(0.66 0.114 190); --on: oklch(1 0 0); --on-2: rgb(255 255 255 / .87); --on-3: rgb(255 255 255 / .78); --on-l: rgb(255 255 255 / .16); --on-l2: rgb(255 255 255 / .34); --on-b: rgb(255 255 255 / .1); --on-s: rgb(0 0 0 / .36); --night: oklch(0.117 0.0089 284.9); --dock-b: calc(env(safe-area-inset-bottom, 0px) + 4px); --floor-1: var(--night); --foot: 0px; --foot-r: 26px; --row-2: var(--text-2);
   --mix: ;
 }

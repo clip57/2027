@@ -6,7 +6,7 @@ import { cells, dials, spectrum } from '../ui/gauges.js';
 import { hm } from '../ui/skyline.js';
 import { SRC } from '../core/data.js';
 import { addDays, dayShort, longDate, range, shortDate } from '../core/dates.js';
-import { PLAN_END, PLAN_START, resolveDay, thesisBlocks } from '../core/resolver.js';
+import { PLAN_END, resolveDay, thesisBlocks } from '../core/resolver.js';
 import { dayPoints } from '../core/calc/day-points.js';
 import { minLabel, toMin } from '../core/calc/now.js';
 import { nextSet } from '../core/calc/training.js';
@@ -44,9 +44,11 @@ const breaks = (c, a, z) => c.points.filter(q => q.m0 >= a && q.m0 < z && q.m1 >
 // Zjazdy studiów z planu dni: nazwa i daty
 let MEET = null; const meetings = () => (MEET ||= Object.entries(Object.entries(SRC.week.blocks).filter(([, b]) => b.kind === 'studia').reduce((m, [d, b]) => { (m[cap(b.desc.replace(/^Studia podyplomowe — /, '').split(',')[0])] ||= []).push(d); return m; }, /** @type {Record<string,string[]>} */ ({}))));
 // Plan pisania: wszystkie bloki pracy dyplomowej (weekendy i dni robocze) — liczone raz
-let THESIS = null; const thesisPlan = () => (THESIS ||= [...range(PLAN_START, PLAN_END)].filter(d => SRC.week.blocks[d]?.kind === 'praca' || thesisBlocks(d).length || /praca dyplomowa/i.test(SRC.week.blocks[d]?.desc || '')).map(d => ({ d, l: dayPoints(resolveDay(d)).filter(q => q.kind === 'thesis') })).filter(x => x.l.length));
-const minutes = l => l.reduce((a, q) => a + q.m1 - q.m0, 0);
-const defence = () => Object.entries(SRC.week.blocks).find(([, b]) => /Obrona/.test(b.title))?.[0];
+// Plan pisania liczony od decyzji D-123 — jak w raporcie i w pliku CSV (99 dni, 350 h 41 min); wcześniejsze dni zostają w planie dnia
+const THESIS_FROM = '2026-12-20';
+let THESIS = null; export const thesisPlan = () => (THESIS ||= [...range(THESIS_FROM, PLAN_END)].filter(d => SRC.week.blocks[d]?.kind === 'praca' || thesisBlocks(d).length || /praca dyplomowa/i.test(SRC.week.blocks[d]?.desc || '')).map(d => ({ d, l: dayPoints(resolveDay(d)).filter(q => q.kind === 'thesis') })).filter(x => x.l.length));
+export const minutes = l => l.reduce((a, q) => a + q.m1 - q.m0, 0);
+export const defence = () => Object.entries(SRC.week.blocks).find(([, b]) => /Obrona/.test(b.title))?.[0];
 
 export function nowPanel(c, p) {
   const then = (from = p.m1) => { const q = c.points.find(x => x.m0 >= from && isAct(x) && !(p.sl.block && x.sl.block === p.sl.block && x.kind === p.kind)); return q && h('p', { class: 'hz-then' }, 'Potem ', h('b', {}, nb(nameOf(q))), ` o\u00a0${q.mealTime || q.from}`); };
@@ -75,10 +77,15 @@ export function nowPanel(c, p) {
 }
 const taskList = p => h('ul', { class: 'hz-tasks' }, p.tasks.map(z => h('li', {}, nb(z))));
 
-function study(c, p, lists) {
+/** Panel wybranego bloku w Nauce: ta sama treść co „Teraz”; blok z innego dnia bez „zostało”. */
+export function blockPanel(c, b, o = {}) {
+  const own = b.data === c.date, from = b.godz.slice(0, 5), to = b.godz.slice(6, 11);
+  return study(c, { b, bs: [b], doses: [], tasks: [], from, to, m0: own ? toMin(from) : -1, m1: own ? toMin(to) : -1 }, [], o);
+}
+function study(c, p, lists, { focus = null, timer: tm = null } = {}) {
   const b = p.b, P = planOf(b), on = c.done(b), task = mainTask(b);
   return frame(c, p, { domain: P.id, cls: on ? 'is-done' : '', title: b.temat, id: [`${P.name}, blok ${b.blok}`, [modeText(b), sizeOf(b)].filter(Boolean).join(', '), `nr ${b.nr} z ${total(P)}`], main: reading(c, b, true), extra: task && h('div', { class: 'hz-task' }, h('h3', {}, 'Zadania'), h('p', {}, nb(task))),
-    acts: [btn(on ? 'Wykonany, cofnij' : 'Blok wykonany', () => c.toggleBlock(b), { ic: on ? 'undo-2' : 'check', cls: on ? 'is-quiet' : 'is-main', disabled: c.st ? null : true }), roundLink('focus', 'Tryb skupienia', `#/${P.id}?v=fokus&d=${b.data}`)], lists,
+    acts: [btn(on ? 'Wykonany, cofnij' : 'Blok wykonany', () => c.toggleBlock(b), { ic: on ? 'undo-2' : 'check', cls: on ? 'is-quiet' : 'is-main', disabled: c.st ? null : true }), roundLink('focus', 'Tryb skupienia', focus || `#/${P.id}?v=fokus&d=${b.data}`), tm], lists,
     rest: [p.bs.length > 1 && h('p', { class: 'hz-pp' }, `W tym punkcie także: ${p.bs.slice(1).map(x => `${planOf(x).name} ${x.blok}, ${nb(x.temat)}`).join('; ')}.`), more('hz-det', 'Wskazówka, kryterium, materiały', globalThis.innerWidth >= 1000, details(b, { task: false }))] });
 }
 

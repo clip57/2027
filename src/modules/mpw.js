@@ -51,13 +51,16 @@ function plan(root, { done, pace, late }) {
     modeStats(D, done))));
 }
 
+// D-128: formuła egzaminu („120 pytań, 180 minut”) z opisu dnia egzaminu w planie
+const FORMAT = SRC.week.blocks[SRC.mpw.exam]?.desc.match(/\((\d+ pytań, \d+ minut)\)/)?.[1] || '';
 export const MPW_PLAN = {
   id: 'mpw', name: 'MPW', D, byDay: mpwByDay, exam: SRC.mpw.exam,
   eyebrow: `MPW (egzamin KNF) · ${longDate(SRC.mpw.exam)}, ${SRC.mpw.examTime}`,
   types: { done: 'mpw.done', errPut: 'mpw.err.put', errDel: 'mpw.err.del' }, fields: { done: 'mpwDone', errors: 'mpwErrors' },
   doneExtra: { plan: MPW_PLAN_VERSION },   // D-123: odhaczenia znakowane wersją planu (jak CFA — D-098)
   modeClass: MODE_CLASS, recall: null,
-  mock: { word: 'Symulacja', day: simLabel },
+  mock: { word: 'Symulacja', day: simLabel, short: d => `arkusz z ${D.simTest[d]}`, title: d => `Sesja ${D.simTest[d]}`, questions: Number(FORMAT.match(/\d+/)?.[0]) || 0 },
+  examTime: SRC.mpw.examTime, examNote: FORMAT,
   // Punkty zakresu KNF i priorytet bloku (z planu)
   meta: b => [b.knf && h('span', { class: 'muted' }, `KNF ${b.knf}`), b.priorytet && h('span', { class: `mw-prio mw-p-${b.priorytet.toLowerCase().replace(/[^a-z]+/g, '-')}` }, b.priorytet)],
   // Zadania bloków (U6): poza pakietem aplikacji — wczytywane przy otwarciu modułu (renderMPW)

@@ -15,11 +15,11 @@ const cap = s => s && s[0].toUpperCase() + s.slice(1);
 const QUIET = new Set(['home', 'free', 'work', 'sleep']);
 
 /** Blok nauki: wiersz z odhaczeniem literą, stronami i zakresem; po rozwinięciu pełny odczyt i szczegóły. */
-export function blockRow(c, b, { id = null, now = false, dated = false } = {}) {
+export function blockRow(c, b, { id = null, now = false, dated = false, pick = null, picked = false } = {}) {
   const P = planOf(b), on = c.done(b), late = c.late(b);
-  return row({ id, key: `b:${b.id}`, domain: P.id, cls: `${on ? 'is-done' : ''}${late ? ' is-late' : ''}${now ? ' is-now' : ''}`.trim(), time: dated ? shortDate(b.data) : b.godz.slice(0, 5), sub: dated ? `${dayShort(b.data)} ${b.godz.slice(0, 5)}` : b.godz.slice(6, 11),
+  return row({ id, key: `b:${b.id}`, domain: P.id, cls: `${on ? 'is-done' : ''}${late ? ' is-late' : ''}${now ? ' is-now' : ''}${picked ? ' is-picked' : ''}`.trim(), time: dated ? shortDate(b.data) : b.godz.slice(0, 5), sub: dated ? `${dayShort(b.data)} ${b.godz.slice(0, 5)}` : b.godz.slice(6, 11),
     tile: tile({ key: `${P.id}|${b.nr}`, on, letter: b.blok, domain: P.id, now, late, disabled: !c.st, aria: `${P.name}, blok ${b.blok}, ${b.temat}: ${on ? 'wykonany' : 'do wykonania'}`, onclick: () => c.toggleBlock(b) }),
-    title: b.temat, value: sizeOf(b), body: [readingShort(c, b), h('p', { class: 'hz-row-m' }, [`${P.name} ${b.nr}`, modeText(b), b.priorytet === 'HIGH' && 'wysoki priorytet', late && 'zaległy'].filter(Boolean).join(', '))], details: () => [reading(c, b), details(b)] });
+    title: b.temat, value: sizeOf(b), body: [readingShort(c, b), h('p', { class: 'hz-row-m' }, [`${P.name} ${b.nr}`, modeText(b), b.priorytet === 'HIGH' && 'wysoki priorytet', late && 'zaległy'].filter(Boolean).join(', '))], pick, picked, details: pick ? null : () => [reading(c, b), details(b)] });
 }
 /** Dawki o jednej godzinie: odhaczenie wszystkich naraz, po rozwinięciu każda osobno. */
 export function doseRow(c, time, l) {
