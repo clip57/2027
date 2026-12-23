@@ -1874,7 +1874,7 @@ async def run_d114(pw, name, url, mobile):
     await pg.goto(url + '#/dieta'); await pg.wait_for_selector('.meal')
     lv = await pg.evaluate("[document.getElementById('live').hidden, document.querySelector('#live .lv-l')?.textContent, document.querySelector('#live .lv-v')?.textContent, document.documentElement.hasAttribute('data-live')]")
     want = await pg.evaluate("`${663 - new Date().getHours() * 60 - new Date().getMinutes()} min`")   # do 11:03 od bieżącej godziny zegara testu
-    kaps = look.HZ and mobile   # D-126: na telefonie bieżący punkt pokazuje kapsuła „Dziś”, pigułka zostaje dla przerw i minutników
+    kaps = look.LOOK == 'horyzont' and mobile   # w LOOK=moduly Dieta ma poprzedni układ (D-129); D-126: na telefonie bieżący punkt pokazuje kapsuła „Dziś”, pigułka zostaje dla przerw i minutników
     if kaps:
         cap = await pg.inner_text('.tabs .hz-cap')
         ok(lv[0] is True and cap.split() == ['Wolne', 'do', '11:03'], f'{tag} Kapsuła: bieżący punkt planu w innym module, bez pigułki ({cap!r}, {lv})')

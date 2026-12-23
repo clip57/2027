@@ -5,10 +5,10 @@
   :is(.hz-tcw, .hz-th7, .hz-kt, .hz-tzs, .hz-tzd) li + li, :is(.hz-tzo, .hz-tzc, .hz-tw3, .hz-tp) section + section, .hz-tzf > div + div, .hz-tp-h + section { background: linear-gradient(90deg, var(--veil-2), var(--veil) 40%, transparent) 0 0 / 100% 1px no-repeat; }
 
   /* ---------- Termometr ---------- */
-  .hz-tmr { position: relative; height: 46px; border-radius: 5px 5px 0 0; background: linear-gradient(90deg, var(--hz-t0), var(--hz-t1) 26%, var(--hz-t2) 78%, var(--hz-t3)); }
-  .hz-tmr em { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; font-size: var(--t-2); font-style: normal; font-weight: 600; font-stretch: 84%; line-height: 1.15; text-align: center; color: var(--on); background: color-mix(in oklab, var(--g0) 80%, transparent); }
-  .hz-tmr u { position: absolute; top: -8px; bottom: 0; width: 1.5px; margin-left: -.75px; background: var(--on); text-decoration: none; } .hz-tmr u b { position: absolute; top: calc(100% + 6px); left: 0; transform: translateX(-50%); font-size: var(--t-2); font-weight: 640; white-space: nowrap; color: var(--on); }
-  .hz-sc:has(.hz-tmr) { padding-bottom: var(--pod); --pool: color-mix(in oklab, var(--g2) 45%, var(--g1)); }
+  .hz-term { position: relative; height: 46px; border-radius: 5px 5px 0 0; background: linear-gradient(90deg, var(--hz-t0), var(--hz-t1) 26%, var(--hz-t2) 78%, var(--hz-t3)); }
+  .hz-term em { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; font-size: var(--t-2); font-style: normal; font-weight: 600; font-stretch: 84%; line-height: 1.15; text-align: center; color: var(--on); background: color-mix(in oklab, var(--g0) 80%, transparent); }
+  .hz-term u { position: absolute; top: -8px; bottom: 0; width: 1.5px; margin-left: -.75px; background: var(--on); text-decoration: none; } .hz-term u b { position: absolute; top: calc(100% + 6px); left: 0; transform: translateX(-50%); font-size: var(--t-2); font-weight: 640; white-space: nowrap; color: var(--on); }
+  .hz-sc:has(.hz-term) { padding-bottom: var(--pod); --pool: color-mix(in oklab, var(--g2) 45%, var(--g1)); }
   @media (max-width: 899px) { &[data-mod="bezpieczenstwo"] .hz-mh-id { flex-direction: column; } }
   .hz-bz-q .hz-find input { color: var(--on); background-color: color-mix(in oklab, var(--on) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--on) 55%, transparent); } .hz-bz-q .hz-find .ico, .hz-bz-q .hz-find input::placeholder { color: var(--on-2); opacity: 1; }
 
@@ -85,7 +85,7 @@
     .hz-ks-to { overflow: visible; border-radius: 0; background: none; } .hz-ks-tb, .hz-ks-tb tbody, .hz-ks-tb tr, .hz-ks-tb :is(td, th) { display: block; } .hz-ks-tb thead { display: none; } .hz-ks-tb tr { padding: 12px 0; } .hz-ks-tb tr + tr { background: linear-gradient(90deg, var(--veil-2), var(--veil) 40%, transparent) 0 0 / 100% 1px no-repeat; } .hz-ks-tb.hz-tab tbody tr > * { width: auto; overflow-wrap: anywhere; min-width: 0; padding: 2px 0; border: 0; background: none; } .hz-ks-tb tbody th { font-size: var(--t-4); } .hz-ks-tb.is-two tbody th { width: auto; }
     .hz-ks-tb td[data-l] { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 0 12px; font-size: var(--t-3); } .hz-ks-tb td[data-l]::before { content: attr(data-l); font-size: var(--t-2); color: var(--text-2); } .hz-ks-tb td .hz-ks-p { grid-column: 2; } .hz-ks-tb td.is-none { display: none; } .hz-ks-tb.is-two td[data-l] { display: block; } .hz-ks-tb.is-two td[data-l]::before { content: none; }
   }
-  @media (min-width: 700px) { .hz-tabs.is-wrap { flex-wrap: wrap; overflow: visible; } .hz-tmr em { font-size: var(--t-3); font-stretch: 100%; } .hz-bk-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 700px) { .hz-tabs.is-wrap { flex-wrap: wrap; overflow: visible; } .hz-term em { font-size: var(--t-3); font-stretch: 100%; } .hz-bk-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @container ks (width >= 640px) {
     .hz-tj li { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) 232px 62px; gap: 0 18px; align-items: baseline; } .hz-tj li > b { grid-column: 4; grid-row: 1; } .hz-tj li .hz-tj-m { grid-column: 3; grid-row: 1; justify-self: stretch; }
     .hz-tw3 section, .hz-tp section { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; } .hz-tw3 dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; } .hz-tw3 dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; align-content: start; } .hz-tp-h { padding-left: 168px; } .hz-tp h5 { align-self: center; margin: 0; }
