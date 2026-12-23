@@ -81,7 +81,7 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 - Etapy 1–5 zmieniają cały wygląd: zaczynaj po akceptacji prototypu przez użytkownika, etapami, z przełącznikiem w Ustawieniach (obecny wygląd / Horyzont).
   Od 20.02.2027 do egzaminu MPW (20.03.2027) bez zmian układu.
 - **Etap 1 (D-125, 22.12.2026) wykonany i opublikowany:** drugi styl obok obecnego, przełącznik w Ustawieniach (`docs/RAPORT_D125.md`). Układ z prototypu — dopiero etapy 2–5, wyłącznie pod `data-look="horyzont"`.
-- **Etap 2 (D-126, 22.12.2026) wykonany i opublikowany:** „Dziś” i dolny pasek w „Horyzoncie” (`docs/RAPORT_D126.md`). **Etap 3 wznowiony 23.12.2026 („Przejmij i zacznij”): Nauka i skupienie nauki wykonane (D-128, `docs/RAPORT_D128.md`), dalej Trening, Zapasy i skupienie treningu oraz gotowania.** Do zrobienia przy nim także: odstępy przed przecinkami w „Nieprzyjęte” (Suplementacja), „Za chwilę synchronizacja” na pasku bez skonfigurowanej chmury.
+- **Etap 2 (D-126, 22.12.2026) wykonany i opublikowany:** „Dziś” i dolny pasek w „Horyzoncie” (`docs/RAPORT_D126.md`). **D-127 i D-128 — publikacja na `main` 23.12.2026** (polecenie „Publikuj Naukę”). **Etap 3 wznowiony 23.12.2026 („Przejmij i zacznij”): Nauka i skupienie nauki wykonane (D-128, `docs/RAPORT_D128.md`), dalej Trening, Zapasy i skupienie treningu oraz gotowania.** Do zrobienia przy nim także: odstępy przed przecinkami w „Nieprzyjęte” (Suplementacja), „Za chwilę synchronizacja” na pasku bez skonfigurowanej chmury.
 - Szczegóły planów (strony, zadania, serie, powtórzenia, przerwy, RIR) mają zostać w nowym wyglądzie w całości — uwaga użytkownika do pierwszego prototypu.
 
 ## 4. Otwarte sprawy — stan 1.11.2026 (po D-113)

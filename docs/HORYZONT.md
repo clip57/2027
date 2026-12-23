@@ -66,7 +66,7 @@ Stan na 22.12.2026. Po każdym etapie zaktualizuj §2, §5 i właściwy rozdzia�
 | 1 | tokeny, krój „Horyzont Sans”, niebo, przełącznik stylu | opublikowane 22.12.2026 | `RAPORT_D125.md` |
 | 2 | „Dziś” jako linia czasu, dolny pasek z kapsułą | opublikowane 22.12.2026 | `RAPORT_D126.md` |
 | 2a | „Horyzont” stylem domyślnym, testy modułów w tym stylu, ten dokument | D-127 | `RAPORT_D127.md` |
-| **3** | **Nauka, Trening, Zapasy, tryb skupienia** | **w toku od 23.12.2026** (wznowiony przez użytkownika: „Przejmij i zacznij”; D-128: **Nauka i skupienie nauki zrobione**, dalej Trening, Zapasy, skupienie treningu i gotowania) | §7–§11, `RAPORT_D128.md` |
+| **3** | **Nauka, Trening, Zapasy, tryb skupienia** | **w toku od 23.12.2026** (wznowiony przez użytkownika: „Przejmij i zacznij”; D-128: **Nauka i skupienie nauki zrobione, publikacja 23.12.2026**, dalej Trening, Zapasy, skupienie treningu i gotowania) | §7–§11, `RAPORT_D128.md` |
 | 4 | Tydzień, Rok, Stojak, własne ikony, przejścia | do zrobienia | §12 |
 | 5 | Dieta, Suplementacja, Meal Prep, Pielęgnacja, Kalendarz, Bezpieczeństwo, Rekompozycja, Dane, Więcej, Ustawienia | do zrobienia | §13 |
 | Koniec | decyzja o usunięciu stylu „Poprzedni” | tylko za zgodą użytkownika | §14 |
