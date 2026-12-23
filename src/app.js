@@ -166,10 +166,11 @@ const SYNC_TXT = { running: ['refresh-cw', 'Synchronizacja…', 'run'], waiting:
 const hhmmOf = ms => new Date(ms).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
 function syncChip() {
   const el = h('a', { class: 'sync-chip', href: '#/dane', 'aria-label': 'Stan synchronizacji — otwórz Dane' });
+  const show = ([ic, txt, tone]) => { el.className = `sync-chip is-${tone}`; el.title = txt; clear(el).append(icon(ic, { size: 16 }), h('span', {}, txt)); };
   let last = 0;   // odczyt stanu jest asynchroniczny: wygrywa ostatnie odświeżenie
   const paint = async () => {
     const s = ctx.cloudAuto?.state?.() || { phase: 'idle' }, turn = ++last;
-    let ic, txt, tone;
+    let ic = '', txt = '', tone = '';
     // Bez skonfigurowanej chmury fazy „za chwilę” i „w toku” (tuż po zapisie) nie dotyczą tego urządzenia (D-131)
     if (SYNC_TXT[s.phase] && (!ctx.store || await loadConfig(ctx.store).catch(() => null))) [ic, txt, tone] = SYNC_TXT[s.phase];
     else {
@@ -180,13 +181,13 @@ function syncChip() {
       else [ic, txt, tone] = ['cloud-check', s.lastOk || st.lastSync ? `Zsynchronizowano ${hhmmOf(s.lastOk || Date.parse(st.lastSync))}` : 'Zsynchronizowano', 'ok'];
     }
     if (turn !== last) return;
-    el.className = `sync-chip is-${tone}`; el.title = txt;
-    clear(el).append(icon(ic, { size: 16 }), h('span', {}, txt));
+    show(chipNow = [ic, txt, tone]);
   };
+  if (chipNow) show(chipNow);   // nowy ekran od razu z ostatnim stanem — bez pustej plakietki do czasu odczytu z bazy
   paint(); syncPaint = paint;
   return el;
 }
-let syncPaint = null;
+let syncPaint = null, chipNow = /** @type {[string, string, string] | null} */ (null);
 function topbar(id) {
   const mod = byId[id], t = today();
   const z = DAY_ZERO === PLAN_START ? 0 : 1;   // D-121: plan od Dnia zero (dzień 0), dzień 1 = 24.11.2026
