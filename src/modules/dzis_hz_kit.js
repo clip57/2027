@@ -16,7 +16,7 @@ import { hhmmNow, toMin } from '../core/calc/now.js';
 import { doseDone, doseKey } from '../core/calc/checks.js';
 import { careModel, isDone, placeSlotProgress, progress, slotDefs, stepsFor } from '../core/calc/care.js';
 import { sizeText } from '../ui/text.js';
-import { prepStages } from './mealprep.js';
+import { prepStages } from './mealprep_data.js';
 import { lastResult, spec, startRest } from './trening_data.js';
 import { nextSet } from '../core/calc/training.js';
 import { MPW_PLAN } from './mpw.js';
@@ -105,7 +105,7 @@ export const doseList = (c, l, form = false) => h('ul', { class: 'hz-doses', 'da
   return check(c, { key: doseKey(c.date, d), on, ic: 'pill', domain: 'care', aria: `${doseName(d)} ${d.label}, ${d.time}: ${on ? 'przyjęte' : 'do przyjęcia'}`, onclick: () => c.takeDoses([d]) }, on ? 'is-done' : null,
     [h('div', {}, h('b', {}, doseName(d)), f && h('span', {}, nb(f)), d.note && h('i', {}, nb(d.note))), h('strong', {}, nb(d.label))]); }));
 export const timer = (c, key, min, label) => timerChip(key, min, label, c.ctx.flash, { startLabel: `${min} min` });
-export const stepList = (c, card) => h('ol', { class: 'hz-steps', 'data-domain': 'diet' }, card.steps.map((x, i) => check(c, { key: `mp|${x.key}`, on: x.done, letter: String(i + 1), domain: 'diet', aria: `${card.title}, krok ${i + 1}: ${x.done ? 'wykonany' : 'do wykonania'}`, onclick: () => c.toggleStep(card, x) }, x.done ? 'is-done' : null,
+export const stepList = (c, card) => h('ol', { class: 'hz-steps', 'data-domain': 'diet' }, card.steps.map((x, i) => check(c, { key: `mp|${x.key}`, on: x.done, letter: x.list ? undefined : String(i + 1), ic: 'package-check', domain: 'diet', aria: `${card.title}, krok ${i + 1}: ${x.done ? 'wykonany' : 'do wykonania'}`, onclick: () => c.toggleStep(card, x) }, x.done ? 'is-done' : null,
   [h('p', {}, nb(x.text)), x.min && !x.done && c.live && timer(c, `mp|${x.key}`, x.min, card.title)])));
 export const careList = (c, l) => h('ul', { class: 'hz-doses', 'data-domain': 'care' }, l.map(x => check(c, { key: `care|${x.s.id}`, on: x.done, ic: 'sparkles', domain: 'care', aria: `Pielęgnacja, ${x.s.text}: ${x.done ? 'wykonane' : 'do wykonania'}`, onclick: () => c.toggleCare(x) }, x.done ? 'is-done' : null,
   [h('div', {}, h('b', {}, nb(x.s.text)), x.product && h('span', {}, x.product), x.s.warn && h('i', {}, nb(x.s.warn))), x.s.wait > 0 && !x.done && c.live && timer(c, `care|${x.s.id}`, x.s.wait, x.s.text)])));

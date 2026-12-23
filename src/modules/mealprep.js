@@ -4,66 +4,25 @@ import { h, clear, fmt, add, plural } from '../ui/dom.js';
 import { gen, parts, plain, ratio } from '../ui/text.js';
 import { checkInput } from '../ui/check.js';
 import { progressRing, timerChip } from '../ui/components.js';
-import { SRC, plan, catalogById } from '../core/data.js';
+import { SRC, catalogById } from '../core/data.js';
 import { resolveDay, PLAN_START, DIET_START } from '../core/resolver.js';
 import { addDays, dayShort, headDate, longDate, shortDate } from '../core/dates.js';
 import { coverage } from '../core/calc/inventory.js';
 import { icon } from '../ui/icons.js';
 import { swipeRow } from '../ui/gestures.js';
 import { sfx } from '../ui/signal.js';
+import { isHoryzont } from '../ui/prefs.js';
+import { renderPrepFocusHz, renderPrepHz } from './mealprep_hz.js';
+import { CARD_IC, cardProds, dietLabel, EVE, ORDER, prepKey, prepKeyText, resolveText, timerMin } from './mealprep_data.js';
 import { focusTop, focusScale, focusTimer, focusKeys } from '../ui/focus.js';
 
-// {produkt} -> gramatura z planu diety na dany dzień; brak pozycji w planie = jawna informacja
-export function resolveText(text, phase, variant, pack) {
-  const p = plan(variant, phase);
-  return text.replace(/\{(\w+):?(\d+)?\}/g, (m, key, idx) => {
-    if (key === 'private') {
-      const sec = pack?.sections?.find(s => s.id === 'mp-why');
-      const block = sec?.blocks?.find(b => b.marker === Number(idx));
-      return block ? block.text : '[fragment w pakiecie prywatnym — zaimportuj go w module Dane]';
-    }
-    for (const meal of p.meals) for (const it of meal.items) if (it.prod === key && it.use) {
-      const unit = it.use.unit === 'szt.' ? ' szt.' : ` ${it.use.unit}`;
-      return `${fmt(it.use.qty, 2)}${unit}`;
-    }
-    return `(brak w planie: ${catalogById[key]?.name || key})`;
-  });
-}
 
-// Produkty katalogu użyte w karcie (znaczniki {produkt} w krokach i notatkach)
-const cardProds = c => [...new Set([...JSON.stringify(c.blocks).matchAll(/\{(\w+)\}/g)].map(m => m[1]).filter(k => catalogById[k]))];
-
-// Klucz kroku karty w zdarzeniu `prep.step` (Etap 4): numer bloku karty × 100 + numer kroku w bloku — bez zmian dla bloków 0–1 (wszystkie dotychczasowe
-// karty i zapisane odhaczenia). R3 (audyt 23.10.2026): dalsze bloki kroków (od trzeciego) zapisują się jako karta `<id>.b<numer bloku>` z numerem kroku,
-// więc `idx` jest zawsze < 200 — mieści się w walidacji każdej wersji aplikacji (`PREP_IDX_LIMIT`) i zapis z pliku lub chmury nie trafia
-// na starszym urządzeniu do kwarantanny. Test w mealprep.test.mjs: klucze wszystkich kart planu unikalne i zgodne z walidacją.
-export const prepKey = (card, block, item) => (block < 2 ? { card, idx: block * 100 + item } : { card: `${card}.b${block}`, idx: item });
-const prepKeyText = (date, k) => `${date}|${k.card}|${k.idx}`;
-const timerMin = text => { const m = text.match(/(\d+)(?:–(\d+))?\s*min/); return m ? Number(m[2] || m[1]) : null; };
-
-// Minutnik kroku (D5): wspólny komponent `timerChip` (components.js) — odliczanie globalne z sygnałem także po zmianie widoku
-
-// Fazy w kolejności dnia: „Wieczór poprzedniego dnia” (karty 21:45–21:55) wykonuje się wieczorem tego dnia na jutro,
-// więc jest po „Wieczorze”, a jej ilości pochodzą z planu jutra (B1: na granicy faz, np. 11.11 → 12.11 — Faza 0 → Faza 1, płatki 85 g).
-// Identyfikatory sekcji (`mp-ph-<nr>`) = numer fazy w MEAL_PREP.
-const EVE = 0;
-const ORDER = [...SRC.mealprep.phases.keys()].filter(i => i !== EVE && SRC.mealprep.phases[i].cards.some(Boolean))
-  .concat(EVE, [...SRC.mealprep.phases.keys()].filter(i => i !== EVE && !SRC.mealprep.phases[i].cards.some(Boolean)));
-// D-124: ikona karty z zestawu Lucide wg identyfikatora (emoji w `mealprep.json` bez zmian — tylko sposób wyświetlania)
-const CARD_IC = { k1: 'leaf', k2: 'moon', k3: 'zap', k4: 'soup', k5: 'wheat', k6: 'cup-soda', k7: 'coffee', k8: 'leafy-green', k9: 'drumstick', k10: 'cooking-pot', k11: 'salad' };
-/** Etapy dnia z krokami i gramaturą (D-126, „Dziś”): te same klucze odhaczeń, ilości i kolejność co w module. `phase` 0 — wieczór na jutro. */
-export function prepStages(date, done = {}, pack = null) {
-  const r = resolveDay(date), rt = resolveDay(addDays(date, 1)), byId = Object.fromEntries(SRC.mealprep.cards.map(c => [c.id, c]));
-  const order = r.noDiet ? (rt.noDiet ? [] : [EVE]) : ORDER;
-  return order.map(pi => { const d = pi === EVE ? rt : r;
-    return { phase: pi, title: SRC.mealprep.phases[pi].title, cards: SRC.mealprep.phases[pi].cards.map(id => byId[id]).filter(Boolean).map(c => ({ id: c.id, title: c.title.replace(/^\d+ · /, ''), time: c.time,
-      steps: c.blocks.flatMap((b, bi) => (b.items || []).map((it, i) => { const pk = prepKey(c.id, bi, i), key = prepKeyText(date, pk); return { pk, key, done: !!done[key], text: plain(resolveText(it, d.phase ?? 0, d.dietVariant, pack)), min: timerMin(it) }; })) })) }; });
-}
-const dietLabel = v => (v === 'T' ? 'dzień treningowy' : 'dzień nietreningowy');
+export { prepKey, prepStages, resolveText } from './mealprep_data.js';
 
 let prepPos = null;   // D-114: bieżący krok trybu gotowania { date, key }
 /** @param {HTMLElement} root @param {import('../core/types').Ctx} ctx */
 export function renderMealPrep(root, ctx) {
+  if (isHoryzont()) return ctx.params.get('v') === 'fokus' ? renderPrepFocusHz(root, ctx) : renderPrepHz(root, ctx);
   const { store, today } = ctx;
   const q = ctx.params?.get('d');
   const date = q && q >= PLAN_START ? q : today;   // dzień wykonywania kroków (odhaczenia zapisane pod tą datą)

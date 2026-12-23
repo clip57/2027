@@ -8,9 +8,12 @@ import { segRing } from '../ui/rings.js';
 import { segmented } from '../ui/components.js';
 import { icon } from '../ui/icons.js';
 import { scheduleFor, supplementOverview } from '../core/calc/supplements.js';
-import { addDays, headDate, listDate, longDate, weekday, shortDate, range } from '../core/dates.js';
-import { stockAt, forecast, statusInfo, runway, nextShopping } from '../core/calc/inventory.js';
+import { addDays, headDate, listDate, longDate, weekday, shortDate } from '../core/dates.js';
+import { nextShopping } from '../core/calc/inventory.js';
 import { catalogById, SRC } from '../core/data.js';
+import { regularityData, suppStocks } from './suplementy_data.js';
+import { renderSuplementyHz } from './suplementy_hz.js';
+import { isHoryzont } from '../ui/prefs.js';
 import { doseKey, doseDone, settingEvents } from '../core/calc/checks.js';
 import { dayPlan, inPlan, PLAN_START, PLAN_END, DAY_ZERO } from '../core/resolver.js';
 
@@ -20,6 +23,7 @@ const dmy = d => `${shortDate(d)}.${d.slice(0, 4)}`;
 
 /** @param {HTMLElement} root @param {import('../core/types').Ctx} ctx */
 export function renderSuplementy(root, ctx) {
+  if (isHoryzont()) return renderSuplementyHz(root, ctx);
   const date = ctx.params.get('d') || ctx.today;
   // Dieta NT (czwartek i wyjątki dat — D-087): uwaga o kreatynie bez banana
   const nt = dayPlan(date).diet === 'NT';
@@ -41,16 +45,7 @@ export function renderSuplementy(root, ctx) {
   // Zapas preparatów (ten sam dziennik co moduł Zapasy): stan, prognoza, status v31 (suplementy: < 10 / < 20 dni)
   const store = ctx.store, inv = store?.state?.inv;
   const shop = nextShopping(ctx.today, now.getHours(), now.getMinutes());
-  const stockOf = s => {
-    if (!inv || !s.tracked || !catalogById[s.id]) return null;
-    const st = stockAt(inv, s.id, ctx.today);
-    if (st == null) return { st: null };
-    const fc = forecast(s.id, st, ctx.today);
-    return { st, fc, info: statusInfo(catalogById[s.id], st, fc), rw: runway(catalogById[s.id], fc, shop.inDays) };
-  };
-  const stocks = Object.fromEntries(overview.map(s => [s.id, stockOf(s)]));
-  const low = overview.filter(s => s.active && ['CRITICAL', 'WARNING'].includes(stocks[s.id]?.info?.code))
-    .sort((a, b) => (stocks[a.id].fc?.days ?? 0) - (stocks[b.id].fc?.days ?? 0));
+  const { stocks, low } = suppStocks(inv, overview, ctx.today, shop);
   const buy = async s => {
     const it = catalogById[s.id];
     try { await store.record('inv.move', { prod: s.id, qty: it.packSize || 1, date: ctx.today, kind: 'purchase' });
@@ -204,16 +199,9 @@ export function suppGlyph(id) {
 // D-119: regularność z 28 dni — preparat × dzień, z zapisanych odhaczeń (`supp.dose:*`). Okno zaczyna się od pierwszego dnia z odhaczeniem
 // (dni sprzed używania odhaczania nie są „pominięte”). Bez odhaczeń — tylko informacja, bez pustego wykresu.
 function regularity(ctx, settings) {
-  const first = Object.keys(settings).filter(k => k.startsWith('supp.dose:') && settings[k] === true).map(k => k.slice(10, 20)).sort()[0];
   const sec = (...b) => h('section', { class: 'sp-reg', 'aria-labelledby': 'sp-reg-h' }, h('h2', { id: 'sp-reg-h' }, icon('calendar-range', { size: 18 }), 'Regularność'), ...b);
-  if (!first || first > ctx.today) return sec(h('p', { class: 'muted' }, 'Pojawi się po pierwszych odhaczeniach dawek — mapa ostatnich 28 dni z tego, co zapiszesz.'));
-  const start = [first, addDays(ctx.today, -27), PLAN_START].sort().at(-1);
-  const days = [...range(start, ctx.today)].filter(d => inPlan(d));
-  const rows = new Map(); let due = 0, got = 0;
-  days.forEach((d, i) => { for (const dose of scheduleFor(d).flatMap(g => g.doses)) {
-    const r = rows.get(dose.supp) || rows.set(dose.supp, { id: dose.supp, name: dose.name, cells: new Map() }).get(dose.supp);
-    const c = r.cells.get(i) || { n: 0, k: 0 }; c.n++; if (doseDone(settings, d, dose)) c.k++; r.cells.set(i, c);
-    if (d < ctx.today) { due++; if (doseDone(settings, d, dose)) got++; } } });
+  if (!regularityData(settings, ctx.today)) return sec(h('p', { class: 'muted' }, 'Pojawi się po pierwszych odhaczeniach dawek — mapa ostatnich 28 dni z tego, co zapiszesz.'));
+  const { start, days, rows, due, got } = regularityData(settings, ctx.today);
   const W = days.length, cell = 9, gap = 2, list = [...rows.values()];
   const rowSvg = r => {
     const svg = document.createElementNS(SVG_NS, 'svg');

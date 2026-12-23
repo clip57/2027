@@ -15,6 +15,9 @@ MODS = {
   'trening': (['trening', 'trening?v=stat', 'trening?v=stat&r=28&ex=Reverse+crunch', 'trening?v=historia', 'trening?v=fokus', 'trening?d=2027-01-13', 'trening?d=2027-01-14', 'trening?d=2027-01-17', 'trening?d=2026-11-23', 'trening?d=2027-01-14&v=fokus'],
     [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 3, 28, 12, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 20, 0)]),
   'zapasy': (['zapasy', 'zapasy?s=shop&sort=urgent', 'zapasy?q=ma&c=Lunch', 'zapasy?q=qqq', 'zapasy?a=zakupy'], [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 12, 31, 20, 0), (2028, 1, 3, 9, 0)]),
+  'mealprep': (['mealprep', 'mealprep?d=2027-01-13', 'mealprep?v=fokus', 'mealprep?d=2026-11-23', 'mealprep?d=2026-11-23&v=fokus'], [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 20, 0), (2028, 1, 3, 9, 0)]),
+  'dieta': (['dieta', 'dieta?d=2027-01-14', 'dieta?f=0&w=NT', 'dieta?d=2026-11-23'], [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 5, 13, 19, 0), (2028, 1, 3, 9, 0)]),
+  'suplementy': (['suplementy', 'suplementy?d=2027-01-14', 'suplementy?d=2027-01-10', 'suplementy?d=2026-11-23'], [(2026, 11, 23, 9, 0), (2026, 12, 24, 23, 0), (2027, 5, 13, 19, 0), (2028, 1, 3, 9, 0)]),
 }
 HIDE = '.tabs, .lv, .toast, .appbar, .more-bar { display: none !important; } .hz-view .is-side { max-height: none !important; }'
 async def start(pw, w, theme, big=False):

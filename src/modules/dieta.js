@@ -8,6 +8,8 @@ import { icon } from '../ui/icons.js';
 import { dietSummary, phaseDiff, mealTimes, nextMeal } from '../core/calc/diet.js';
 import { stockAt, forecast, statusInfo } from '../core/calc/inventory.js';
 import { resolveDay, phaseFor, TRAIN_START, PLAN_START, PLAN_END } from '../core/resolver.js';
+import { renderDietaHz } from './dieta_hz.js';
+import { isHoryzont } from '../ui/prefs.js';
 import { catalogById, SRC } from '../core/data.js';
 import { headDate, listDate, longDate, shortDate } from '../core/dates.js';
 
@@ -33,6 +35,7 @@ function macroBar(t) {
 
 /** @param {HTMLElement} root @param {import('../core/types').Ctx} ctx */
 export function renderDieta(root, ctx) {
+  if (isHoryzont()) return renderDietaHz(root, ctx);
   const dayNow = resolveDay(ctx.today);
   // D1: `?d=` — jadłospis obowiązujący w wybranym dniu (faza z `phaseFor`, wariant z kalendarza planu przez `resolveDay`)
   const dRaw = ctx.params.get('d');
