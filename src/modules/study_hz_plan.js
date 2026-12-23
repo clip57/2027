@@ -1,8 +1,7 @@
 // D-128 („Horyzont”, etap 3): Nauka — Harmonogram (tygodnie z filtrami) i Kalendarz (miesiące z niebem dnia o 17:00).
 import { h, add, clear, fmt } from '../ui/dom.js';
-import { icon } from '../ui/icons.js';
 import { region } from '../ui/patch.js';
-import { btn, link } from '../ui/hz.js';
+import { btn, choose, finder, link } from '../ui/hz.js';
 import { skyColors, sunAlt } from '../ui/sky.js';
 import { addDays, dayName, longDate, shortDate, weekday } from '../core/dates.js';
 import { modeText } from '../core/calc/block-read.js';
@@ -12,10 +11,6 @@ import { blocksText, loadText, minutesOf, mute, ofBlocks, pagesOf, pagesText } f
 const MONTHS = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
 export const monthName = ym => MONTHS[Number(ym.slice(5)) - 1];
 
-/** Pole wyboru z podpisem nad polem. @param {string} label @param {[string, string][]} opts @param {string} value @param {(v: string) => void} on */
-export const choose = (label, opts, value, on) => h('label', { class: 'hz-fl' }, h('span', {}, label), h('select', { onchange: e => on(e.target.value) }, opts.map(([k, t]) => h('option', { value: k, selected: k === value }, t))));
-/** Pole szukania z ikoną; wynik po każdej literze. */
-export const finder = (label, hint, value, on) => h('label', { class: 'hz-find' }, icon('search', { size: 20 }), h('input', { type: 'search', 'aria-label': label, placeholder: hint, value: value || '', oninput: e => on(e.target.value) }));
 
 const seen = {};   // ile tygodni pokazano i czy rozwinięto minione — pamięć modułu, osobno dla każdego planu
 export function schedule(box, s) {

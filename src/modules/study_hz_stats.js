@@ -1,7 +1,7 @@
 // D-128 („Horyzont”, etap 3): Nauka — dziennik błędów i zakładka Plan (postęp na tle planu, tempo, etapy, arkusze, źródła, obszary, kategorie, tryby).
 import { h, add, clear, fmt } from '../ui/dom.js';
 import { region } from '../ui/patch.js';
-import { btn, facts, nb } from '../ui/hz.js';
+import { btn, choose, facts, finder, nb } from '../ui/hz.js';
 import { scene } from '../ui/hz-head.js';
 import { barRow, hill, legend, probe } from '../ui/hz-chart.js';
 import { diffDays, shortDate } from '../core/dates.js';
@@ -9,7 +9,6 @@ import { modeText, rangeCount } from '../core/calc/block-read.js';
 import { KINDS, errorEntries, errorPut, exportErrors, importErrors, progressSeries } from './study_data.js';
 import { n, read } from './dzis_hz_kit.js';
 import { blocksText, dateText, minutesOf, mute, pagesText } from './study_hz_kit.js';
-import { choose, finder } from './study_hz_plan.js';
 
 // ---- Dziennik błędów
 const field = (label, el) => h('label', { class: 'hz-fl' }, h('span', {}, label), el);

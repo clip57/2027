@@ -55,6 +55,11 @@ export function row(o) {
 }
 export const openRows = new Set();
 
+/** Pole wyboru z podpisem nad polem. @param {string} label @param {[string, string][]} opts @param {string} value @param {(v: string) => void} on */
+export const choose = (label, opts, value, on) => h('label', { class: 'hz-fl' }, h('span', {}, label), h('select', { onchange: e => on(e.target.value) }, opts.map(([k, t]) => h('option', { value: k, selected: k === value }, t))));
+/** Pole szukania z ikoną; wynik po każdej literze. */
+export const finder = (label, hint, value, on) => h('label', { class: 'hz-find' }, icon('search', { size: 20 }), h('input', { type: 'search', 'aria-label': label, placeholder: hint, value: value || '', oninput: e => on(e.target.value) }));
+
 /** Skale czasu „Horyzontu”: ta sama linia w czterech przybliżeniach. `cur` — wybrana skala, `date` — oglądany dzień. */
 export function scales(cur, date) {
   const now = today(), l = [['now', 'Teraz', '#/dzis'], ['day', 'Dzień', date === now ? '#/dzis?s=dzien' : `#/dzis?d=${date}`], ['week', 'Tydzień', `#/dzis?v=tydzien&d=${date}`], ['month', 'Miesiąc', `#/kalendarz?m=${date.slice(0, 7)}`]];

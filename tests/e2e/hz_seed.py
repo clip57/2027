@@ -7,7 +7,9 @@ WD = {1: 'pon', 2: 'wt', 3: 'sr', 5: 'pt', 6: 'sob'}; FREE = ('2026-12-12', '202
 data = lambda f: json.loads((ROOT / f'src/data/{f}.json').read_text())
 phase = lambda day: '0' if day < '2026-12-07' else '1' if day < '2027-01-11' else '2'
 
-def events(day, time, study=True, train=True, sets=5):
+DAYS = [0, 1, 2, 3, 3, 5, 6, 8, 9, 11, 12, 14, 17, 21, 26, 34]   # na ile dni wystarcza kolejna pozycja katalogu
+
+def events(day, time, study=True, train=True, sets=5, stock=False):
     """Zdarzenia sprzed chwili (day, time): bloki nauki poza kilkoma, treningi od 24.11, w dniu `day` pierwsze `sets` serii."""
     out = []; n = 0
     def ev(t, d, at):
@@ -29,6 +31,8 @@ def events(day, time, study=True, train=True, sets=5):
             if at < day: ev('train.session', {'date': at, 'start': None, 'end': None, 'minutes': 58 + d.day * 7 % 25}, at)
             if at < day and k == 'sr': ev('train.detail', {'date': at, 'bike': {'hr_avg': 128}}, at)
         d += dt.timedelta(days=1)
+    for i, p in enumerate(data('catalog')['items'] if stock else ()):
+        if p.get('tracked') is not False: ev('inv.count', {'prod': p['id'], 'qty': round((p.get('daily_v31') or 1) * DAYS[i % len(DAYS)], 1), 'date': day}, day)
     return out
 
 async def seed(pg, day, time, **k):

@@ -14,10 +14,11 @@ MORE = "document.querySelectorAll('main .hz-more > button[aria-expanded=\"false\
 MODS = {
   'trening': (['trening', 'trening?v=stat', 'trening?v=stat&r=28&ex=Reverse+crunch', 'trening?v=historia', 'trening?v=fokus', 'trening?d=2027-01-13', 'trening?d=2027-01-14', 'trening?d=2027-01-17', 'trening?d=2026-11-23', 'trening?d=2027-01-14&v=fokus'],
     [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 3, 28, 12, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 20, 0)]),
+  'zapasy': (['zapasy', 'zapasy?s=shop&sort=urgent', 'zapasy?q=ma&c=Lunch', 'zapasy?q=qqq', 'zapasy?a=zakupy'], [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 12, 31, 20, 0), (2028, 1, 3, 9, 0)]),
 }
 HIDE = '.tabs, .lv, .toast, .appbar, .more-bar { display: none !important; } .hz-view .is-side { max-height: none !important; }'
 async def start(pw, w, theme, big=False):
-    b, pg, errs = await boot(pw, w, theme, at(*D)); await seed(pg, DAY, TIME)
+    b, pg, errs = await boot(pw, w, theme, at(*D)); await seed(pg, DAY, TIME, stock=True)
     if big: await pg.add_init_script("addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '125%'; })")
     return b, pg, errs
 async def show(pg, r): await pg.goto(URL + '#/' + r); await pg.wait_for_selector('.hz-scene'); await pg.evaluate(MORE); await pg.wait_for_timeout(170)
@@ -49,7 +50,7 @@ async def run_kontrast(pw, mods, w, theme):
     for r in (r for m in mods for r in MODS[m][0]): await show(pg, r); n += await contrast(pg, r, bad, HIDE)
     await b.close(); seen = {}
     for x in bad: seen.setdefault(x.split('[')[-1], []).append(x)
-    for v in list(seen.values())[:30]: print('   ', v[0], f'(×{len(v)})' if len(v) > 1 else '')
+    for v in list(seen.values())[:30]: print('   ', v[0], f'(×{len(v)}: {[x[:70] for x in v[1:9]]})' if len(v) > 1 else '')
     ok(not bad, f"Ekrany {'+'.join(mods)} {w} px {theme}: kontrast {n} wierszy tekstu z pikseli — poniżej progu: {len(bad)}"); ok(not errs, f"Ekrany {'+'.join(mods)} {w} px {theme}: brak błędów w konsoli ({errs[:2]})")
 
 PARTS = {'rozmiary': lambda pw, m: [run_rozmiary(pw, m, (320, 375, 390)), run_rozmiary(pw, m, (768, 1000, 1280, 1440, 1920)), run_rozmiary(pw, m, (375, 1280), True)], 'jezyk': lambda pw, m: [run_jezyk(pw, m)],
