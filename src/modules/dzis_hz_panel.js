@@ -1,7 +1,7 @@
 // D-126 („Horyzont”): panel „Teraz” — pole światła dziedziny, w której trwa punkt dnia. Każdy rodzaj punktu ma własne odczyty:
 // nauka (źródło, strony, zadania), trening (seria, ciężar, parametry), posiłek (skład), przygotowanie (kroki), studia, pisanie, praca, sen.
 import { h, fmt, numberOf } from '../ui/dom.js';
-import { btn, link, more, nb, roundBtn, roundLink } from '../ui/hz.js';
+import { btn, link, more, nb, numWidth, roundBtn, roundLink } from '../ui/hz.js';
 import { cells, dials, spectrum } from '../ui/gauges.js';
 import { hm } from '../ui/skyline.js';
 import { SRC } from '../core/data.js';
@@ -11,7 +11,8 @@ import { dayPoints } from '../core/calc/day-points.js';
 import { minLabel, toMin } from '../core/calc/now.js';
 import { nextSet } from '../core/calc/training.js';
 import { nextShopping, shoppingList, allItems } from '../core/calc/inventory.js';
-import { spec, techniqueDialog } from './trening.js';
+import { spec } from './trening_data.js';
+import { techniqueDialog } from './trening_parts.js';
 import { blocksText, careList, careTitle, doseList, ingredients, isTimed, lastText, macros, n, planOf, sizeOf, timer, total } from './dzis_hz_kit.js';
 import { details, mainTask, modeText, reading } from './dzis_hz_read.js';
 import { warmupList } from './dzis_hz_rows.js';
@@ -99,7 +100,7 @@ function training(c, p, lists, then) {
   if (draft?.key !== key) draft = { key };
   const own = f => (f in draft ? draft[f] : S[set - 1][f] ?? S[set - 2]?.[f] ?? same?.[f] ?? null), goal = (String(q.reps).match(/\d+/g) || []).map(Number), body = S.every(x => x.kg == null) && !!last && last.sets.every(x => x.kg == null);
   const field = (f, name, unit, step, first) => {
-    const show = () => { const v = own(f); input.value = v == null ? '' : fmt(v, 2); input.style.width = `${Math.max(.62, input.value.length * .64)}em`; };
+    const show = () => { const v = own(f); input.value = v == null ? '' : fmt(v, 2); input.style.width = numWidth(input.value); };
     const input = h('input', { class: 'hz-num-in', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '–', 'aria-label': `${e.name}, seria ${set}: ${name}`, onfocus: ev => ev.target.select(), onchange: () => { const x = numberOf(input); if (Number.isNaN(x)) c.ctx.flash('Nie odczytano liczby — wpisz ją jeszcze raz (np. 62,5).'); else draft[f] = x == null ? null : f === 'reps' ? Math.round(x) : x; show(); } });
     const move = d => { const v = own(f); draft[f] = v == null ? first : Math.max(0, Math.round((v + d * step) * 100) / 100); show(); }; show();
     return h('div', { class: 'hz-num' }, h('p', { class: 'hz-num-v' }, input, h('span', {}, unit)), roundBtn('minus', `${name}: mniej`, () => move(-1)), roundBtn('plus', `${name}: więcej`, () => move(1)));

@@ -1,8 +1,8 @@
 """D-127: styl aplikacji w zestawach testów. Aplikacja startuje w „Horyzoncie”; zestawy pisane dla wcześniejszego układu wybierają styl jawnie.
 LOOK=instrument (domyślnie tutaj) — „Poprzedni”, ustawiany raz na kartę (wybór przyciskiem w teście zostaje po przeładowaniu);
 LOOK=horyzont — „Horyzont” na wszystkich ekranach;
-LOOK=moduly — moduły w „Horyzoncie”, a „Dziś” (D-126) i Nauka (D-128) — przebudowane w „Horyzoncie” — w poprzednim układzie (zmiana przy każdej zmianie trasy): komplet kontroli modułów w stylu domyślnym.
-„Dziś” i dolny pasek w „Horyzoncie” sprawdza horyzont_dzis.py, Naukę — horyzont_moduly.py."""
+LOOK=moduly — moduły w „Horyzoncie”, a „Dziś” (D-126), Nauka (D-128) i Trening (D-129) — przebudowane w „Horyzoncie” — w poprzednim układzie (zmiana przy każdej zmianie trasy): komplet kontroli modułów w stylu domyślnym.
+„Dziś” i dolny pasek w „Horyzoncie” sprawdza horyzont_dzis.py, Naukę — horyzont_moduly.py, dalsze moduły — horyzont_trening.py itd. oraz horyzont_ekrany.py."""
 import os
 from playwright.async_api import Browser
 
@@ -11,7 +11,7 @@ assert LOOK in ('instrument', 'horyzont', 'moduly'), f'LOOK={LOOK}'
 HZ = LOOK != 'instrument'          # moduły w „Horyzoncie”
 _RAZ = f"try {{ if (!sessionStorage.getItem('t.look')) {{ sessionStorage.setItem('t.look', '1'); if (!localStorage.getItem('p2027.look')) localStorage.setItem('p2027.look', '{LOOK}'); }} }} catch (e) {{}}"
 # Zapis tylko przy zmianie stylu (ostatni w sessionStorage): w pliku file:// odczyt localStorage na samym początku przeładowanej strony bywa pusty
-_TRASA = """(() => { const ust = () => { try { const hz = !/^(#\\/?)?(dzis|cfa|mpw|$)/.test(location.hash), w = hz ? 'horyzont' : 'instrument';
+_TRASA = """(() => { const ust = () => { try { const hz = !/^(#\\/?)?(dzis|cfa|mpw|trening|$)/.test(location.hash), w = hz ? 'horyzont' : 'instrument';
   if (sessionStorage.getItem('t.look') !== w) { sessionStorage.setItem('t.look', w); localStorage.setItem('p2027.look', w); }
   const r = document.documentElement; if (r) { if (hz) r.setAttribute('data-look', 'horyzont'); else r.removeAttribute('data-look'); } } catch (e) {} };
   ust(); addEventListener('hashchange', ust, true); addEventListener('popstate', ust, true); })()"""

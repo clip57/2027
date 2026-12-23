@@ -17,7 +17,7 @@ import { doseDone, doseKey } from '../core/calc/checks.js';
 import { careModel, isDone, placeSlotProgress, progress, slotDefs, stepsFor } from '../core/calc/care.js';
 import { sizeText } from '../ui/text.js';
 import { prepStages } from './mealprep.js';
-import { lastResult, spec, startRest } from './trening.js';
+import { lastResult, spec, startRest } from './trening_data.js';
 import { nextSet } from '../core/calc/training.js';
 import { MPW_PLAN } from './mpw.js';
 import { CFA_PLAN } from './cfa.js';

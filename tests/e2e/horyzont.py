@@ -61,7 +61,7 @@ async def boot(pw, w, theme, clock, look='horyzont', data=True, engine='chromium
     ctx = await b.new_context(viewport={'width': w, 'height': 844}, is_mobile=mob, has_touch=mob, color_scheme=theme, timezone_id='Europe/Warsaw', locale='pl-PL', reduced_motion='reduce')
     await ctx.clock.install(time=clock)
     if look: await ctx.add_init_script(f"if (!sessionStorage.t) {{ sessionStorage.t = 1; localStorage.setItem('p2027.theme', '{theme}'); localStorage.setItem('p2027.look', '{look}'); }}")
-    pg = await ctx.new_page(); errs = []
+    pg = await ctx.new_page(); errs = []; pg.set_default_timeout(15000)
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     await pg.goto(URL + '#/dane'); await pg.wait_for_selector('text=Stan zapisu')
     if data:

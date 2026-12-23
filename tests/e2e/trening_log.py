@@ -67,9 +67,9 @@ async def main():
             await pg.get_by_role('button', name='Grzbiet').click(); await fill(pg, 'Basen: Tętno średnie, bpm', ''); await pg.wait_for_timeout(150)
             ok(await pg.get_by_role('button', name='Grzbiet').get_attribute('aria-pressed') == 'false' and await pg.get_by_label('Basen: Tętno średnie, bpm', exact=True).input_value() == '', f'{tag} cofnięcie wpisów działa')
             # --- Historia pokazuje podsumowanie wpisów
-            await pg.goto(URL + '#/trening?v=historia'); await pg.wait_for_selector('.hist-item', timeout=10000)
-            hist = ' '.join((await pg.inner_text('main')).split())
-            ok('Basen 1500 m · 45 min · RPE 3,5 · 3:00 /100 m' in hist and 'Sauna 1 runda · 90°C' in hist, f'{tag} Historia: podsumowanie wpisów dnia')
+            await pg.goto(URL + '#/trening?v=historia'); await pg.wait_for_selector('.hist-item, .hz-hs', timeout=10000)
+            hist = ' '.join((await pg.inner_text('main')).split()).replace(' · ', ', ')   # „Horyzont” rozdziela przecinkami (D-129)
+            ok('Basen 1500 m, 45 min, RPE 3,5, 3:00 /100 m' in hist and 'Sauna 1 runda, 90°C' in hist, f'{tag} Historia: podsumowanie wpisów dnia')
             # --- dostępność z otwartymi sekcjami
             await pg.goto(URL + '#/trening?d=2026-11-29'); await pg.wait_for_selector('.tlog')
             v = await axe(pg); ok(not v, f'{tag} niedziela (dziennik): dostępność {v[:2]}')

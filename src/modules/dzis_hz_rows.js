@@ -7,7 +7,7 @@ import { skyRange } from '../ui/sky.js';
 import { SRC } from '../core/data.js';
 import { dayShort, shortDate } from '../core/dates.js';
 import { minLabel } from '../core/calc/now.js';
-import { spec } from './trening.js';
+import { spec } from './trening_data.js';
 import { amount, careList, careTitle, dosesText, doseList, ingredients, lastText, macros, n, planOf, sizeOf, stepList } from './dzis_hz_kit.js';
 import { details, modeText, reading, readingShort } from './dzis_hz_read.js';
 

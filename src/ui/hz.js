@@ -27,6 +27,8 @@ export const link = (label, href, { ic = null, cls = '', ...rest } = {}) => h('a
 export const roundBtn = (ic, label, onclick, cls = '', rest = {}) => h('button', { type: 'button', class: `hz-round ${cls}`.trim(), 'aria-label': label, title: label, onclick, ...rest }, icon(ic, { size: 22 }));
 export const roundLink = (ic, label, href, cls = '') => h('a', { class: `hz-round ${cls}`.trim(), href, 'aria-label': label, title: label }, icon(ic, { size: 22 }));
 
+/** Szerokość pola z dużą liczbą (em): cyfry są równe, przecinek węższy. */
+export const numWidth = v => { const t = String(v || '–'), c = (t.match(/[,.]/g) || []).length; return `${(Math.max(1, t.length - c) * .66 + c * .3 + .06).toFixed(2)}em`; };
 /** Kafel odhaczenia 44 px (wspólny checkBtn): litera bloku albo ikona, po odhaczeniu znacznik.
  * @param {{ key:string, on:boolean, letter?:string, ic?:string, domain:string, aria:string, onclick:() => void, now?:boolean, late?:boolean, disabled?:boolean }} o */
 export const tile = ({ key, on, letter, ic, domain, aria, onclick, now = false, late = false, disabled = false }) => { const b = checkBtn({ key, on, aria, onclick, disabled, label: letter ?? icon(ic || 'check', { size: 22 }), cls: `hz-tile${now ? ' is-now' : ''}${late ? ' is-late' : ''}` }); b.dataset.domain = domain; return b; };
