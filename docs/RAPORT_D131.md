@@ -20,6 +20,7 @@ Po tej części **każdy ekran ma układ „Horyzontu”**. Styl „Poprzedni”
 - Daty w diagnostyce i w podglądzie importu w polskim zapisie zamiast rrrr-mm-dd (oba style).
 - Pole „Powtórz hasło szyfrowania” na drugim urządzeniu pozostaje ukryte (błąd nowego arkusza znaleziony w teście chmury, przed publikacją).
 - „Czas treningu” bez tła termometru: dwa ekrany miały tę samą nazwę klasy. Nowy test wykrywa takie kolizje na wszystkich ekranach.
+- „Więcej działań” w Zapasach nie zamyka się po zapisie stanu.
 - Plakietka synchronizacji po zmianie ekranu od razu pokazuje ostatni stan, bez chwili pustego pola (oba style).
 
 ## 3. Pliki
