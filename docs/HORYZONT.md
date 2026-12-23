@@ -66,15 +66,15 @@ Stan na 22.12.2026. Po każdym etapie zaktualizuj §2, §5 i właściwy rozdzia�
 | 1 | tokeny, krój „Horyzont Sans”, niebo, przełącznik stylu | opublikowane 22.12.2026 | `RAPORT_D125.md` |
 | 2 | „Dziś” jako linia czasu, dolny pasek z kapsułą | opublikowane 22.12.2026 | `RAPORT_D126.md` |
 | 2a | „Horyzont” stylem domyślnym, testy modułów w tym stylu, ten dokument | D-127 | `RAPORT_D127.md` |
-| 3 | Nauka, Trening, Zapasy, tryb skupienia | Nauka opublikowana 23.12.2026 (D-128); Trening, Zapasy, skupienie treningu i gotowania zrobione 23.12.2026 (D-129), czekają na publikację | `RAPORT_D128.md`, `RAPORT_D129.md` |
-| 4 | Tydzień, Rok, Stojak, własne ikony, przejścia | zrobione 23.12.2026 (D-130), czeka na publikację | `RAPORT_D130.md` |
-| 5 | Dieta, Suplementacja, Meal Prep (D-129), Pielęgnacja, Kalendarz, Bezpieczeństwo, Rekompozycja, Dane, Więcej, Ustawienia (D-131) | zrobione 23.12.2026, czeka na publikację | `RAPORT_D129.md`, `RAPORT_D131.md` |
+| 3 | Nauka, Trening, Zapasy, tryb skupienia | Nauka opublikowana 23.12.2026 (D-128); Trening, Zapasy, skupienie treningu i gotowania opublikowane 23.12.2026 (D-129) | `RAPORT_D128.md`, `RAPORT_D129.md` |
+| 4 | Tydzień, Rok, Stojak, własne ikony, przejścia | opublikowane 23.12.2026 (D-130) | `RAPORT_D130.md` |
+| 5 | Dieta, Suplementacja, Meal Prep (D-129), Pielęgnacja, Kalendarz, Bezpieczeństwo, Rekompozycja, Dane, Więcej, Ustawienia (D-131) | opublikowane 23.12.2026 | `RAPORT_D129.md`, `RAPORT_D131.md` |
 | Koniec | decyzja o usunięciu stylu „Poprzedni” | tylko za zgodą użytkownika | §14 |
 
 **Jak to dziś wygląda dla użytkownika:** w stylu „Horyzont” każdy ekran ma nowy układ. Opisy etapów w §7–§13 zostają jako uzasadnienie i lista funkcji, których nie wolno zgubić.
 
 
-**Etapy 3–5 są zrobione** (23.12.2026). Następny krok: publikacja po słowie „Publikuj”, potem decyzja z §14.
+**Etapy 3–5 są opublikowane** (23.12.2026). Następny krok: decyzja użytkownika z §14.
 
 **Okres bez zmian układu:** od 20.02 do 20.03.2027 (ostatnie cztery tygodnie przed egzaminem MPW, 20.03.2027 11:00). W tym czasie tylko poprawki błędów. Etapy
 3–5 trzeba więc opublikować przed 20.02 albo odłożyć na po 20.03.

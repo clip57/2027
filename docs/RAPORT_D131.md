@@ -21,6 +21,7 @@ Po tej części **każdy ekran ma układ „Horyzontu”**. Styl „Poprzedni”
 - Pole „Powtórz hasło szyfrowania” na drugim urządzeniu pozostaje ukryte (błąd nowego arkusza znaleziony w teście chmury, przed publikacją).
 - „Czas treningu” bez tła termometru: dwa ekrany miały tę samą nazwę klasy. Nowy test wykrywa takie kolizje na wszystkich ekranach.
 - „Więcej działań” w Zapasach nie zamyka się po zapisie stanu.
+- Podpisy „Śniadanie” i „Przekąska” na wykresie posiłków mieszczą się w polu na telefonie 375 px także przy innym zaokrąglaniu liter (wykryte w CI, odtworzone z `--font-render-hinting=full`).
 - Plakietka synchronizacji po zmianie ekranu od razu pokazuje ostatni stan, bez chwili pustego pola (oba style).
 
 ## 3. Pliki
