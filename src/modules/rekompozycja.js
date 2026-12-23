@@ -4,6 +4,8 @@ import { h, add, plural } from '../ui/dom.js';
 import { PLAN_REAL_START } from '../core/resolver.js';
 import { longDate } from '../core/dates.js';
 import { icon } from '../ui/icons.js';
+import { isHoryzont } from '../ui/prefs.js';
+import { renderRecompHz } from './rekompozycja_hz.js';
 import { loadModuleData } from '../core/module-data.js';   // T10: treść planu wczytywana przy wejściu do modułu
 
 // M4 (D-114): ikony Lucide zamiast emoji
@@ -55,6 +57,7 @@ function privateSection(id, pack) {
 export async function renderRekompozycja(root, ctx) {
   const rekomp = await loadModuleData('rekomp');
   if (!rekomp) { add(root, h('div', { class: 'banner err' }, 'Nie udało się wczytać treści planu rekompozycji.')); return; }
+  if (isHoryzont()) { renderRecompHz(root, ctx, rekomp); return; }   // D-131
   const pack = ctx.store?.state?.privatePack || null;
   const open = ctx.params.get('s');
   // Szukanie w planie (D-076): sekcje z trafieniem rozwinięte, pozostałe ukryte — tylko widok, treść bez zmian

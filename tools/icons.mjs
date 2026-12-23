@@ -10,7 +10,7 @@ export const NAMES = ['sun', 'moon', 'monitor', 'utensils', 'dumbbell', 'graduat
   'shield-check', 'target', 'database', 'cloud-upload', 'cloud-download', 'panel-left-close', 'panel-left-open', 'chevron-left',
   'chevron-right', 'chevron-down', 'check', 'x', 'triangle-alert', 'info', 'clock', 'calendar', 'flame', 'timer', 'play', 'pause',
   'plus', 'minus', 'search', 'list-checks', 'book-open', 'refresh-cw', 'circle-check', 'shopping-cart', 'heart-pulse', 'zap',
-  'square', 'copy', 'skip-forward', 'calendar-clock', 'list-todo',
+  'square', 'copy', 'equal', 'printer', 'skip-forward', 'calendar-clock', 'list-todo',
   'undo-2', 'history', 'clipboard-list', 'settings', 'snowflake', 'thermometer', 'refrigerator', 'soup', 'archive', 'map-pin', 'alarm-clock', 'save', 'receipt', 'sliders-horizontal', 'package-check', 'clock-3',
   'cloud', 'cloud-check', 'cloud-off', 'lock', 'log-in', 'log-out',
   'smartphone', 'trash-2', 'download', 'folder-open', 'pencil', 'calendar-plus', 'calendar-range', 'keyboard', 'activity', 'bell', 'arrow-right',

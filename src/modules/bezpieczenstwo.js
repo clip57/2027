@@ -4,6 +4,8 @@ import { h, add, plural } from '../ui/dom.js';
 import { rich } from '../ui/text.js';
 import { segmented } from '../ui/components.js';
 import { icon } from '../ui/icons.js';
+import { isHoryzont } from '../ui/prefs.js';
+import { renderSafetyHz } from './bezpieczenstwo_hz.js';
 import { loadModuleData } from '../core/module-data.js';   // T10: tabela i poradnik wczytywane przy wejściu do modułu
 
 const SHORT = s => s.split(' — ')[0];
@@ -26,6 +28,7 @@ export async function renderBezpieczenstwo(root, ctx) {
   const mode0 = ctx.params.get('m') || 'karty';
   const [S, guide] = await Promise.all([loadModuleData('safety'), mode0 === 'poradnik' ? loadModuleData('guide') : null]);
   if (!S || (mode0 === 'poradnik' && !guide)) { add(root, h('div', { class: 'banner err' }, 'Nie udało się wczytać danych bezpieczeństwa żywności.')); return; }
+  if (isHoryzont()) { renderSafetyHz(root, ctx, S, guide); return; }   // D-131
   const SECTIONS = [...new Set(S.rows.map(r => r.section))];
   const q = (ctx.params.get('q') || '').toLowerCase();
   const sec = ctx.params.get('s') || '';

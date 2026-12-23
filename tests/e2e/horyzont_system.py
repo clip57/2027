@@ -1,5 +1,5 @@
-"""D-131 „Horyzont”, etap 5: Kalendarz, Pielęgnacja, Więcej i Ustawienia — działanie, liczby z danych planu, zapisy te same co w stylu „Poprzedni”.
-Uruchomienie: python3 tests/e2e/horyzont_system.py [kalendarz] [pielegnacja] [wiecej] [ustawienia]. Wygląd: horyzont_ekrany.py kalendarz pielegnacja wiecej. Dane syntetyczne (plan pielęgnacji: synthetic_care_plan)."""
+"""D-131 „Horyzont”, etap 5: Kalendarz, Pielęgnacja, Więcej, Ustawienia, Bezpieczeństwo i Rekompozycja — działanie, liczby z danych planu, zapisy te same co w stylu „Poprzedni”.
+Uruchomienie: python3 tests/e2e/horyzont_system.py [kalendarz] [pielegnacja] [wiecej] [ustawienia] [bezpieczenstwo] [rekompozycja]. Wygląd: horyzont_ekrany.py kalendarz pielegnacja wiecej. Dane syntetyczne (plan pielęgnacji: synthetic_care_plan)."""
 import asyncio, json, os, re, sys
 os.environ.setdefault('LOOK', 'horyzont')
 import fixtures
@@ -34,11 +34,11 @@ async def run_pielegnacja(pw, w):
     ok(re.sub(r'\s+', ' ', await num()) == '2 z 5 kroków' and await pg.locator('.hz-mw.is-care i').count() == 5 and await pg.locator('.hz-mw.is-care i.is-on').count() == 2 and await pg.locator('.hz-mp.is-care').count() == 3, f'{tag}: 2 z 5 kroków, jedno światło na krok, trzy pory')
     ok('krok poranny 3' in await text(pg, '.hz-mh h2') and await pg.locator('.is-now.hz-mp h3').inner_text() == 'Rano', f'{tag}: tytuł to następny krok'); n = len(await evs(pg, 'care.done')); await pg.get_by_role('button', name='Krok wykonany').click(); await wait(pg, "() => document.querySelector('.hz-mh h2').textContent.includes('ciągu')")
     e = (await evs(pg, 'care.done'))[-1]; ok(len(await evs(pg, 'care.done')) == n + 1 and e == {'date': DAY, 'step': 's.t3', 'done': True} and '3 z 3' in await text(pg, '#pg-rano header'), f'{tag}: „Krok wykonany” zapisuje care.done, pora odświeżona')
-    await pg.get_by_role('button', name='Cofnij całą porę').click(); await wait(pg, "() => document.querySelector('#pg-rano header p').textContent.replace(/\s/g, ' ') === '0 z 3'"); ok('0 z 5' in re.sub(r'\s+', ' ', await num()), f'{tag}: „Cofnij całą porę”'); await pg.locator('#pg-rano').get_by_role('button', name='Odhacz całą porę').click(); await wait(pg, "() => document.querySelector('#pg-rano header p').textContent.replace(/\s/g, ' ') === '3 z 3'")
+    await pg.get_by_role('button', name='Cofnij całą porę').click(); await wait(pg, "() => document.querySelector('#pg-rano header p').textContent.replace(/\\s/g, ' ') === '0 z 3'"); ok('0 z 5' in re.sub(r'\s+', ' ', await num()), f'{tag}: „Cofnij całą porę”'); await pg.locator('#pg-rano').get_by_role('button', name='Odhacz całą porę').click(); await wait(pg, "() => document.querySelector('#pg-rano header p').textContent.replace(/\\s/g, ' ') === '3 z 3'")
     await pg.locator('#pg-dzien .hz-tile').last.click(); await pg.wait_for_timeout(250); ok('3 z 5' in re.sub(r'\s+', ' ', await num()) and await pg.locator('#pg-dzien .is-done').count() == 1, f'{tag}: krok doraźny poza postępem'); await pg.locator('#pg-rano .timer-b').click(); await pg.clock.run_for(3000); ok(re.match(r'9:5\d', await text(pg, '#pg-rano .timer-v')) is not None, f'{tag}: odczekanie w wierszu')
     await go(pg, 'pielegnacja?v=fokus&p=rano', '.hz-fx-e'); ok('Rano: gotowe' in await text(pg, '.hz-fx-e') and 'Odczekaj po' in await text(pg, '.hz-fx-w') and '9:5' in await text(pg, '.hz-fx-pt'), f'{tag}: rutyna, koniec i ten sam minutnik co na liście')
-    await go(pg, 'pielegnacja?v=fokus&p=rano&d=2027-01-13', '.hz-fx-u'); ok('Krok 1 z 3' in await text(pg, '.hz-fx-n') and 'krok poranny 1' in await text(pg, 'h1'), f'{tag}: rutyna innego dnia'); await pg.keyboard.press('Enter'); await wait(pg, "() => document.querySelector('.hz-fx-n').textContent.replace(/\s/g, ' ').includes('Krok 2')"); await pg.get_by_role('button', name='Krok wykonany').click()
-    await wait(pg, "() => document.querySelector('.hz-fx-w') && document.querySelector('.hz-fx-n').textContent.replace(/\s/g, ' ').includes('Krok 3')"); ok('10:00' in await text(pg, '.hz-fx-pt') or '9:5' in await text(pg, '.hz-fx-pt'), f'{tag}: odliczanie rusza samo po kroku z odczekaniem'); await pg.keyboard.press('Escape'); await wait(pg, "() => location.hash === '#/pielegnacja?d=2027-01-13' && document.querySelectorAll('#pg-rano .is-done').length === 2"); ok(True, f'{tag}: wyjście wraca do dnia, zapis wspólny z listą')
+    await go(pg, 'pielegnacja?v=fokus&p=rano&d=2027-01-13', '.hz-fx-u'); ok('Krok 1 z 3' in await text(pg, '.hz-fx-n') and 'krok poranny 1' in await text(pg, 'h1'), f'{tag}: rutyna innego dnia'); await pg.keyboard.press('Enter'); await wait(pg, "() => document.querySelector('.hz-fx-n').textContent.replace(/\\s/g, ' ').includes('Krok 2')"); await pg.get_by_role('button', name='Krok wykonany').click()
+    await wait(pg, "() => document.querySelector('.hz-fx-w') && document.querySelector('.hz-fx-n').textContent.replace(/\\s/g, ' ').includes('Krok 3')"); ok('10:00' in await text(pg, '.hz-fx-pt') or '9:5' in await text(pg, '.hz-fx-pt'), f'{tag}: odliczanie rusza samo po kroku z odczekaniem'); await pg.keyboard.press('Escape'); await wait(pg, "() => location.hash === '#/pielegnacja?d=2027-01-13' && document.querySelectorAll('#pg-rano .is-done').length === 2"); ok(True, f'{tag}: wyjście wraca do dnia, zapis wspólny z listą')
     await go(pg, 'pielegnacja?v=tydzien', '.hz-cg'); C = fixtures.synthetic_care_plan()['steps']; due = sum(1 for s in C if not s.get('asNeeded') and s.get('until', '9') >= '2027-01-11' for d in range(1, 8) if not s.get('days') or d in s['days']); cell = lambda s: pg.locator(f'.hz-cg-c i.{s}').count()
     ok(f'z {due}' in re.sub(r'\s+', ' ', await num()) and await cell('is-on') + await cell('is-due') + await cell('is-miss') == due, f'{tag}: tydzień, {due} pól z planu'); await go(pg, 'pielegnacja?v=tydzien&d=2027-01-05', '.hz-cg'); ok(await cell('is-miss') > 0 and await cell('is-due') == 0, f'{tag}: miniony tydzień z kreskami')
     await go(pg, 'pielegnacja?v=produkty', '.hz-cp'); ok(await pg.locator('.hz-cp > ul > li').count() == 5 and 'Nieprzypisany' in await text(pg, '#pg-p-p\\.t5') and 'użyty' in await text(pg, '#pg-p-p\\.t1'), f'{tag}: produkty z użyciem'); await pg.locator('.hz-cp-t select').select_option('zapas'); await wait(pg, "() => document.querySelectorAll('.hz-cp > ul > li').length === 1"); ok('s=zapas' in pg.url, f'{tag}: filtr statusu w adresie')
@@ -79,8 +79,69 @@ async def run_ustawienia(pw, w):
     await pg.locator('.hz-us-k label', has_text='Zapasy').click(); await go(pg, 'dzis', '.hz-scene'); ok(await pg.locator('#hz-inv-h').count() == 0, f'{tag}: ukryta karta „Zapasy” w „Dziś”'); await go(pg, 'ustawienia', '.hz-us'); ok(await pg.locator('.hz-us-k input:not(:checked)').count() == 1, f'{tag}: wybór kart zapamiętany')
     ok(await pg.evaluate(count) == n0, f'{tag}: ustawienia nie tworzą zdarzeń'); ok(re.search(r'\d{2}\.\d{2}\.\d{4}', await text(pg, '.is-all .hz-dl')) is not None and await pg.locator('.is-all a[href="#/dane"]').count() == 1, f'{tag}: wersja i odsyłacz do Danych'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
+# Każda wartość tabel ze źródła musi zostać na ekranie (przyrządy zamiast tabel): porównanie samych liter i cyfr, z liczbą wystąpień
+norm = lambda t: re.sub(r'[^0-9a-ząćęłńóśźż]', '', str(t).lower())
+def tables(bl):
+    for b in bl:
+        if b.get('type') == 'table': yield b
+        yield from tables(b.get('blocks', []))
+def lost(blocks, shown):
+    miss, n, cells = [], 0, {}
+    for t in tables(blocks):
+        for x in t['rows']:
+            for c in x:
+                if c and c != '—' and '{private' not in c and norm(c): cells[norm(c)] = cells.get(norm(c), 0) + 1; n += 1
+    for c, k in cells.items():
+        if shown.count(c) < k: miss.append((c[:60], k, shown.count(c)))
+    return n, miss
+def texts(bl):
+    for b in bl:
+        for k in ('text', 'items', 'label'):
+            for t in ([b[k]] if isinstance(b.get(k), str) else b.get(k) or []): yield from (x for x in re.split(r'\{private:\d+\}', t) if norm(x))
+        yield from texts(b.get('blocks', []))
+
+async def run_bezpieczenstwo(pw, w):
+    S = json.loads((ROOT / 'src/data/safety.json').read_text()); G = json.loads((ROOT / 'src/data/guide.json').read_text()); R = S['rows']; cats = list(dict.fromkeys(r['section'] for r in R)); size = lambda c: sum(r['section'] == c for r in R)
+    tag = f'Bezpieczeństwo {w} px'; b, pg, errs = await fresh(pw, w); await go(pg, 'bezpieczenstwo', '.hz-bk'); num = lambda: text(pg, '.hz-mh-v b'); cards = lambda: pg.locator('.hz-bk').count()
+    ok(await num() == str(len(R)) and await cards() == sum(map(size, cats[:3])) and await pg.locator('.hz-tabs.is-wrap a').count() == len(cats) + 1, f'{tag}: {len(R)} produktów, {len(cats)} kategorii, na start trzy')
+    await pg.get_by_role('button', name=re.compile('Pokaż pozostałe kategorie')).click(); ok(await cards() == len(R), f'{tag}: pozostałe kategorie na żądanie')
+    seen = norm(await pg.evaluate("document.querySelector('.hz-bz-l').textContent")); skip = ('section', 'decisions', 'user_decision', 'Prep', 'FINALNY LIMIT'); bad = [(r['Produkt'], k) for r in R for k, v in r.items() if k not in skip and not k.endswith('_src') and v and v != '—' and norm(v) not in seen]
+    ok(not bad, f'{tag}: wszystkie pola 71 produktów na kartach ({bad[:4]})'); lim = await pg.evaluate("[...document.querySelectorAll('.hz-bk')].map(c => [c.querySelector('h3').textContent, c.querySelector('.hz-bk-l').textContent, c.querySelectorAll('.hz-bk-e .is-on').length, c.querySelector('.hz-bk-d b')?.textContent || '', c.querySelectorAll('.hz-bk-s i').length])")
+    lv = {'WYS': 3, 'UMI': 2, 'NIS': 1, 'PRX': 1}; exp = [(norm(r['Produkt']), norm(re.sub(r'\b(WYS|UMI|NIS|PRX)\b', '', r['FINALNY LIMIT'])), next((v for k, v in lv.items() if re.search(rf'\b{k}\b', r['FINALNY LIMIT'])), 0)) for r in R]
+    ok([(norm(a), norm(l + d), e) for a, l, e, d, _ in lim] == exp and sum(x[4] for x in lim) > 40, f'{tag}: limit i poziom dowodów zgodne ze źródłem, skala czasu przy {sum(x[4] for x in lim)}')
+    await pg.locator('.hz-tabs.is-wrap a', has_text='Ryby').click(); await wait(pg, "() => location.hash.includes('s=Ryby')"); await pg.wait_for_selector('.hz-bk'); c = next(x for x in cats if x.startswith('Ryby')); ok(await cards() == size(c) == int(await num()), f'{tag}: jedna kategoria')
+    await go(pg, 'bezpieczenstwo', '.hz-bk'); q = pg.get_by_label('Szukaj', exact=True); await q.fill('termos'); ok('> 63 °C' in (await text(pg, '.hz-bk')) and 'q=termos' in pg.url and await pg.locator('.hz-bk mark').count() > 0 and await num() == str(await cards()), f'{tag}: szukanie na żywo z podkreśleniem i adresem')
+    await q.fill('brokółów'); near = await text(pg, '.hz-bz-l'); ok('Najbliższe produkty' in near and 'Brokuł' in near and await num() == '0', f'{tag}: literówka pokazuje najbliższe produkty'); await q.fill('zzzz'); ok('Nic nie zawiera' in await text(pg, '.hz-bz-l') and await cards() == 0, f'{tag}: brak trafień')
+    await pg.get_by_role('button', name='Wyczyść filtry').click(); await wait(pg, "() => document.querySelectorAll('.hz-bk').length > 3"); ok(await num() == str(len(R)), f'{tag}: „Wyczyść filtry”'); await go(pg, 'bezpieczenstwo?p=brokuly', '.hz-bk'); ok(await cards() == 1 and 'świeże' in await text(pg, '.hz-bk') and 'odesłanie' in await text(pg, '.hz-bz-n'), f'{tag}: odesłanie z produktu')
+    await go(pg, 'bezpieczenstwo?m=tabela', '.hz-bz-t'); cell = await pg.evaluate("[...document.querySelectorAll('.hz-bz-t tbody tr')].map(t => [...t.children].map(c => c.textContent))"); pi = S['columns'].index('Prep')
+    ok(len(cell) == len(R) and all(norm(c) == norm(r[k]) for l, r in zip(cell, R) for i, (c, k) in enumerate(zip(l, S['columns'])) if i != pi) and all(l[pi] for l in cell), f'{tag}: tabela, {len(S["columns"])} kolumn bez zmian'); await pg.evaluate("window.print = () => { window.printed = 1; }"); await pg.get_by_role('button', name=re.compile('Drukuj')).click(); ok(await pg.evaluate('window.printed') == 1, f'{tag}: wydruk')
+    n = 0; miss = []
+    for i, s in enumerate(G['sections']):
+        await go(pg, f'bezpieczenstwo?m=poradnik&g={i}', '.hz-ks-a'); t = norm(await pg.evaluate("document.querySelector('.hz-ks-a').textContent")); k, m = lost(s['blocks'], t); n += k; miss += m + [x[:50] for x in texts(s['blocks'] + (G['intro'] if i == 0 else [])) if norm(x) not in t]
+    ok(n > 300 and not miss, f'{tag}: poradnik, {len(G["sections"])} rozdziałów, {n} wartości z tabel i wszystkie akapity ({miss[:4]})')
+    await go(pg, 'bezpieczenstwo?m=poradnik', '.hz-ks-s'); ok(await pg.locator('.hz-ks-s a').count() == 11 and await pg.locator('.hz-ks-a').is_visible() == (w >= 900), f'{tag}: spis rozdziałów'); await pg.get_by_label('Szukaj', exact=True).fill('listeria'); k = await pg.locator('.hz-ks-s a').count(); ok(0 < k < 11 and 'trafie' in await text(pg, '.hz-ks-s'), f'{tag}: szukanie w poradniku ({k})')
+    await pg.locator('.hz-ks-s a').last.click(); await wait(pg, "() => /g=\\d+/.test(location.hash) && /q=listeria/.test(location.hash)"); await pg.wait_for_selector('.hz-ks-a mark'); ok(await pg.locator('.hz-ks-a').is_visible(), f'{tag}: rozdział z podkreślonymi trafieniami')
+    if w < 900: await pg.get_by_role('link', name='Wszystkie rozdziały').click(); await wait(pg, "() => !/g=/.test(location.hash)"); ok(await pg.locator('.hz-ks-s').is_visible(), f'{tag}: powrót do spisu')
+    ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
+
+async def run_rekompozycja(pw, w):
+    R = json.loads((ROOT / 'src/data/rekomp.json').read_text())['sections']; tag = f'Rekompozycja {w} px'; b, pg, errs = await fresh(pw, w); await go(pg, 'rekompozycja', '.hz-ks-s'); head = await text(pg, '.hz-mh')
+    ok(await text(pg, '.hz-mh-v b') == '2' and 'od pn 11.01' in head and '2. dzień fazy' in head and '24 sekcje' in head and await pg.locator('.hz-ks-s a:not(.hz-btn)').count() == len(R), f'{tag}: faza 2 od 11.01, {len(R)} sekcje'); kc = sorted({int(x) for x in re.findall(r'(\d{4}) kcal', head)})
+    ok(len(kc) == 3 and 'białko' in head and 'LOWER 1' in head, f'{tag}: kalorie z planu {kc}'); s = pg.locator('.hz-pb'); a = await text(pg, '.hz-pb-t'); await s.focus(); await pg.keyboard.press('Home'); z = await text(pg, '.hz-pb-t'); ok('wt 12.01' in a and 'pn 23.11' in z and 'bez diety' in z, f'{tag}: odczyt dnia klawiszami ({z})'); ok('dziś' in await text(pg, '.hz-ks-s .is-now') and 'LOWER 1' in await text(pg, '.hz-ks-s .is-now'), f'{tag}: sekcja dzisiejszej sesji')
+    n = 0; miss = []
+    for x in R:
+        await go(pg, f"rekompozycja?s={x['id']}", '.hz-ks-a'); t = norm(await pg.evaluate("document.querySelector('.hz-ks-a').textContent")); bl = x.get('blocks') or []; k, m = lost(bl, t); n += k; miss += [(x['id'], y) for y in m + [q[:50] for q in texts(bl) if norm(q) not in t]]
+        if x.get('private'): ok('pakiecie prywatnym' in await text(pg, '.hz-ks-a'), f"{tag}: {x['id']} odsyła do importu")
+    ok(n > 1500 and not miss, f'{tag}: {n} wartości z tabel i wszystkie akapity 24 sekcji ({miss[:4]})')
+    await go(pg, 'rekompozycja?s=s9', '.hz-tcw'); ok(await pg.locator('.hz-tcw li').count() == 9 and await pg.locator('.hz-tcw-f .is-now small').first.inner_text() == 'F2' and await pg.locator('.hz-kt').count() == 2, f'{tag}: ćwiczenia z wieżami faz, świeci faza 2'); await go(pg, 'rekompozycja?s=s7', '.hz-th7'); ok('Wtorek' in await text(pg, '.hz-th7 .is-now'), f'{tag}: tydzień, świeci dzisiejszy dzień')
+    await go(pg, 'rekompozycja', '.hz-ks-s'); q = pg.get_by_label('Szukaj w planie'); await q.fill('kreatyna'); k = await pg.locator('.hz-ks-s a:not(.hz-btn)').count(); ok(0 < k < 24 and 'kreatyna' in await text(pg, '.hz-ks-w > [role=status]') and 'q=kreatyna' in pg.url and await q.evaluate('e => e === document.activeElement'), f'{tag}: szukanie na żywo ({k} sekcji), fokus zostaje')
+    await pg.get_by_role('link', name='Wszystkie trafienia razem').click(); await wait(pg, "() => location.hash.includes('s=all') && !!document.querySelector('.hz-ks-w > .hz-acts')"); ok(await pg.locator('.hz-ks-a').count() == k and await pg.locator('.hz-ks-a mark').count() > 0, f'{tag}: wszystkie trafienia razem'); await go(pg, 'rekompozycja?s=all', '.hz-ks-a'); ok(await pg.locator('.hz-ks-a').count() == 24 and await pg.get_by_role('button', name='Drukuj').count() == 1, f'{tag}: cały dokument')
+    await go(pg, 'rekompozycja?s=s9', '.hz-ks-n'); await pg.locator('.hz-ks-n a').last.click(); await wait(pg, "() => document.querySelector('.hz-ks-a h2')?.textContent === 'UPPER 2'"); ok('UPPER 2' in await text(pg, '.hz-ks-a h2'), f'{tag}: następna sekcja'); ok(await pg.evaluate("document.querySelector('.hz-ks-a header').getBoundingClientRect().top") < 844 * .6, f'{tag}: po wyborze widać początek artykułu')
+    f = fixtures.write(fixtures.synthetic_private_pack(), 'horyzont_prywatne.json'); await go(pg, 'dane', 'text=Stan zapisu'); await pg.set_input_files('input[type=file]', str(f)); await pg.click('dialog >> text=Scal dane'); await pg.wait_for_selector('text=Zaimportowano'); await go(pg, 'rekompozycja?s=s1', '.hz-ks-a'); ok('pakiecie prywatnym' not in await text(pg, '.hz-ks-a') and len(await text(pg, '.hz-ks-a')) > 40, f'{tag}: sekcja z pakietu prywatnego')
+    ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
+
 W = lambda f: lambda pw: [f(pw, 390), f(pw, 1280)]
-PARTS = {'kalendarz': W(run_kalendarz), 'pielegnacja': W(run_pielegnacja), 'wiecej': W(run_wiecej), 'ustawienia': W(run_ustawienia)}
+PARTS = {'kalendarz': W(run_kalendarz), 'pielegnacja': W(run_pielegnacja), 'wiecej': W(run_wiecej), 'ustawienia': W(run_ustawienia), 'bezpieczenstwo': W(run_bezpieczenstwo), 'rekompozycja': W(run_rekompozycja)}
 async def main():
     want = sys.argv[1:] or list(PARTS)
     if bad_arg := set(want) - set(PARTS): sys.exit(f'Nieznane części: {sorted(bad_arg)}')

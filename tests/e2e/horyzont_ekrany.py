@@ -12,6 +12,8 @@ DAY, TIME = '2027-01-12', '18:40'; D = (2027, 1, 12, 18, 40)
 MORE = "document.querySelectorAll('main .hz-more > button[aria-expanded=\"false\"], main .hz-row-m[aria-expanded=\"false\"], main .hz-exp[aria-expanded=\"false\"]').forEach((e, i) => { if (i < 6) e.click(); }); document.querySelectorAll('main details:not([open])').forEach((e, i) => { if (i < 4) e.open = true; })"
 # Moduł → (widoki, daty dodatkowe do kontroli języka)
 MODS = {
+  'bezpieczenstwo': (['bezpieczenstwo', 'bezpieczenstwo?q=brokółów', 'bezpieczenstwo?m=tabela&s=Jaja', 'bezpieczenstwo?m=poradnik'] + [f'bezpieczenstwo?m=poradnik&g={i}' for i in range(11)], [(2026, 11, 23, 9, 0)]),
+  'rekompozycja': (['rekompozycja', 'rekompozycja?q=sen'] + [f'rekompozycja?s=s{i}' for i in range(1, 25)], [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 20, 0), (2028, 1, 3, 9, 0)]),
   'wiecej': (['wiecej', 'ustawienia'], [(2026, 11, 23, 9, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 21, 0), (2028, 1, 3, 9, 0)]),
   'pielegnacja': (['pielegnacja', 'pielegnacja?d=2027-01-10', 'pielegnacja?v=tydzien', 'pielegnacja?v=tydzien&d=2027-01-05', 'pielegnacja?v=produkty', 'pielegnacja?v=plan', 'pielegnacja?v=fokus&p=rano', 'pielegnacja?d=2026-11-23'], [(2026, 11, 23, 9, 0), (2026, 12, 6, 21, 0), (2027, 5, 13, 19, 0), (2028, 1, 3, 9, 0)]),
   'kalendarz': (['kalendarz', 'kalendarz?m=2027-03&d=2027-03-20', 'kalendarz?m=2026-11', 'kalendarz?m=2027-06&k=thesis', 'kalendarz?m=2026-12&d=2026-12-24', 'kalendarz?m=2027-12&d=2027-12-31'],
@@ -25,7 +27,7 @@ MODS = {
   'dieta': (['dieta', 'dieta?d=2027-01-14', 'dieta?f=0&w=NT', 'dieta?d=2026-11-23'], [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 5, 13, 19, 0), (2028, 1, 3, 9, 0)]),
   'suplementy': (['suplementy', 'suplementy?d=2027-01-14', 'suplementy?d=2027-01-10', 'suplementy?d=2026-11-23'], [(2026, 11, 23, 9, 0), (2026, 12, 24, 23, 0), (2027, 5, 13, 19, 0), (2028, 1, 3, 9, 0)]),
 }
-HIDE = '.tabs, .lv, .toast, .appbar, .more-bar { display: none !important; } .hz-view .is-side { max-height: none !important; }'
+HIDE = '.skip-link, .tabs, .lv, .toast, .appbar, .more-bar { display: none !important; } .hz-view .is-side { max-height: none !important; }'
 async def start(pw, w, theme, big=False):
     b, pg, errs = await boot(pw, w, theme, at(*D)); await seed(pg, DAY, TIME, stock=True, care=True)
     if big: await pg.add_init_script("addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '125%'; })")
