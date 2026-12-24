@@ -1213,9 +1213,10 @@ async def run_mpw(pw, name, url, mobile):
     await pg.evaluate("document.querySelector('main').dataset.p2 = '1'")
     await pg.get_by_role('button', name='Blok 24 do wykonania').click(); await wait_js(pg, "() => document.querySelector('.hero-mpw')?.innerText.includes('2 / 393')")
     ok(await pg.evaluate("!!document.querySelector('main[data-p2]')") and '2 / 6 bloków' in await pg.inner_text('.cfa-dayhead'), f'{tag} MPW: odhaczenie punktowe (P2)')
-    await pg.locator('.cf-task summary').first.click()
-    task = await pg.inner_text('.cf-task[open]')
-    ok('Odrocz pierwszą spłatę' in task and 'Kryterium ukończenia' in task and 'Co czytasz' in task and 'KNF 4.3.1' in await pg.inner_text('.cfa-row >> nth=0'), f'{tag} MPW: zadania bloku (co czytasz, kryterium — D-132) i punkty KNF')
+    row = pg.locator('.cfa-row.is-done', has=pg.get_by_role('button', name='Blok 23 wykonany'))   # D-132: nad listą dnia są wiersze zaległych, więc blok wskazany po numerze
+    await row.locator('.cf-task summary').click()
+    task = await row.locator('.cf-task[open]').inner_text()
+    ok('Odrocz pierwszą spłatę' in task and 'Kryterium ukończenia' in task and 'Co czytasz' in task and 'KNF 4.3.1' in await row.inner_text(), f'{tag} MPW: zadania bloku (co czytasz, kryterium — D-132) i punkty KNF')
     # Harmonogram: filtr kategorii i wyszukiwanie po punkcie KNF
     await pg.goto(url + '#/mpw?v=harmonogram&kat=Literatura+MPW'); await pg.wait_for_selector('.filters')
     ok('116 bloków' in await pg.inner_text('.filters'), f'{tag} Harmonogram: 116 bloków literatury (D-132)')
