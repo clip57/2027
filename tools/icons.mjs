@@ -13,7 +13,7 @@ export const NAMES = ['sun', 'moon', 'monitor', 'utensils', 'dumbbell', 'graduat
   'square', 'copy', 'equal', 'printer', 'skip-forward', 'calendar-clock', 'list-todo',
   'undo-2', 'history', 'clipboard-list', 'settings', 'snowflake', 'thermometer', 'refrigerator', 'soup', 'archive', 'map-pin', 'alarm-clock', 'save', 'receipt', 'sliders-horizontal', 'package-check', 'clock-3',
   'cloud', 'cloud-check', 'cloud-off', 'lock', 'log-in', 'log-out',
-  'smartphone', 'trash-2', 'download', 'folder-open', 'pencil', 'calendar-plus', 'calendar-range', 'keyboard', 'activity', 'bell', 'arrow-right',
+  'smartphone', 'trash-2', 'download', 'folder-open', 'pencil', 'pen-line', 'calendar-plus', 'calendar-range', 'keyboard', 'activity', 'bell', 'arrow-right',
   'sparkles', 'sun-medium', 'droplets', 'landmark',
   // D-114 (System 4.0): tryb skupienia, ikony zamiast emoji (M4), ustawienia OLED i dźwięków
   'focus', 'trophy', 'bone', 'thermometer-sun', 'lock-keyhole', 'volume-2', 'moon-star', 'bug',
@@ -33,6 +33,7 @@ export const HORIZON = {
   'book-open': 'M12 18.5v-10C10 6.6 7 6.2 4 6.8v9.6c3-.5 6-.2 8 2.1 2-2.3 5-2.6 8-2.1V6.8c-3-.6-6-.2-8 1.7',
   'graduation-cap': 'M12 18.5v-10C10 6.6 7 6.2 4 6.8v9.6c3-.5 6-.2 8 2.1 2-2.3 5-2.6 8-2.1V6.8c-3-.6-6-.2-8 1.7',
   landmark: 'M4.500 9.500 12 5l7.500 4.500ZM6.500 12v6.500M10.200 12v6.500M13.800 12v6.500M17.500 12v6.500',
+  'pen-line': 'M8 15.300l.8-3.500 7.300-7.300a1.900 1.900 0 0 1 2.700 2.700l-7.300 7.300ZM14.300 6.300 17 9',   // D-132: Praca dyplomowa
   package: 'M4.5 18.5V13h7v5.5M12.5 18.5V13h7v5.5M8.5 13V7.5h7V13',
   'chef-hat': 'M6 18.5v-7h12v7M3.8 11.5h16.4M9.5 8h5',
   pill: 'M8.8 18.5V9.2a3.2 3.2 0 0 1 6.4 0v9.3M8.8 13.2h6.4',

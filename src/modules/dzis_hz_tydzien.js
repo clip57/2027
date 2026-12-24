@@ -4,6 +4,7 @@ import { h, add, fmt, pct } from '../ui/dom.js';
 import { nb, roundLink, scales } from '../ui/hz.js';
 import { watchScene } from '../ui/hz-head.js';
 import { arc } from '../ui/gauges.js';
+import { sizeText } from '../ui/text.js';
 import { silhouette, skyBand } from '../ui/skyline.js';
 import { skyRange } from '../ui/sky.js';
 import { minLabel } from '../core/calc/now.js';
@@ -18,14 +19,15 @@ export const hours = m => `${fmt(m / 60, 1)} h`;
 const span = a => { const z = addDays(a, 6); return a.slice(0, 7) === z.slice(0, 7) ? spanDate(a, z).replace(/ \d{4}$/, '') : `${shortDate(a)} – ${shortDate(z)}`; };
 const url = d => `#/dzis?v=tydzien&d=${d}`;
 
-// Ile do przeczytania i rozwiązania: suma stron i pytań z bloków dnia
-const amount = l => { const p = l.reduce((a, b) => a + read(b).pages, 0), q = l.reduce((a, b) => a + read(b).questions, 0); return [p && n(p, 'strona', 'strony', 'stron'), q && n(q, 'pytanie', 'pytania', 'pytań')].filter(Boolean).join(', '); };
+// Ile do przeczytania i rozwiązania: suma stron, pytań, zadań i kazusów z bloków dnia (D-132: każda miara osobno)
+const amount = l => { const p = l.reduce((a, b) => a + read(b).pages, 0), q = new Map(); for (const b of l) { const r = read(b); if (r.questions) q.set(r.unit, (q.get(r.unit) || 0) + r.questions); }
+  return [p && n(p, 'strona', 'strony', 'stron'), ...[...q].map(([unit, questions]) => sizeText({ pages: 0, questions, unit }))].filter(Boolean).join(', '); };
 
 function dayRow(ctx, c, x) {
   const { r, date } = c, own = date === ctx.today, bs = [...r.mpw.blocks, ...r.cfa.blocks], ex = date <= ctx.today ? dayExec(c.st, date) : null, m = dayMinutes(c.points);
   const f = x.outside || x.zero ? [] : [
     bs.length ? [`${blocksText(bs.length)}, ${minLabel(m.mpw + m.cfa)}`, 1] : !r.blocks && !r.thesis && ['bez bloków nauki', 1], amount(bs) && [amount(bs)],
-    x.mpwSim && [`symulacja MPW ${x.mpwSpan.sim.from}`, 1], x.mock && ['arkusz LES', 1], x.blocks && [x.blocks, 1], x.recall && ['recall'],
+    x.mpwSim && [`symulacja MPW ${x.mpwSpan.sim.from}`, 1], x.mock && ['mock CFA', 1], x.blocks && [x.blocks, 1], x.recall && ['recall'],
     c.setsTotal > 0 && [`${fmt(c.exercises.length)} ćw., ${n(c.setsTotal, 'seria', 'serie', 'serii')}`], [x.noDiet ? 'bez diety' : `${fmt(x.kcal)} kcal, dieta ${x.diet}`], x.shopping && [`zakupy ${x.shopping}`], x.note && [x.note],
     ex?.total > 0 && [`wykonane ${pct(ex.done / ex.total * 100)}`, 1]].filter(Boolean);
   return h('li', { class: `hz-td${own ? ' is-now' : ''}${date < ctx.today ? ' is-past' : ''}` },

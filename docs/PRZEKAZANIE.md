@@ -74,6 +74,10 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 - Praca dyplomowa (decyzje 19–20.12.2026): 21.03, 10, 11, 17, 18.04 i 05.06 08:00–11:03, po egzaminie CFA weekendy bez studiów do 15.08 08:00–15:23 (z 06.06; bez 20.12) i dni robocze 14.05–13.08 po 3 bloki (`week.thesis`; bez 21.06 — obrona pracy dyplomowej); od 20.12.2026 razem 99 dni, 350 h 41 min; CSV — `node tools/export_thesis_csv.mjs <katalog poza repo>`. 20.03 — trening bez zmian (decyzja użytkownika).
 - Po zmianie planów: pakiet prywatny (`private_pack_lib.py`, `UPGRADE`) — bez zmian (plany nauki nie są w pakiecie).
 
+## 3h. Plany CFA i MPW w wersji 5, Praca dyplomowa w menu (D-132, 24.12.2026)
+- Obowiązują plany z plików `MASTER_SCHEDULE_{CFA,MPW}_2027_OPTYMALNY_v5.csv` (poza repozytorium) → `python3 tools/extract/plan_d132.py <MPW.csv> <CFA.csv>`; liczby bloków i dat z §3f są nieaktualne. Szczegóły: `docs/RAPORT_D132.md`.
+- Plan pisania pracy dyplomowej bez zmian (wariant alternatywny odłożony przez użytkownika). Moduł `praca` tylko pokazuje plan, niczego nie zapisuje.
+
 ## 3g. Kierunek „Horyzont” (D-124, 22.12.2026)
 - **Przejmujesz projekt? Zacznij od `docs/HORYZONT.md`** — decyzje i uwagi użytkownika, zasady wyglądu, stan kodu, dokładny opis etapów 3–5, testy, publikacja. Prototyp do uruchomienia: `docs/horyzont/prototyp`, zrzuty wzorcowe: `docs/horyzont/wzory`.
 - Decyzje, dwanaście poprawek etapu 0 i plan etapów 1–5: `docs/RAPORT_D124.md`.

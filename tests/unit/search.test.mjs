@@ -16,7 +16,7 @@ test('wyniki: produkty, ćwiczenia z najbliższym dniem sesji, bloki CFA, error 
   const b2 = search(buildIndex({}, '2026-10-12'), 'wyciskanie sztangi').find(x => x.kind === 'ex');
   assert.equal(b2.href, '#/trening?d=2026-11-30');
   assert.ok(search(IDX, 'platki').some(x => x.kind === 'inv' && x.title.startsWith('Płatki')));
-  assert.ok(search(IDX, 'stopy zwrotu').some(x => x.kind === 'cfa' && x.href === '#/cfa?v=dzien&d=2026-12-19'), 'D-123: pierwszy blok planu CFA');
+  assert.ok(search(IDX, 'stopy zwrotu').some(x => x.kind === 'cfa' && x.href === '#/cfa?v=dzien&d=2026-12-25'), 'D-132: pierwszy blok planu CFA');
   assert.ok(search(IDX, 'duration').some(x => x.kind === 'err'));
   assert.ok(search(IDX, 'test pozycja').some(x => x.kind === 'inv' && x.href.includes('zapasy')));
   assert.ok(search(IDX, 'skyr').some(x => x.kind === 'safe'));

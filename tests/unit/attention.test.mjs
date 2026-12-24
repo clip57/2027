@@ -14,10 +14,10 @@ test('Wymaga uwagi: zaległe CFA zgodne z modułem CFA, braki przed zakupami, su
   await s.recordMany([['inv.count', { prod: 'banan', qty: 120, date: '2026-10-05' }], ['inv.count', { prod: 'kreatyna', qty: 5, date: '2026-10-05' }],
     ['inv.count', { prod: 'kefir', qty: 99999, date: '2026-10-05' }]]);
   const a = attention(s.state, { today: '2026-11-24', hour: 10 });   // wtorek z dietą T — banan potrzebny do zakupów 26.11
-  assert.ok(!ids(a).includes('cfa'), 'D-123: plan CFA od 19.12 — bez zaległości przed startem');
-  const c = attention(s.state, { today: '2026-12-22', hour: 10 }), cfa = c.find(x => x.id === 'cfa');
-  assert.ok(cfaPace(SRC.cfa.D.bloki, new Set(), '2026-12-22').overdue.length > 0);
-  assert.equal(cfa.text, `Zaległe bloki CFA: ${cfaPace(SRC.cfa.D.bloki, new Set(), '2026-12-22').overdue.length}`);
+  assert.ok(!ids(a).includes('cfa'), 'D-132: plan CFA od 25.12 — bez zaległości przed startem');
+  const c = attention(s.state, { today: '2026-12-28', hour: 10 }), cfa = c.find(x => x.id === 'cfa');
+  assert.ok(cfaPace(SRC.cfa.D.bloki, new Set(), '2026-12-28').overdue.length > 0);
+  assert.equal(cfa.text, `Zaległe bloki CFA: ${cfaPace(SRC.cfa.D.bloki, new Set(), '2026-12-28').overdue.length}`);
   assert.match(a.find(x => x.id === 'shop').text, /Banan/);
   assert.doesNotMatch(a.find(x => x.id === 'shop').text, /Kefir/);
   const supp = a.find(x => x.id === 'supp');

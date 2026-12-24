@@ -13,12 +13,14 @@ export const CFA_BLOCKS = 451;
 // D-116: nowy plan CFA Level I 2027 (od 20.11.2026, 451 bloków) — nowa numeracja, odhaczenia z V44 (znacznik 15) nie liczą się.
 // D-123: nowy plan CFA Level I 2027 (od 19.12.2026, 396 bloków) — nowa numeracja, odhaczenia z planu D-116 (znacznik 16) nie liczą się.
 // Nowe zdarzenia `cfa.done` niosą `plan`; zdarzenia bez pola (v12 i starsze) zostają w bazie i eksporcie, ale nie liczą się w stanie.
-export const CFA_PLAN_VERSION = 17;
+// D-132: plan CFA Level I 2027 w wersji 5 (od 25.12.2026, 374 bloki) — nowa numeracja, odhaczenia z planu D-123 (znacznik 17) nie liczą się.
+export const CFA_PLAN_VERSION = 18;
 // Plan MPW (D-095): 354 bloki; limit z zapasem na aktualizacje planu (tak jak CFA — nie zmniejszamy). Test: plan z mpw.json mieści się w limicie.
 export const MPW_BLOCKS = 400;
 // D-123: wersja planu MPW w odhaczeniach `mpw.done` (jak `cfa.done` — D-098). Nowy plan MPW 2027 (od 20.12.2026, 394 bloki) ma inną treść pod tymi
 // samymi numerami — liczą się tylko odhaczenia z `plan` ≥ 2; dawne (bez pola, plan v8) zostają w bazie i eksporcie, ale nie liczą się w stanie.
-export const MPW_PLAN_VERSION = 2;
+// D-132: plan MPW 2027 w wersji 5 (od 24.12.2026, 393 bloki) — jak wyżej: liczą się odhaczenia z `plan` ≥ 3.
+export const MPW_PLAN_VERSION = 3;
 // Meal Prep: górna granica klucza kroku w zdarzeniu `prep.step` — bez zmian od Etapu 4 (R3, audyt 23.10.2026: klucze kart mieszczą się w niej zawsze —
 // `prepKey` w mealprep.js; zmiana granicy rozjechałaby walidację między wersjami aplikacji)
 export const PREP_IDX_LIMIT = 200;

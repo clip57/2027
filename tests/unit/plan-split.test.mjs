@@ -19,7 +19,9 @@ const files = [];
 })('src');
 const code = files.map(f => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]);
 // użycie pola: `.pole`, `['pole']`, `'pole'`, klucz `pole:` albo `{ pole }` / `, pole,` w destrukturyzacji
-const uses = f => new RegExp(`\\.${f}\\b|\\[['"\`]${f}['"\`]\\]|['"\`]${f}['"\`]|\\b${f}\\s*:|[{,]\\s*${f}\\s*[,}=]`);
+// D-132: nazwy pól, które są też zwykłymi słowami („pytania”, „zadania”, „material”) — tylko odczyt pola: `.pole`, `['pole']` i destrukturyzacja
+const WORDS = ['pytania', 'zadania', 'material'];
+const uses = f => WORDS.includes(f) ? new RegExp(`\\.${f}\\b|\\[['"\`]${f}['"\`]\\]|\\{[^{}()'"\`]*\\b${f}\\b[^{}()'"\`]*\\}\\s*=`) : new RegExp(`\\.${f}\\b|\\[['"\`]${f}['"\`]\\]|['"\`]${f}['"\`]|\\b${f}\\s*:|[{,]\\s*${f}\\s*[,}=]`);
 
 test('U6: pola usuwane z pakietu i zadania bloków nie są używane w kodzie aplikacji (poza plan-split / plan-tasks)', () => {
   assert.ok(files.length > 50);
@@ -63,14 +65,17 @@ test('U6, D-116, D-123: zadania bloków MPW i CFA (z wskazówką, kryterium, pyt
     const withAny = full.D.bloki.filter(b => LAZY[id].some(f => b[f]));
     assert.equal(Object.keys(part.values).length, withAny.length);
     assert.equal(withAny.length, full.D.bloki.length, `${id}: każdy blok ma zadania`);
+    // D-132: poza lekturą `material` powtarza źródło albo listę pytań, a zero minut egzaminacyjnych to brak wartości — bez zapisu
+    const skipped = (b, f) => (f === 'material' && b.tryb !== 'LEKTURA') || (f === 'minuty_egzaminacyjne' && b[f] === '0');
     // D-123: odsyłacze ze słownikiem adresów („@n”) — po `unpackPart` (także po zapisie do JSON) wartości jak w pliku planu
     const values = unpackPart(JSON.parse(JSON.stringify(part)));
-    for (const b of full.D.bloki) for (const f of LAZY[id]) assert.equal(values[b.nr][f], b[f] || undefined, `${id} nr ${b.nr} ${f}`);
+    for (const b of full.D.bloki) for (const f of LAZY[id]) assert.equal(values[b.nr][f], skipped(b, f) ? undefined : b[f] || undefined, `${id} nr ${b.nr} ${f}`);
     assert.ok(part.files.length > 0 && Object.values(part.values).every(v => !v.odsylacze_do_materialow || !/ → (\.\/|https?:)/.test(v.odsylacze_do_materialow)), `${id}: adresy tylko w słowniku`);
     assert.ok(JSON.stringify(part).length < JSON.stringify(values).length * 0.8, `${id}: słownik zmniejsza część osobną`);
+    // D-132: listy pytań i „Co czytasz” to teksty własne każdego bloku, więc słowniki dają mniej niż przy planach D-123 (było 0,6)
     // teksty wskazówek i kryteriów (kilkanaście wzorów na setki bloków) — tylko w słowniku `texts`, przy bloku numer
     assert.ok(part.texts.length > 0 && Object.values(part.values).every(v => ['wskazowka', 'kryterium_ukonczenia', 'pytanie_kontrolne'].every(f => v[f] == null || Number.isInteger(v[f]))), `${id}: wspólne teksty w słowniku`);
-    assert.ok(JSON.stringify(part).length < JSON.stringify(values).length * 0.6, `${id}: słowniki zmniejszają część osobną`);
+    assert.ok(JSON.stringify(part).length < JSON.stringify(values).length * 0.7, `${id}: słowniki zmniejszają część osobną`);
     assert.deepEqual(await loadPlanTasks(id), values);
     assert.deepEqual(planTasks(id), values);
   }
@@ -88,4 +93,14 @@ test('D-123: części „Zadań bloku” — kolejność stała, odsyłacze http
     { label: 'B / 18', href: null, title: 'Kat X/plik 1.pdf — s. PDF 18' }, { label: 'C', href: null, title: 'javascript:alert(1)' }]);
   assert.deepEqual(taskParts('tekst'), [{ label: '', text: 'tekst' }]);
   assert.deepEqual(taskParts(null), []);
+});
+
+test('D-132: klucz zadań CFA (poza pakietem) powtarza strony rozwiązań z listy pytań — nic nie ginie; „Co czytasz” w lekturze', () => {
+  for (const b of raw('cfa').D.bloki.filter(x => x.klucz_pytan)) for (const m of b.klucz_pytan.matchAll(/rozwiązania s\. ([\d–, ]*\d)/g)) assert.ok(b.pytania.includes(m[1]), `${b.id}: rozwiązania s. ${m[1]}`);
+  for (const id of PLAN_IDS) for (const b of raw(id).D.bloki) {
+    const parts = taskParts(unpackPart(lazyPart(id, { ...raw(id), D: { ...raw(id).D, bloki: [b] } }))[b.nr]), by = Object.fromEntries(parts.map(p => [p.label, p]));
+    if (b.tryb === 'LEKTURA') assert.ok(by['Co czytasz'].items.length > 0, b.id);
+    if (b.pytania) assert.equal(by.Pytania.items.join(' | '), b.pytania, b.id);
+    if (id === 'mpw' && b.klucz_pytan) assert.deepEqual([by['Klucz odpowiedzi'].items.join(' | '), by['Klucz odpowiedzi'].hidden], [b.klucz_pytan, true], b.id);
+  }
 });

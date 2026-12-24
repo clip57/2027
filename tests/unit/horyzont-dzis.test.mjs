@@ -6,7 +6,7 @@ import { resolveDay, PLAN_START, PLAN_END } from '../../src/core/resolver.js';
 import { addDays } from '../../src/core/dates.js';
 import { corePlan } from '../../src/core/plan-split.js';
 import { KIND_DOMAIN, dayPoints, elapsed, pointAt, pointNow } from '../../src/core/calc/day-points.js';
-import { modeText, rangeCount, readBlock, shortRead } from '../../src/core/calc/block-read.js';
+import { modeText, rangeCount, readBlock, readMaterial, shortRead } from '../../src/core/calc/block-read.js';
 
 const days = []; for (let d = PLAN_START; d <= PLAN_END; d = addDays(d, 1)) days.push(d);
 
@@ -43,19 +43,34 @@ test('odczyt bloku: wszystkie bloki obu planów, wyłącznie z pól obecnych w p
     const o = readBlock(b), f = full[i], where = `${id} ${b.nr}: ${b.do_przeczytania}`;
     assert.ok(o.rows.length || o.pool?.length, where); assert.ok(shortRead(b, o), where); assert.ok(modeText(b), where);
     if (f.tryb === 'LEKTURA' && Number(f.liczba_stron)) assert.equal(o.pages, Number(f.liczba_stron), `strony — ${where}`);
-    if (id === 'cfa' && b.tryb === 'PYTANIA') assert.equal(o.questions, Number(f.nowe_pytania) + Number(f.liczba_powtorkowych || 0), `pytania — ${where}`);
+    if (o.questions) assert.equal(`${o.questions}`, String(f.objetosc_zrodla).match(/^\d+/)[0], `pytania — ${where}`);
     // nic nie ginie: każda liczba z planu jest w odczycie
     const got = JSON.stringify(o), nums = String(b.do_przeczytania).replace(/ \(\d+ s\.\)/g, '').match(/\d+/g) || [];
     for (const n of nums) assert.ok(got.includes(n), `brak „${n}” — ${where}`);
   });
 });
 
-test('odczyt bloku: kod, nazwa aktu, strony, zakres, pula zadań, LES i klucz', () => {
-  const m = plans[0][1], c = plans[1][1], law = readBlock(m[104]);
-  assert.deepEqual(law.rows[0], { code: 'A04', what: 'Ustawa o rachunkowości', pages: [['PDF', '32–37, 39–40, 148–149']], n: 10, scope: ['art. 19–25 i przepisy o usługowym prowadzeniu', 'art. 26–27'] });
-  assert.deepEqual(readBlock(m[60]).rows[0].pages, [['druk', '157–168'], ['PDF', '158–169']]);
-  const pool = readBlock(m[8]).pool; assert.deepEqual(pool[0].tests[0], { k: 'A', nr: '50, 98', n: 2 }); assert.deepEqual(pool[0].scope, ['Sobczyk 9–26, przykłady']);
-  assert.deepEqual(readBlock(c[139]).rows[0].les, [{ r: 'R44', n: 4 }, { r: 'R59', n: 5 }, { r: 'R79', n: 5 }]);
-  const q = readBlock(c[2]); assert.equal(q.rows[0].tasks, '1–10'); assert.equal(q.rows[0].key, '53'); assert.equal(q.questions, 10);
-  assert.equal(shortRead(m[104]), 'A04, PDF 32–37, 39–40, 148–149'); assert.equal(rangeCount('32–37, 39–40, 148–149'), 10);
+test('odczyt bloku (D-132): źródło i strony, kilka aktów w bloku, zadania Curriculum, bank LES, arkusze KNF, własne karty', () => {
+  const m = plans[0][1], c = plans[1][1], by = Object.fromEntries([...m, ...c].map(b => [b.id, b])), of = id => readBlock(by[id]);
+  assert.deepEqual(of('M001').rows, [{ what: 'Sobczyk', scope: [], pages: [['s.', '9–21']], n: 13 }]);
+  assert.deepEqual(of('C001').rows, [{ what: 'Schweser, książka 1: Quantitative Methods, Economics, Corporate Finance', scope: [], pages: [['s.', '18–25']], n: 8 }]);
+  assert.deepEqual(of('C207').rows, [{ what: 'Curriculum 2027, tom 8: Alternative Investments', scope: ['Learning Module 2'], pages: [['s.', '53–60']], n: 8 }]);
+  assert.deepEqual(of('M252').rows.map(r => [r.what, r.pages[0][1], r.n]), [['Nadzór finansowy', '59–66', 8], ['Nadzór kapitałowy', '46, 48', 2]]);
+  const k = of('C038'); assert.deepEqual([k.rows.length, k.rows[0].code, k.rows[0].tasks, k.rows[0].of, k.questions, k.unit], [3, 'R3', '1–3', '6', 13, 'zada']);
+  assert.deepEqual(of('C248').rows[0].les, [{ r: 'R44', n: 4 }, { r: 'R59', n: 5 }, { r: 'R79', n: 5 }]);
+  const p = of('M028'); assert.deepEqual([p.pool[0].tests[0], p.pool[0].tests.length, p.questions], [{ k: '27.03.2022', nr: '21, 47, 69, 71', n: 4 }, 4, 17]);
+  assert.deepEqual(of('M285').rows.map(r => r.what), ['Własne karty', 'Ustawa o obrocie']);
+  assert.deepEqual([of('M274').questions, of('C158').unit], [0, 'kazus'], 'arkusz KNF trwa trzy bloki — bez liczby pytań przy każdym');
+  assert.equal(shortRead(by.M252), 's. 59–66 | s. 46, 48'); assert.equal(rangeCount('32–37, 39–40, 148–149'), 10);
+});
+
+test('„Co czytasz” (D-132): każdy blok lektury ma źródła zgodne z wierszami odczytu, a przy nich strony z zakresem — tekst planu bez strat', () => {
+  const flat = t => String(t).replace(/[\s.;:]/g, '');
+  for (const [, , full] of plans) for (const b of full.filter(x => x.tryb === 'LEKTURA')) {
+    const M = readMaterial(b.material);
+    assert.equal(flat(M.map(x => x.name + x.items.join('')).join('')), flat(b.material), b.id);
+    assert.equal(M.length, readBlock(b).rows.length, `${b.id}: ${b.material}`);
+  }
+  assert.deepEqual(readMaterial('Ustawa A: s. 1–5 (art. 1–2); s. 7 (art. 3). Ustawa B: s. 9 (art. 4).'), [{ name: 'Ustawa A', items: ['s. 1–5 (art. 1–2)', 's. 7 (art. 3)'] }, { name: 'Ustawa B', items: ['s. 9 (art. 4)'] }]);
+  assert.deepEqual(readMaterial(''), []);
 });

@@ -263,7 +263,7 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
 
 - **Postęp pokazany raz.** Poprzedni układ powtarzał go pięć razy (liczba, pierścień, znaczniki, pasek, karta zaległych). Teraz: panorama i cztery fakty.
 - **Realizacja zamiast szacunku końca.** Plany D-123 mają dni gęste, luźne i wolne, więc założenie równego tempa dawało mylącą datę.
-- **Praca dyplomowa jako widok w Nauce, bez nowego modułu.** Tylko odczyt, bo pisania nie da się odhaczyć; „Za Tobą” jest opisane jako godziny minionych dni.
+- **Praca dyplomowa jako widok w Nauce, bez nowego modułu** (od D-132 osobny moduł, patrz C22)**.** Tylko odczyt, bo pisania nie da się odhaczyć; „Za Tobą” jest opisane jako godziny minionych dni.
 - **Kalendarz z niebem dnia** (godzina 17:00) zamiast mapy ciepła: długość dnia i liczba bloków widoczne naraz.
 - **Szczegóły w wąskiej kolumnie zawsze jedna pod drugą.** Dwukolumnowy układ z „Dziś” nachodził na siebie w kalendarzu na komputerze.
 
@@ -277,3 +277,10 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
 - **Dane bez przebudowy logiki:** synchronizacja i kopie są krytyczne, więc zmienił się tylko układ i nagłówek.
 - **Ruch jednorazowy i do wyłączenia.** Kurtyna niczego nie opóźnia: nowy ekran jest już pod nią.
 - **Własny arkusz na obszar i nazwy klas z obszarem.** Krótkie klasy powtórzone na dwóch ekranach dwa razy zepsuły ekran, którego nikt nie ruszał.
+
+## C22. Praca dyplomowa w menu i nowe pola planów (D-132, 24.12.2026)
+
+- **Praca dyplomowa to osobna pozycja w grupie „Nauka”**, na wyraźną prośbę użytkownika. Ma własny kolor (`--thesis`) i znak pióra; pasek na telefonie bez zmian — „Nauka” otwiera plan najbliższego egzaminu, a od maja pracę.
+- **Bezpieczeństwo żywności poza panelem bocznym, nie poza aplikacją.** To dokument do sprawdzenia przy gotowaniu i zakupach, więc odnośniki są w Diecie i Zapasach, a także w „Więcej” i wyszukiwarce. Panel zachował 13 pozycji i mieści się bez przewijania.
+- **Lista pytań jako lista, klucz zwinięty.** Odpowiedzi obok pytań psułyby sprawdzian, dlatego otwiera je dopiero „Pokaż odpowiedzi”.
+- **Dwa akty w jednym bloku to dwa wiersze**, każdy ze swoimi stronami. Jeden ciąg numerów nie mówił, której ustawy dotyczy.

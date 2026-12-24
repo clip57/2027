@@ -372,7 +372,7 @@ export function resolveDay(date) {
 }
 
 // Linia źródła bloku CFA (D-039), np. „Curriculum 2026 Vol 1 (QM), s. 3–13 (11 s.)”.
-export const cfaSourceLine = b => `${b.zrodlo}, ${b.do_przeczytania}`;
+export const cfaSourceLine = b => [b.zrodlo, b.do_przeczytania].filter(Boolean).join(', ');
 // D-119: linia źródła do wyświetlania (informacja zamiast nazwy pliku): „CFA Level I 2027 Vol 1. Quantitative Methods.pdf” + „PDF 157–168 · druk 147–158”
 // → „Vol 1 · Quantitative Methods · s. 147–158 (12 s.)”. Strony drukowane (jak w książce); inne źródła (MPW) — bez zmian, rozdzielone kropką.
 export function sourceText(b) {
@@ -380,6 +380,7 @@ export function sourceText(b) {
   // D-123: arkusze MPW — źródło to adres arkusza KNF (zostaje w podpowiedzi), w tekście tylko opis („Arkusz KNF z …”)
   const z = /^https?:\/\//.test(b.zrodlo || '') ? '' : String(b.zrodlo || '').replace(/\s*\.pdf$/i, '').trim().replace(/^CFA Level I \d{4} (Vol \d+)\.\s*/, '$1 · ').replace(/^SchweserNotes \d{4} (Book \d+)\s+/, 'SchweserNotes $1 · ');
   const r = String(b.do_przeczytania || '');
+  if (b.objetosc_zrodla) return r || z;   // D-132: plan w wersji 5 — nazwa źródła jest już w opisie („Ustawa o obrocie, s. 1–5”)
   const m = r.match(/^PDF\s+\d+(?:[–-]\d+)?\s*·\s*druk\s+(\d+)(?:[–-](\d+))?$/);
   const pages = m ? (m[2] ? `s. ${m[1]}–${m[2]} (${Number(m[2]) - Number(m[1]) + 1} s.)` : `s. ${m[1]}`) : r;
   return [z, pages].filter(Boolean).join(' · ');

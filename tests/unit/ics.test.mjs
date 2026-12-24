@@ -23,7 +23,7 @@ test('struktura: VCALENDAR, VTIMEZONE Europe/Warsaw z regułami DST, CRLF, linie
   assert.equal(new Set(u.match(/^UID:.*$/gm)).size, count, 'UID unikalne');
 });
 
-test('treść: dawki, bloki CFA (plan D-123), trening 18:15–19:15, zakupy w czwartek (D-097, D-099, D-103); godziny lokalne także po zmianie czasu 28.03.2027', () => {
+test('treść: dawki, bloki CFA (plan D-132), trening 18:15–19:15, zakupy w czwartek (D-097, D-099, D-103); godziny lokalne także po zmianie czasu 28.03.2027', () => {
   const mon = unfold(planEvents('2027-03-22', ALL, NOW).join('\r\n'));   // poniedziałek po planie MPW: bloki CFA N, Q, X (21:00) i Y (22:00) — D-123
   assert.equal((mon.match(/SUMMARY:CFA (blok|— blok)/g) || []).length, 4);
   assert.match(mon, /SUMMARY:CFA blok N: /);
@@ -32,8 +32,8 @@ test('treść: dawki, bloki CFA (plan D-123), trening 18:15–19:15, zakupy w cz
   assert.match(mon, /DTSTART;TZID=Europe\/Warsaw:20270322T220000/);
   assert.ok(!/T174000/.test(mon), 'D-120: bez bloku 17:40 w oknie treningowym');
   assert.match(mon, /SUMMARY:CFA blok Y: /);
-  assert.equal((unfold(planEvents('2026-11-23', ALL, NOW).join('\r\n')).match(/SUMMARY:CFA blok/g) || []).length, 0, '23.11 — Dzień zero bez bloków (D-123: plan CFA od 19.12)');
-  assert.equal((unfold(planEvents('2026-12-19', ALL, NOW).join('\r\n')).match(/SUMMARY:CFA blok/g) || []).length, 5, '19.12 — pierwszy dzień planu CFA D-123: C, D, E, G, J');
+  assert.equal((unfold(planEvents('2026-11-23', ALL, NOW).join('\r\n')).match(/SUMMARY:CFA blok/g) || []).length, 0, '23.11 — Dzień zero bez bloków (D-132: plan CFA od 25.12)');
+  assert.equal((unfold(planEvents('2026-12-25', ALL, NOW).join('\r\n')).match(/SUMMARY:CFA blok/g) || []).length, 5, '25.12 — pierwszy dzień planu CFA D-132: B, C, G, J, N');
   for (const d of ['2026-11-20', '2026-11-21', '2026-11-22', '2026-10-18']) assert.deepEqual(planEvents(d, ALL, NOW), [], `${d} — przed startem planu (D-121): bez wydarzeń`);
   assert.ok(!/SUMMARY:CFA Active Recall/.test(mon), 'plan CFA 2027 bez sesji recall');
   assert.match(mon, /SUMMARY:Trening siłowy: UPPER 1/);

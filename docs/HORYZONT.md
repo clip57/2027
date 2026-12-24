@@ -402,7 +402,7 @@ Moduły `mpw` i `cfa` (wspólny widok `src/modules/study.js`, konfiguracje `CFA_
 
 ### 8.1. Nagłówek
 
-- **Zakładki główne:** MPW, CFA, Praca dyplomowa. Wejście „Nauka” z paska otwiera plan najbliższego egzaminu (do 20.03.2027 MPW, do 13.05.2027 CFA, potem praca dyplomowa). „Praca dyplomowa” to nowy widok do odczytu: adres `#/mpw?v=praca`, bez nowego modułu i bez zapisów.
+- **Zakładki główne:** MPW, CFA, Praca dyplomowa. Wejście „Nauka” z paska otwiera plan najbliższego egzaminu (do 20.03.2027 MPW, do 13.05.2027 CFA, potem praca dyplomowa). „Praca dyplomowa” to widok do odczytu, bez zapisów; od D-132 osobny moduł `praca` z adresem `#/praca` (dawny `#/mpw?v=praca` działa dalej) i pozycją w panelu bocznym.
 - **Zakładki widoku:** Dzień, Zaległe (z liczbą), Harmonogram, Kalendarz, Błędy (z liczbą), Plan. Parametry adresu: brak, `zalegle` (nowy; stary link `v=harmonogram&zal=1` działa dalej), `harmonogram`, `kalendarz`, `log`, `plan`.
 - **Liczba:** dni do egzaminu, jednostka „dni” albo „dzień”. Po ostatnim bloku planu: „do egzaminu”; po egzaminie: liczba wykonanych bloków i „Po egzaminie”. Przed startem planu: dni do startu.
 - **Wiersz identyfikacji:** „Egzamin MPW”, „sob 20.03.2027, 11:00”, krótki fakt o formule egzaminu z konfiguracji planu („120 pytań, 180 minut”).
@@ -666,7 +666,7 @@ W trakcie pracy wystarczy budowa, testy jednostkowe i część dotycząca moduł
 
 ### 15.3. Budżety (`tests/e2e/budget.py`)
 
-Limity po D-131: arkusz 475 KB, jeden plik 2600 KB, JS 1400 KB (365 KB gzip); pomiary i powód w `RAPORT_D131.md` §5. Start przy 50 tys. zdarzeń i czas reakcji nie mogą się pogorszyć.
+Limity po D-131: arkusz 475 KB, jeden plik 2600 KB (od D-132: 2750 KB), JS 1400 KB (365 KB gzip); pomiary i powód w `RAPORT_D131.md` §5. Start przy 50 tys. zdarzeń i czas reakcji nie mogą się pogorszyć.
 
 ## 16. Praca na gałęzi, publikacja, dokumentacja
 

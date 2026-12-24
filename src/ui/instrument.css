@@ -272,6 +272,7 @@ html[data-focus] .app > .main { grid-column: 1; grid-row: 1; max-width: 620px; m
 :root { --mod: var(--accent); }
 html[data-domain="train"] { --mod: var(--train); } html[data-domain="cfa"] { --mod: var(--cfa); } html[data-domain="mpw"] { --mod: var(--mpw); --amb: var(--mpw); } html[data-domain="diet"] { --mod: var(--success); }
 html[data-domain="prep"] { --mod: var(--warning); } html[data-domain="care"] { --mod: var(--care); } html[data-domain="regen"] { --mod: var(--accent); }
+html[data-domain="thesis"] { --dc: var(--thesis); --mod: var(--thesis); --amb: var(--thesis); }   /* D-132: Praca dyplomowa jako moduł */
 
 /* Nagłówek strony: dawne karty-bohaterowie (Trening, Nauka, Meal Prep, Pielęgnacja, Rekompozycja) — tytuł strony bez karty, nadtytuł
    w kolorze modułu, przyrząd (pierścień) po prawej, linia pod nagłówkiem; pola robocze w nagłówku (następna seria, czas) — jako karty */
@@ -759,3 +760,6 @@ a.chip.cf-other:hover { border-color: var(--border-strong); }
 .wk-exec-t strong { font-weight: 650; color: var(--text); }
 .nw, .wk-exec-t > span, table.data td.num { white-space: nowrap; }
 @media (max-width: 599px) { table.data th, table.data td { padding-inline: 6px; } table.data th { letter-spacing: 0; } }
+/* D-132: Praca dyplomowa w stylu „Poprzedni” — dni pisania miesiąc po miesiącu */
+.th-list { list-style: none; padding: 0; gap: 0; }
+.th-list a { display: inline-flex; align-items: center; min-height: 44px; min-width: 6.5rem; font-weight: 600; }

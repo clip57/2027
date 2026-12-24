@@ -1,6 +1,7 @@
 // Plan MPW (D-095): wyliczenia z planu (bez prognoz) — źródła pierwszego przejścia z postępem wg bloków i dni wolne w okresie planu.
 import { SRC, mpwByDay } from '../data.js';
 import { addDays } from '../dates.js';
+import { readBlock } from './block-read.js';
 
 const D = SRC.mpw.D;
 let SOURCES = null;
@@ -8,16 +9,16 @@ let SOURCES = null;
 export const isReading = b => b.tryb === 'LEKTURA' || b.tryb.endsWith('FIRST PASS');
 // Symulacja egzaminu — D-123: arkusz KNF (tryb ARKUSZ, 3 × 60 min); plany v8 i starsze: SYMULACJA
 export const isSim = b => b.tryb === 'ARKUSZ' || b.tryb === 'SYMULACJA';
-// Nazwa źródła bez nazwy pliku: „Sobczyk / Matematyka Finansowa-M.Sobczyk.pdf” → „Sobczyk”; akty prawne bez zmian
-export const sourceLabel = z => String(z || '').replace(/\s+\/\s+[^|]*\.pdf$/i, '');
-// Źródła lektury (prawo i literatura) w kolejności pierwszego bloku: numery bloków i zakres dat
+// Źródła lektury (prawo i literatura) w kolejności pierwszego bloku: numery bloków i zakres dat. D-132: blok z dwoma aktami liczy się przy obu
 export function mpwSources() {
   if (SOURCES) return SOURCES;
   const m = new Map();
   for (const b of D.bloki) {
     if (!isReading(b)) continue;
-    const s = m.get(b.zrodlo) || m.set(b.zrodlo, { zrodlo: b.zrodlo, label: sourceLabel(b.zrodlo), kategoria: b.kategoria, nrs: [], start: b.data, end: b.data }).get(b.zrodlo);
-    s.nrs.push(b.nr); s.end = b.data;
+    for (const w of new Set(readBlock(b).rows.map(x => x.what))) {
+      const s = m.get(w) || m.set(w, { label: w, kategoria: b.kategoria, nrs: [], start: b.data, end: b.data }).get(w);
+      s.nrs.push(b.nr); s.end = b.data;
+    }
   }
   return (SOURCES = [...m.values()]);
 }

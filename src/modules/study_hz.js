@@ -16,14 +16,12 @@ import { blockPanel } from './dzis_hz_panel.js';
 import { blocksText, dateText, loadText, minutesOf, mute, nearest, ofBlocks, studyModel } from './study_hz_kit.js';
 import { calendar, schedule } from './study_hz_plan.js';
 import { errorLog, planView } from './study_hz_stats.js';
-import { thesisView } from './study_hz_thesis.js';
 
 const cap = t => t && t[0].toUpperCase() + t.slice(1);
-export const planTabs = cur => tabs('Plan nauki', [['mpw', 'MPW', '#/mpw'], ['cfa', 'CFA', '#/cfa'], ['thesis', 'Praca dyplomowa', '#/mpw?v=praca']], cur, 'is-big');
+export const planTabs = cur => tabs('Plan nauki', [['mpw', 'MPW', '#/mpw'], ['cfa', 'CFA', '#/cfa'], ['thesis', 'Praca dyplomowa', '#/praca']], cur, 'is-big');
 
 export function renderStudyHz(root, ctx, P) {
   root.classList.add('is-hz');
-  if (ctx.params.get('v') === 'praca') return thesisView(root, ctx, planTabs('thesis'));
   const s = studyModel(root, ctx, P), v = ctx.params.get('v') || 'dzien', view = VIEWS[v] ? v : 'dzien';
   const views = () => tabs('Widok', [['dzien', 'Dzień', s.url()], ['zalegle', 'Zaległe', s.url({ v: 'zalegle' }), s.late], ['harmonogram', 'Harmonogram', s.url({ v: 'harmonogram' })], ['kalendarz', 'Kalendarz', s.url({ v: 'kalendarz' })],
     ['log', 'Błędy', s.url({ v: 'log' }), (ctx.store?.state?.[P.fields.errors] || []).length], ['plan', 'Plan', s.url({ v: 'plan' })]], view);

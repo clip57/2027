@@ -30,10 +30,10 @@ export function buildIndex(state, today) {
       add('ex', e.name, d ? `najbliżej ${dayShort(d)} ${shortDate(d)}` : '', d ? `#/trening?d=${d}` : '#/trening', SRC.training.info?.[e.name]?.en || '');
     }
   }
-  for (const b of SRC.cfa.D.bloki) add('cfa', b.temat, `${dayShort(b.data)} ${shortDate(b.data)} · blok ${b.blok} · ${b.zrodlo}, ${b.do_przeczytania}`, `#/cfa?v=dzien&d=${b.data}`, `${b.zakres || ''} ${b.kategoria || ''}`);
+  for (const b of SRC.cfa.D.bloki) add('cfa', b.temat, `${dayShort(b.data)} ${shortDate(b.data)} · blok ${b.blok} · ${b.do_przeczytania}`, `#/cfa?v=dzien&d=${b.data}`, `${b.zakres || ''} ${b.kategoria || ''} ${b.zrodlo || ''}`);
   for (const e of state?.cfaErrors || []) add('err', e.temat || '(bez tematu)', `${e.rodzaj || ''} · ${e.data || ''}`, '#/cfa?v=log', e.regula || '');
   // Plan MPW (D-095): bloki (temat, źródło, artykuły, punkty KNF) i error log MPW
-  for (const b of SRC.mpw.D.bloki) add('mpw', b.temat, `${dayShort(b.data)} ${shortDate(b.data)} · blok ${b.blok} · ${b.zrodlo}, ${b.do_przeczytania}`, `#/mpw?v=dzien&d=${b.data}`, `${b.kategoria || ''} ${b.knf || ''}`);
+  for (const b of SRC.mpw.D.bloki) add('mpw', b.temat, `${dayShort(b.data)} ${shortDate(b.data)} · blok ${b.blok} · ${b.do_przeczytania}`, `#/mpw?v=dzien&d=${b.data}`, `${b.kategoria || ''} ${b.knf || ''} ${b.zrodlo || ''}`);
   for (const e of state?.mpwErrors || []) add('mpwerr', e.temat || '(bez tematu)', `${e.rodzaj || ''} · ${e.data || ''}`, '#/mpw?v=log', e.regula || '');
   const prods = new Set();
   for (const r of SRC.safety.rows) if (!prods.has(r.Produkt)) { prods.add(r.Produkt); add('safe', r.Produkt, r.section || '', `#/bezpieczenstwo?q=${encodeURIComponent(r.Produkt)}`); }

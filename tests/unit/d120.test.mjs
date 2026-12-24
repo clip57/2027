@@ -18,8 +18,8 @@ test('D-120, D-123: pliki planów bez zmian — w D-123 bez przesunięć (`study
   assert.ok(cfaJson.D.bloki.every(b => !('godz_src' in b)) && mpwJson.D.bloki.every(b => !('godz_src' in b)));
   assert.ok(SRC.cfa.D.bloki.every(b => !('godz_src' in b)) && SRC.mpw.D.bloki.every(b => !('godz_src' in b)), 'w aplikacji godziny z pliku planu');
   assert.deepEqual([SRC.week.studyMoves, SRC.week.mpwShift], [undefined, undefined]);
-  for (const D of [cfaJson.D, mpwJson.D]) assert.ok(D.bloki.every(b => b.data >= '2026-12-19'), `${D.version}: D-123 — bloki 23.11–18.12 usunięte`);
-  assert.deepEqual([...times('2026-12-18'), ...times('2026-12-18', cfaByDay)], []);
+  for (const D of [cfaJson.D, mpwJson.D]) assert.ok(D.bloki.every(b => b.data >= '2026-12-24'), `${D.version}: D-132 — bloki sprzed 24.12 usunięte`);
+  assert.deepEqual([...times('2026-12-23'), ...times('2026-12-23', cfaByDay)], []);
 });
 
 test('D-120, D-123: dni robocze od 01.02.2027 — „Praca” do 15:23, MPW N 15:30, Q 16:40, X 21:00 i CFA Y 22:00 (kolacja 20:50); czwartki 07.01–18.03 — zakupy 15:30 i MPW P, S, V; czwartki po planie MPW — zakupy 19:05 po saunie', () => {

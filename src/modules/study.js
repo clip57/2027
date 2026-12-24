@@ -31,8 +31,8 @@ export function renderStudy(root, ctx, P) {
   const { store, today } = ctx;
   const D = P.D, EXAM = P.exam, R = P.recall;
   root.dataset.plan = P.id;   // D-124: barwa planu — w widokach MPW wspólne reguły nauki (--cfa) biorą --mpw
-  // D-128: adresy widoków „Horyzontu” działają też tutaj (`zalegle` → harmonogram zaległych, `praca` → dzień)
-  const v = ctx.params.get('v') || 'dzien', view = v === 'zalegle' ? 'harmonogram' : v === 'praca' ? 'dzien' : v;
+  // D-128: adresy widoków „Horyzontu” działają też tutaj (`zalegle` → harmonogram zaległych)
+  const v = ctx.params.get('v') || 'dzien', view = v === 'zalegle' ? 'harmonogram' : v;
   if (isHoryzont() && view !== 'fokus') return renderStudyHz(root, ctx, P);
   const link = o => `#/${P.id}?${new URLSearchParams({ v: view, ...Object.fromEntries(ctx.params), ...o })}`;
   // Ten sam adres nie wywołuje hashchange (np. drugi wpis error logu z rzędu) — wtedy przerysowanie wprost

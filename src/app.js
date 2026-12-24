@@ -40,9 +40,10 @@ import { renderKalendarz } from './modules/kalendarz.js';
 import { renderBezpieczenstwo } from './modules/bezpieczenstwo.js';
 import { renderRekompozycja } from './modules/rekompozycja.js';
 import { renderPielegnacja } from './modules/pielegnacja.js';
+import { renderPraca } from './modules/praca.js';
 import { renderPlaceholder } from './modules/placeholder.js';
 
-const RENDER = { dzis: renderDzis, dane: renderDane, dieta: renderDieta, suplementy: renderSuplementy, zapasy: renderZapasy, mealprep: renderMealPrep, trening: renderTrening, cfa: renderCFA, mpw: renderMPW, kalendarz: renderKalendarz, bezpieczenstwo: renderBezpieczenstwo, rekompozycja: renderRekompozycja, pielegnacja: renderPielegnacja };
+const RENDER = { dzis: renderDzis, dane: renderDane, dieta: renderDieta, suplementy: renderSuplementy, zapasy: renderZapasy, mealprep: renderMealPrep, trening: renderTrening, cfa: renderCFA, mpw: renderMPW, kalendarz: renderKalendarz, bezpieczenstwo: renderBezpieczenstwo, rekompozycja: renderRekompozycja, pielegnacja: renderPielegnacja, praca: renderPraca };
 const ctx = { store: null, storeError: null, update: { state: 'idle', check: async () => {}, apply: () => {} }, cloudAuto: null };
 // Komunikaty po akcji (B4): stały obszar nad dolnym paskiem, poza przerysowywanym <main> — widoczny także przy przewiniętej
 // stronie. Region aria-live istnieje od startu, więc czytniki ekranu odczytują każdy komunikat. Znika po 6 s.
@@ -132,7 +133,8 @@ function route() {
   const [path, qs] = (location.hash.replace(/^#\/?/, '') || 'dzis').split('?');
   // D-113: ekran startowy z Ustawień (tylko przy pustym adresie); strona Ustawienia — jak „Więcej”, poza rejestrem modułów
   const start = !location.hash.replace(/^#\/?/, '') && byId[startPref()] ? startPref() : null;
-  const id = start || path;
+  // D-132: Praca dyplomowa ma własny adres; dawny (`#/mpw?v=praca`, D-128) prowadzi w to samo miejsce
+  const id = start || (/^(mpw|cfa)$/.test(path) && new URLSearchParams(qs || '').get('v') === 'praca' ? 'praca' : path);
   return { id: byId[id] || (PAGES[id] && (id !== 'stojak' || isHoryzont())) ? id : 'dzis', params: new URLSearchParams(start ? '' : qs || '') };
 }
 
@@ -209,17 +211,19 @@ function tabModules(MODULES) {
   return ids ? ids.map(id => MODULES.find(m => m.id === id)) : MODULES.filter(m => m.tab);
 }
 // D-128: „Nauka” w pasku prowadzi do planu, który trwa: do egzaminu MPW, potem do egzaminu CFA, potem do pracy dyplomowej
-const studyHome = (d = today()) => (d <= SRC.mpw.exam ? '#/mpw' : d <= (SRC.cfa.exam || '') ? '#/cfa' : '#/mpw?v=praca');
+const studyHome = (d = today()) => (d <= SRC.mpw.exam ? '#/mpw' : d <= (SRC.cfa.exam || '') ? '#/cfa' : '#/praca');
 function nav(current) {
   // Zakładki i kolejność w grupach zależne od dnia (D-095: od 12.11.2026 MPW zamiast CFA)
   const MODULES = modulesOn(today());
   const tabs = tabModules(MODULES);
   const collapsed = sideCollapsed();
   // D-126 („Horyzont”): zakładka „Dziś” jako kapsuła z niebem i bieżącym punktem planu; domyślna zakładka planu nauki nazywa się „Nauka” i jest bieżąca
-  // w obu planach (przejście między nimi — odnośnik w nagłówku planu). Własny wybór zakładek z Ustawień zostaje bez zmian.
-  const hz = isHoryzont(), cap = hz && tabs.some(m => m.id === 'dzis'), study = ['mpw', 'cfa'], one = hz && !tabsPref(MODULES.map(m => m.id)) && tabs.filter(m => study.includes(m.id)).length === 1;
+  // w obu planach i w pracy dyplomowej (przejście między nimi — odnośnik w nagłówku planu). Własny wybór zakładek z Ustawień zostaje bez zmian.
+  const hz = isHoryzont(), cap = hz && tabs.some(m => m.id === 'dzis'), study = ['mpw', 'cfa', 'praca'], one = hz && !tabsPref(MODULES.map(m => m.id)) && tabs.filter(m => study.includes(m.id)).length === 1;
   // „Horyzont” (D-129): zakładki Suplementy, Zapasy i Meal prep są częścią Diety — w dolnym pasku świeci „Dieta”, chyba że moduł ma własną pozycję
   const at = isHoryzont() && ['suplementy', 'zapasy', 'mealprep'].includes(current) && !tabs.some(m => m.id === current) && tabs.some(m => m.id === 'dieta') ? 'dieta' : current;
+  // D-132: Bezpieczeństwo żywności bez własnej pozycji w panelu bocznym — świeci „Dieta”, z której się do niego wchodzi
+  const sideAt = byId[current]?.side === false ? 'dieta' : current;
   const tab = m => { const both = one && study.includes(m.id); return h('a', { href: both ? studyHome() : `#/${m.id}`, 'aria-current': m.id === at || (both && study.includes(current)) ? 'page' : null }, icon(both ? 'book-open' : m.icon, { size: 22 }), h('span', {}, both ? 'Nauka' : m.name)); };
   return [
     h('a', { class: 'skip-link', href: '#main' }, 'Przejdź do treści'),   // U-i: pominięcie panelu nawigacji
@@ -233,7 +237,7 @@ function nav(current) {
       searchButton(() => ctx.store?.state, 'side-search'),   // I4: globalne wyszukiwanie (⌘K)
       h('div', { class: 'side-groups' }, GROUPS.map(g => h('div', { class: 'side-group' },
         h('p', { class: 'side-gl' }, g),
-        MODULES.filter(m => m.group === g).map(m => h('a', { href: `#/${m.id}`, class: 'side-a', 'aria-current': m.id === current ? 'page' : null,
+        MODULES.filter(m => m.group === g && m.side !== false).map(m => h('a', { href: `#/${m.id}`, class: 'side-a', 'aria-current': m.id === sideAt ? 'page' : null,
           title: collapsed ? m.name : null, style: { '--dc': `var(--${m.domain})` } },
           icon(m.icon, { size: 20 }), h('span', { class: 'side-n' }, m.name)))))),
       h('div', { class: 'side-foot' }, themeSwitch(true),

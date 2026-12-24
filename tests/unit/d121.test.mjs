@@ -15,24 +15,24 @@ import mpwJson from '../../src/data/mpw.json' with { type: 'json' };
 
 const ZERO = '2026-11-23';
 
-test('D-121, D-123: pełna chronologia materiału — bloki w kolejności numerów; plany D-123 od 19.12 (CFA) i 20.12 (MPW), dni 23.11–18.12 bez bloków (usunięte), bez nadrabiania i przesunięć', () => {
+test('D-121, D-132: pełna chronologia materiału — bloki w kolejności numerów; plany D-132 od 25.12 (CFA) i 24.12 (MPW), dni 23.11–23.12 bez bloków (usunięte), bez nadrabiania i przesunięć', () => {
   const key = b => `${b.data} ${b.godz}`;
-  for (const [D, raw, start] of [[SRC.cfa.D, cfaJson.D.bloki, '2026-12-19'], [SRC.mpw.D, mpwJson.D.bloki, '2026-12-20']]) {
+  for (const [D, raw, start] of [[SRC.cfa.D, cfaJson.D.bloki, '2026-12-25'], [SRC.mpw.D, mpwJson.D.bloki, '2026-12-24']]) {
     const B = [...D.bloki].sort((a, b) => a.nr - b.nr);
     assert.equal(B.length, raw.length);
     assert.equal(B[0].data, start, D.version);
     assert.ok(B.every((b, i) => !i || key(b) > key(B[i - 1])), `${D.version}: chronologicznie`);
     assert.deepEqual(B.map(key), [...raw].sort((a, b) => a.nr - b.nr).map(key), `${D.version}: daty i godziny z pliku`);
   }
-  assert.deepEqual([...Object.keys(cfaByDay), ...Object.keys(mpwByDay)].filter(d => d < '2026-12-19'), [], 'D-123: bloki 23.11–18.12 usunięte');
+  assert.deepEqual([...Object.keys(cfaByDay), ...Object.keys(mpwByDay)].filter(d => d < '2026-12-24'), [], 'D-132: bloki sprzed 24.12 usunięte');
   const at = (by, d) => (by[d] || []).map(b => b.godz.slice(0, 5));
-  assert.deepEqual([at(cfaByDay, '2026-12-24'), at(mpwByDay, '2026-12-24')], [['08:00', '09:10', '10:10'], ['12:20', '13:30']], 'Wigilia: CFA rano, MPW w południe (D-123)');
+  assert.deepEqual([at(cfaByDay, '2026-12-24'), at(mpwByDay, '2026-12-24')], [[], ['08:00', '09:10', '10:10', '12:20', '13:30']], 'Wigilia: tylko MPW, do 14:23 (D-132)');
 });
 
 test('D-121, D-123: Dzień zero 23.11 — w planie, bez diety, dawek, treningu i zużycia (D-123: także bez bloków nauki); pielęgnacja tylko wieczorna; dni wcześniejsze ukryte', () => {
   const r = resolveDay(ZERO);
   assert.deepEqual([r.outside, r.zero, r.noDiet, r.kcal, r.doses.length, r.training, r.sessionLabel], [false, true, true, null, 0, null, 'Dzień zero']);
-  assert.equal(r.slots.filter(s => (s.cfa || []).length || s.mpw).length, 0, 'D-123: plany nauki od 19.12');
+  assert.equal(r.slots.filter(s => (s.cfa || []).length || s.mpw).length, 0, 'D-132: plany nauki od 24.12');
   assert.deepEqual(consumptionForDay(ZERO), {});
   const m = careModel([
     { kind: 'step', id: 's.r', pora: 'rano', text: '[TEST] rano' },

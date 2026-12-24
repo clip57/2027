@@ -30,7 +30,7 @@ function marks(c) {
   if (T) out.push(['thesis', `Praca dypl. ×${T}`, String(T), Array(Math.min(7, T)).fill(on), `Praca ×${T}`]);
   if (B?.kind === 'wolne') out.push(['free', B.short.replace(' — wolne', ''), 'św.', []]);
   if (M.length) out.push(['mpw', `${r.mpw.isSim ? 'Arkusz MPW' : 'MPW'} ×${M.length}`, String(M.length), M.map(st), r.mpw.isSim && `Arkusz ×${M.length}`]);
-  if (C.length) out.push(['cfa', `${r.cfa.isMock ? 'Arkusz LES' : 'CFA'} ×${C.length}`, String(C.length), C.map(st), r.cfa.isMock && `LES ×${C.length}`]);
+  if (C.length) out.push(['cfa', `${r.cfa.isMock ? 'Mock CFA' : 'CFA'} ×${C.length}`, String(C.length), C.map(st), r.cfa.isMock && `Mock ×${C.length}`]);
   if (r.dayType !== 'free') out.push(['train', SESSION[r.sessionName] || r.sessionName, '', c.exercises.length ? c.exercises.slice(0, 6).map(e => (c.setsOf(e).every(x => x.done) ? 'on' : '')) : [on]]);
   if (shop) out.push(['prep', `Zakupy ${shop.from}`, '', [on]]);
   return out;

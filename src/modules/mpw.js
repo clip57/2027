@@ -2,7 +2,7 @@
 // Wartościowych w tej samej formie co CFA — wspólny widok study.js, postęp `mpw.done` (D-123: z wersją planu), error log `mpw.err.*`. W okresie planu
 // moduł zajmuje miejsce CFA na pasku zakładek (registry.js).
 import { h, fmt, add, plural } from '../ui/dom.js';
-import { gen, parts, ratio } from '../ui/text.js';
+import { gen, knfText, parts, ratio } from '../ui/text.js';
 import { section } from '../ui/components.js';
 import { SRC, mpwByDay, mpwBloki } from '../core/data.js';
 import { headDate, longDate, shortDate, dayShort } from '../core/dates.js';
@@ -13,7 +13,7 @@ import { MPW_PLAN_VERSION } from '../core/storage/validate.js';
 
 const D = { ...SRC.mpw.D, bloki: mpwBloki };
 // Tryby planu MPW 2027 (D-123) oraz wcześniejszych wersji (D-095, D-096) — nieznany tryb bez koloru
-const MODE_CLASS = { LEKTURA: 'm-fp', PRAKTYKA: 'm-pr', PYTANIA: 'm-pr', ARKUSZ: 'm-mo', 'OMÓWIENIE': 'm-an',
+const MODE_CLASS = { LEKTURA: 'm-fp', PRAKTYKA: 'm-pr', PYTANIA: 'm-pr', ARKUSZ: 'm-mo', 'OMÓWIENIE': 'm-an', 'POWTÓRKA': 'm-co',
   'PRAWO – FIRST PASS': 'm-fp', 'LITERATURA – FIRST PASS': 'm-fp', 'PRAWO – 2. PRZEJŚCIE': 'm-co', 'AUDYT PRAWNY': 'm-co', 'POWTÓRKA CAŁOŚCI': 'm-co',
   'POWTÓRKA SKUMULOWANA': 'm-co', 'ACTIVE RECALL': 'm-ar', SYMULACJA: 'm-mo', 'ANALIZA BŁĘDÓW': 'm-an', 'STRATEGIA +2/0/−1': 'm-an',
   'TEST TEMATYCZNY KNF': 'm-pr', 'DRILL OBLICZENIOWY': 'm-pr', 'TRENING EGZAMINACYJNY': 'm-pr', 'BAZA PYTAŃ WATS': 'm-pr' };
@@ -62,7 +62,7 @@ export const MPW_PLAN = {
   mock: { word: 'Symulacja', day: simLabel, short: d => `arkusz z ${D.simTest[d]}`, title: d => `Sesja ${D.simTest[d]}`, questions: Number(FORMAT.match(/\d+/)?.[0]) || 0 },
   examTime: SRC.mpw.examTime, examNote: FORMAT,
   // Punkty zakresu KNF i priorytet bloku (z planu)
-  meta: b => [b.knf && h('span', { class: 'muted' }, `KNF ${b.knf}`), b.priorytet && h('span', { class: `mw-prio mw-p-${b.priorytet.toLowerCase().replace(/[^a-z]+/g, '-')}` }, b.priorytet)],
+  meta: b => [b.knf && h('span', { class: 'muted' }, `KNF ${knfText(b.knf)}`), b.priorytet && h('span', { class: `mw-prio mw-p-${b.priorytet.toLowerCase().replace(/[^a-z]+/g, '-')}` }, b.priorytet)],
   // Zadania bloków (U6): poza pakietem aplikacji — wczytywane przy otwarciu modułu (renderMPW)
   tasks: true, taskOf: b => planTasks('mpw')?.[b.nr] || null, tasksReady: () => !!planTasks('mpw'),
   searchHint: 'temat, źródło, artykuły, punkt KNF, data',

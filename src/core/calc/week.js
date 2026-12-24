@@ -63,6 +63,6 @@ export function milestones(from) {
   for (const f of SRC.phases.phases) out.push({ date: f.from, area: 'train', text: `Początek Fazy ${f.phase}` });
   const M = /** @type {any} */ (SRC.mpw.D), C = /** @type {any} */ (SRC.cfa.D);
   for (const d of M.mockCFA) out.push({ date: d, area: 'mpw', text: `Arkusz MPW z ${M.simTest[d]}` });
-  for (const d of C.mockCFA) out.push({ date: d, area: 'cfa', text: 'Arkusz LES 2027' });
+  for (const d of C.mockCFA) out.push({ date: d, area: 'cfa', text: `Mock CFA: ${/** @type {any} */ (C).mockName[d]}` });
   return out.filter(x => x.date >= from).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }

@@ -20,10 +20,10 @@ test('D-126: strony zbioru aktów, powroty i podstawa bloku pochodzą wprost z p
   let n = 0;
   for (const t of SRC.mpw.D.bloki) {
     const x = taskExtras(t);
-    if (t.strony_zbioru) { n++; assert.equal(Object.entries(x.collection).map(([k, v]) => `${k} ${v}`).join(' | '), t.strony_zbioru, `blok ${t.nr}`); }
+    if (t.strony_zbioru) { n++; assert.equal(x.collection, t.strony_zbioru, `blok ${t.nr}`); }
     if (t.powroty) assert.equal(x.back.join(', '), t.powroty.split(/[,|]\s*/).map(v => v.trim()).filter(Boolean).join(', '), `blok ${t.nr}`);
     assert.equal(x.basis.length, (t.zaleznosci || '').split(/[,|]/).filter(v => v.trim()).length, `blok ${t.nr}`);
   }
   assert.ok(n > 50, `bloki ze zbiorem aktów: ${n}`);
-  assert.deepEqual(taskExtras(null), { collection: {}, back: [], basis: [], review: '', minutes: 0, modules: [] });
+  assert.deepEqual(taskExtras(null), { collection: '', back: [], basis: [], review: '', minutes: 0, weight: '', sources: [], modules: [] });
 });

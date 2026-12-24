@@ -24,7 +24,7 @@ async def sequence(pw, look):
     b, pg, errs = await boot(pw, 390, 'dark', at(*D, 16, 52), look=look, data=False); hz = look == 'horyzont'; out = {}
     tiles = f'{ROW} .ck' if hz else '.cfa-list .cfa-row .set-toggle'
     for m in ('mpw', 'cfa'):
-        d = '2026-12-22'; await go(pg, f'{m}?v=dzien&d={d}', tiles); t = pg.locator(tiles)
+        d = '2026-12-29'; await go(pg, f'{m}?v=dzien&d={d}', tiles); t = pg.locator(tiles)
         await t.nth(1).click(); await wait(pg, "s => document.querySelectorAll(s)[1].getAttribute('aria-pressed') === 'true'", tiles)
         await pg.get_by_role('button', name='Oznacz cały dzień').click(); await wait(pg, "s => [...document.querySelectorAll(s)].every(e => e.getAttribute('aria-pressed') === 'true')", tiles)
         await pg.get_by_role('button', name='Wyczyść dzień').click(); await wait(pg, "s => [...document.querySelectorAll(s)].every(e => e.getAttribute('aria-pressed') === 'false')", tiles)
@@ -46,7 +46,7 @@ async def run_zapisy(pw, w, engine='chromium'):
     ok(str(days) in hero and 'Egzamin MPW' in hero and f"0 z {len(B['mpw'])}" in hero and f'{len(due)}' in hero, f'{tag}: nagłówek — {days} dni, bloki, zaległe z pliku planu')
     top = pg.locator('.hz-mh-now' if w < 1000 else '.is-panel').first; ok(q['temat'] in re.sub(r'\s+', ' ', await top.text_content()), f'{tag}: bieżący blok Q w nagłówku albo obok listy')
     await top.get_by_role('button', name='Blok wykonany').click(); await wait(pg, "() => /1 z \\d+/.test(document.querySelector('.hz-mh').textContent)"); e = await pg.evaluate(EV, 'mpw.done')
-    ok(len(e) == 1 and e[0]['block'] == q['nr'] and e[0]['done'] is True and e[0]['plan'] == 2, f'{tag}: „Blok wykonany” zapisuje mpw.done z wersją planu ({e})')
+    ok(len(e) == 1 and e[0]['block'] == q['nr'] and e[0]['done'] is True and e[0]['plan'] == 3, f'{tag}: „Blok wykonany” zapisuje mpw.done z wersją planu ({e})')
     ok(await pg.locator(f'{ROW} .ck[aria-pressed="true"]').count() == 1 and f'1 z {len(l)} bloków' in await text(pg, '.hz-view.is-dzien'), f'{tag}: lista dnia i licznik odświeżone w miejscu')
     await pg.locator('.toast').get_by_role('button', name=re.compile('^Cofnij')).click(); await wait(pg, "() => !document.querySelector('.hz-view .ck[aria-pressed=\"true\"]')"); ok((await pg.evaluate(EV, 'mpw.done'))[-1]['done'] is False, f'{tag}: „Cofnij” z komunikatu')
     # Zaległe: najstarsze pierwsze; odhaczenie zmniejsza licznik, okno „Plan nadrabiania” to ta sama lista
@@ -99,10 +99,10 @@ async def run_widoki(pw, w, engine='chromium'):
     total = sum(int(x.split(' h ')[0]) * 60 + int(x.split(' h ')[1].split()[0]) if ' h ' in x else 0 for x in sums); ok('350' in t and 'h 41 min' in t and '21.06.2027' in t and len(sums) == 99 and total == 350 * 60 + 41, f'{tag}: praca dyplomowa — {len(sums)} dni, {total} min, obrona 21.06')
     n0 = len(await pg.evaluate(EV, 'mpw.done')) + len(await pg.evaluate(EV, 'setting')); ok(n0 == 0 and await pg.locator('.hz-view.is-praca .ck').count() == 0, f'{tag}: oglądanie niczego nie zapisuje')
     # Stany planu i wejście „Nauka” zależnie od daty
-    for d, h, route, want in (((2026, 12, 1), 10, 'mpw', ['19', 'Start planu', '20.12.2026']), ((2027, 3, 20), 9, 'mpw', ['0 dni', 'Egzamin MPW dziś', '11:00']), ((2027, 6, 22), 10, 'cfa', ['Po egzaminie', '13.05.2027'])):
+    for d, h, route, want in (((2026, 12, 1), 10, 'mpw', ['23', 'Start planu', '24.12.2026']), ((2027, 3, 20), 9, 'mpw', ['0 dni', 'Egzamin MPW dziś', '11:00']), ((2027, 6, 22), 10, 'cfa', ['Po egzaminie', '13.05.2027'])):
         await clock(pg, d, h, 0, route, '.hz-mh'); t = await text(pg, '.hz-mh'); t2 = re.sub(r'(\d)(dni)', r'\1 \2', t); ok(all(x in t2 for x in want), f'{tag}: stan {d} {route} ({t[:90]})')
     if w < 700:
-        for d, want in (((2027, 1, 12), '#/mpw'), ((2027, 4, 7), '#/cfa'), ((2027, 6, 1), '#/mpw?v=praca')):
+        for d, want in (((2027, 1, 12), '#/mpw'), ((2027, 4, 7), '#/cfa'), ((2027, 6, 1), '#/praca')):
             await clock(pg, d, 10, 0, 'dieta', '.tabs'); a = await pg.locator('.tabs a', has_text='Nauka').get_attribute('href'); ok(a == want, f'{tag}: „Nauka” w pasku {d} → {a}')
     ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
@@ -120,7 +120,7 @@ async def run_skupienie(pw, w, engine='chromium'):
     # Klawiatura i przyciski: poprzedni, następny, Enter zapisuje i przechodzi dalej
     await clock(pg, D, 16, 52, 'mpw?v=fokus', f'{F} h1'); await pg.keyboard.press('ArrowRight'); await wait(pg, "() => document.querySelector('.hz-fx-g b').textContent.endsWith('X')"); u = pg.url; await pg.reload(); await pg.wait_for_selector(f'{F} h1'); ok(await cur() == 'MPW, blok X' and 'b=' in u, f'{tag}: strzałka — następny blok, zostaje po odświeżeniu')
     await pg.get_by_role('button', name='Poprzedni blok').click(); await wait(pg, "() => document.querySelector('.hz-fx-g b').textContent.endsWith('Q')"); await pg.evaluate('document.activeElement.blur()'); await pg.keyboard.press('Enter'); await wait(pg, "() => document.querySelector('.hz-fx-g b').textContent.endsWith('X')"); e = await pg.evaluate(EV, 'mpw.done')
-    ok(len(e) == 1 and e[0]['block'] == q['nr'] and e[0]['done'] and e[0]['plan'] == 2, f'{tag}: Enter zapisuje blok i pokazuje następny ({e})')
+    ok(len(e) == 1 and e[0]['block'] == q['nr'] and e[0]['done'] and e[0]['plan'] == 3, f'{tag}: Enter zapisuje blok i pokazuje następny ({e})')
     await pg.locator('.hz-fx-d button').nth([x['blok'] for x in l].index('Q')).click(); await pg.get_by_role('button', name='Wykonany, cofnij').click(); await pg.get_by_role('button', name='Blok wykonany').wait_for(); ok((await pg.evaluate(EV, 'mpw.done'))[-1]['done'] is False, f'{tag}: cofnięcie z wykonanego bloku')
     if w < 700 and engine == 'chromium':
         box = await pg.locator('.hz-fx-u h1').bounding_box(); cdp = await pg.context.new_cdp_session(pg); y = box['y'] + 10
@@ -133,7 +133,7 @@ async def run_skupienie(pw, w, engine='chromium'):
     await pg.wait_for_selector('.hz-fx-e'); ok('Dziś nie ma już bloków nauki' in await text(pg, '.hz-fx-e') and await pg.locator('.hz-fx-d .is-on').count() == len(l), f'{tag}: pusty stan po ostatnim bloku'); await pg.get_by_role('link', name='Wróć do planu').click(); await pg.wait_for_selector(ROW)
     await go(pg, 'mpw?v=fokus&d=2027-02-19', '.hz-fx-e'); ok('Dzień bez bloków nauki' in await text(pg, '.hz-fx-e'), f'{tag}: dzień bez bloków'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
-VIEWS = ['mpw', 'mpw?v=zalegle', 'mpw?v=harmonogram', 'mpw?v=kalendarz', 'mpw?v=log', 'mpw?v=plan', 'mpw?v=praca', 'mpw?v=fokus', 'cfa', 'cfa?v=harmonogram', 'cfa?v=kalendarz', 'cfa?v=plan', 'cfa?v=fokus&d=2027-01-11']
+VIEWS = ['mpw', 'mpw?v=zalegle', 'mpw?v=harmonogram', 'mpw?v=kalendarz', 'mpw?v=log', 'mpw?v=plan', 'praca', 'mpw?v=fokus', 'cfa', 'cfa?v=harmonogram', 'cfa?v=kalendarz', 'cfa?v=plan', 'cfa?v=fokus&d=2027-01-11']
 SMALL = """() => [...document.querySelectorAll('main :is(button, select, input:not([type=hidden]), .hz-btn, .hz-round, .hz-tabs a, a.hz-cd)')].filter(e => e.getClientRects().length).map(e => [e, (e.matches('.hz-se-f input, .hz-zp-q input, .hz-zk-q input, .hz-us-k input, .chk input') ? e.closest('label') || e.parentElement : e).getBoundingClientRect()]).filter(([e, r]) => (r.height < 43.5 || r.width < (e.matches('.hz-cd') ? 38 : 43.5)) && !e.matches('.hz-row-b') && r.height > 0).map(([e, r]) => `${e.className || e.tagName} „${(e.textContent || '').slice(0, 20)}” ${Math.round(r.width)}×${Math.round(r.height)}`)"""
 CUT = """() => { const out = []; for (const e of document.querySelectorAll('main :is(h1, h2, h3, p, b, strong, dd, dt, a, button, time, li, span)')) { if (!e.getClientRects().length || e.closest('.sr-only, .hz-tabs, .hz-fx-d, .hz-w-r, svg') || e.matches('.sr-only')) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect();
   if (s.display !== 'inline' && e.clientWidth && e.scrollWidth > e.clientWidth + 1 && s.overflowX === 'visible') out.push('poza polem: ' + e.className + ' „' + e.textContent.slice(0, 24) + '”'); if ((r.right > innerWidth + 1 || r.left < -1) && !e.closest('.hz-tab-o')) out.push('poza oknem: ' + e.className + ' „' + e.textContent.slice(0, 24) + '”'); } return [...new Set(out)]; }"""

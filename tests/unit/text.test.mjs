@@ -1,7 +1,7 @@
 // D-124: jeden zapis liczb, procentów, dat i odmiany w całym interfejsie (src/ui/text.js, src/ui/dom.js, src/core/dates.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain, macroText, ratio, kgReps, rich, gen, daysText } from '../../src/ui/text.js';
+import { plain, macroText, ratio, kgReps, rich, gen, daysText, knfText } from '../../src/ui/text.js';
 import { pct, plural } from '../../src/ui/dom.js';
 import { headDate, listDate, spanDate } from '../../src/core/dates.js';
 import { SRC } from '../../src/core/data.js';
@@ -61,4 +61,11 @@ test('zapisy ze źródeł planu: po plain() żadna liczba przy jednostce nie ma 
   };
   for (const k of ['diet', 'supplements', 'training', 'recipes']) if (SRC[k]) walk(SRC[k], k);
   assert.deepEqual(bad.slice(0, 5), []);
+});
+
+test('D-132: punkty zakresu KNF — bez powtórzeń i kresek „|” z planu', () => {
+  assert.equal(knfText('4.3.1 | 4.3.1'), '4.3.1');
+  assert.equal(knfText('KNF 4.1.1 | KNF 4.1.1–3'), '4.1.1; 4.1.1–3');
+  assert.equal(knfText('2.2 / 2.7 | 2.5 / 2.7'), '2.2 / 2.7; 2.5 / 2.7');
+  assert.equal(knfText('9.1.12'), '9.1.12');
 });

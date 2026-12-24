@@ -2,7 +2,7 @@
 // (cfa.done) i error log (cfa.err.*), eksport i import CSV zgodny z v3. Widok wspólny z planem MPW (D-095) — study.js.
 import { h, fmt, add, plural } from '../ui/dom.js';
 import { planTasks, loadPlanTasks } from '../core/plan-tasks.js';
-import { gen, parts, ratio } from '../ui/text.js';
+import { gen, knfText, parts, ratio } from '../ui/text.js';
 import { section } from '../ui/components.js';
 import { SRC, cfaByDay } from '../core/data.js';
 import { longDate, shortDate, dayShort } from '../core/dates.js';
@@ -12,9 +12,9 @@ import { CFA_PLAN_VERSION } from '../core/storage/validate.js';
 
 const D = SRC.cfa.D;
 // D-103: plan V44 ma tryby CZYTANIE (jak FIRST PASS) i DOPRECYZOWANIE (jak CONSOLIDATION); D-116: plan 2027 — LEKTURA, PIERWSZE PODEJŚCIE (bank pytań),
-// POWTÓRKA, SYMULACJA (mock), ANALIZA (korekta mocka); D-123: LEKTURA, PYTANIA, PRAKTYKA (kazusy), ARKUSZ (próba LES)
+// POWTÓRKA, SYMULACJA (mock), ANALIZA (korekta mocka); D-123: LEKTURA, PYTANIA, PRAKTYKA (kazusy), ARKUSZ (próba LES); D-132: trzy mocki (nazwy z planu, `mockName`), OMÓWIENIE, POWTÓRKA
 const MODE_CLASS = { 'FIRST PASS': 'm-fp', CZYTANIE: 'm-fp', LEKTURA: 'm-fp', CONSOLIDATION: 'm-co', DOPRECYZOWANIE: 'm-co', 'POWTÓRKA': 'm-co', MOCK: 'm-mo', SYMULACJA: 'm-mo',
-  ARKUSZ: 'm-mo', PYTANIA: 'm-pr', PRAKTYKA: 'm-pr',
+  ARKUSZ: 'm-mo', PYTANIA: 'm-pr', PRAKTYKA: 'm-pr', 'OMÓWIENIE': 'm-an',
   'ANALIZA BŁĘDÓW': 'm-an', ANALIZA: 'm-an', PRACTICE: 'm-pr', 'PIERWSZE PODEJŚCIE': 'm-pr', 'ACTIVE RECALL': 'm-ar' };
 const FIRST_PASS = new Set(['CZYTANIE', 'LEKTURA']);   // pierwsze przejście działu (pole `topic`)
 const HAS_RECALL = (D.nightRecall?.length ?? 1) > 0;   // D-116: plan 2027 bez sesji recall 22:00
@@ -33,8 +33,8 @@ function plan(root, { done, pace, late, rs }) {
         h('span', { class: 'prog-bar' }, h('span', { class: 'prog-fill', style: { width: `${nrs.length ? (k / nrs.length) * 100 : 0}%`, background: 'var(--cfa)' } })),
         h('p', { class: 'muted small' }, parts(`${ratio(k, nrs.length)} ${gen(nrs.length, 'bloku', 'bloków')} · ${t.strony} s. · ${shortDate(t.start)}–${shortDate(t.koniecd)}`)));
     }))),
-  section('h-mocks', 'Próby egzaminu (arkusze LES)', h('ul', { class: 'tech-list' }, D.mockCFA.map((d, i) => h('li', {},
-    h('a', { href: `#/cfa?v=dzien&d=${d}` }, `Arkusz LES ${i + 1}: ${dayShort(d)} ${shortDate(d)}`),
+  section('h-mocks', 'Mocki CFA', h('ul', { class: 'tech-list' }, D.mockCFA.map(d => h('li', {},
+    h('a', { href: `#/cfa?v=dzien&d=${d}` }, `${D.mockName[d]}: ${dayShort(d)} ${shortDate(d)}`),
     ` — ${ratio((cfaByDay[d] || []).filter(b => done.has(b.nr)).length, (cfaByDay[d] || []).length)} ${gen((cfaByDay[d] || []).length, 'bloku', 'bloków')}`)))),
   // D-123: etapy planu (kolumna `etap` planu CFA 2027) — zakres dat, liczba bloków i wykonanie
   D.etapy?.length > 0 && section('h-phases', 'Etapy planu', h('dl', { class: 'kv' }, D.etapy.map(e => {
@@ -58,11 +58,11 @@ export const CFA_PLAN = {
   modeClass: MODE_CLASS,
   // Recall 22:00 (I11): odhaczenie jako ustawienie `cfa.recall:<data>` (istniejący typ `setting`)
   recall: HAS_RECALL ? { days: recallDays, key: recallKey, done: recallDone, stats: recallStats } : null,
-  mock: { word: 'Arkusz LES', day: () => 'próba egzaminu (arkusz LES)', short: () => 'arkusz LES', title: () => 'LES 2027' }, examNote: 'Level I',
+  mock: { word: 'Mock CFA', day: d => `mock CFA (${D.mockName[d]})`, short: () => 'mock CFA', title: d => D.mockName[d] }, examNote: 'Level I',
   log: { placeholder: 'np. FI — duration, LM 3', csv: 'error-log.csv', importV3: true },
   // D-116: punkty KNF / priorytet (bloki lektury) i zadania bloków (wczytywane osobno jak w MPW — U6)
   // D-123: w planie 2027 pole knf to powiązania z obszarami KNF (MPW) — już z prefiksem „KNF”
-  meta: b => [b.knf && h('span', { class: 'muted' }, /^KNF\b/.test(b.knf) ? b.knf : `LOS ${b.knf}`), b.priorytet && h('span', { class: `mw-prio mw-p-${b.priorytet.toLowerCase().replace(/[^a-z]+/g, '-')}` }, b.priorytet)],
+  meta: b => [b.knf && h('span', { class: 'muted' }, /^KNF\b/.test(b.knf) ? `KNF ${knfText(b.knf)}` : `LOS ${b.knf}`), b.priorytet && h('span', { class: `mw-prio mw-p-${b.priorytet.toLowerCase().replace(/[^a-z]+/g, '-')}` }, b.priorytet)],
   tasks: true, taskOf: b => planTasks('cfa')?.[b.nr] || null, tasksReady: () => !!planTasks('cfa'),
   plan,
 };

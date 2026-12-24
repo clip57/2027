@@ -154,7 +154,8 @@ export function renderDieta(root, ctx) {
         })())))),
     h('details', { class: 'panel fold dt-extra' }, h('summary', {}, h('h2', {}, 'Zamienniki (opcjonalnie)')),
       h('ul', { class: 'food' }, s.optional.map(o => h('li', {}, h('span', { class: 'f-n' }, o.name), h('span', { class: 'f-q' }, qty(o.label)), macroLine(o))))),
-    h('details', { class: 'panel fold dt-extra' }, h('summary', {}, h('h2', {}, 'Przyprawy')), h('p', { class: 'chips' }, s.spices.map(x => h('span', { class: 'chip' }, x)))));
+    h('details', { class: 'panel fold dt-extra' }, h('summary', {}, h('h2', {}, 'Przyprawy')), h('p', { class: 'chips' }, s.spices.map(x => h('span', { class: 'chip' }, x)))),
+    h('a', { class: 'btn', href: '#/bezpieczenstwo' }, icon('shield-check', { size: 18 }), 'Bezpieczeństwo żywności'));   // D-132: bez pozycji w panelu bocznym
 
   add(root, h('div', { class: 'dt-grid' }, aside, main));
 }

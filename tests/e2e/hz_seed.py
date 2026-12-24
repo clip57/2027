@@ -15,7 +15,7 @@ def events(day, time, study=True, train=True, sets=5, stock=False, care=False):
     def ev(t, d, at):
         nonlocal n; n += 1; ms = int(dt.datetime.fromisoformat(at + 'T10:00:00+00:00').timestamp() * 1000)
         out.append({'id': f'seed-{n:06d}', 'hlc': f'{ms:013d}:{n:04d}:seeddevice', 'dev': 'seeddevice', 't': t, 'v': 1, 'at': at + 'T10:00:00.000Z', 'd': d})
-    for k, plan, miss in (('mpw', 2, {74, 99}), ('cfa', 17, {12, 40})) if study else ():
+    for k, plan, miss in (('mpw', 3, {74, 99}), ('cfa', 18, {12, 28})) if study else ():
         for b in data(k)['D']['bloki']:
             if (b['data'], b['godz'][6:11]) < (day, time) and b['nr'] not in miss: ev(f'{k}.done', {'block': b['nr'], 'done': True, 'plan': plan}, b['data'])
     d, last, first, T = dt.date(2026, 11, 24), dt.date.fromisoformat(day), {}, data('training')['days']

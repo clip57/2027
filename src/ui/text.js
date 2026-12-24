@@ -13,8 +13,12 @@ export const ratio = (k, n) => `${k} / ${n}`;
 /** Rzeczownik po „z N” i „k / N”: „0 / 1 bloku”, „2 z 6 bloków”. */
 export const gen = (n, one, many) => (n === 1 ? one : many);
 
-/** Rozmiar bloku nauki słowami (D-126): „10 stron”, „14 pytań” albo pusty tekst, gdy plan nie podaje liczby. @param {{ pages: number, questions: number }} o */
-export const sizeText = o => (o.questions ? `${o.questions} ${plural(o.questions, 'pytanie', 'pytania', 'pytań')}` : o.pages ? `${o.pages} ${plural(o.pages, 'strona', 'strony', 'stron')}` : '');
+const UNITS = /** @type {Record<string, [string, string, string]>} */ ({ zada: ['zadanie', 'zadania', 'zadań'], kazus: ['kazus', 'kazusy', 'kazusów'] });
+/** Rozmiar bloku nauki słowami (D-126): „10 stron”, „14 pytań” albo pusty tekst, gdy plan nie podaje liczby. @param {{ pages: number, questions: number, unit?: string }} o */
+export const sizeText = o => (o.questions ? `${o.questions} ${plural(o.questions, ...(UNITS[o.unit] || ['pytanie', 'pytania', 'pytań']))}` : o.pages ? `${o.pages} ${plural(o.pages, 'strona', 'strony', 'stron')}` : '');
+
+/** Punkty zakresu KNF z planu (D-132): blok z kilkoma częściami ma punkty rozdzielone „ | ” — bez powtórzeń, po średniku. @param {string} t */
+export const knfText = t => [...new Set(String(t).replace(/KNF /g, '').split(' | '))].join('; ');
 
 /** Liczba dni z ułamkiem: „1 dzień”, „4 dni”, „4,5 dnia”. */
 export const daysText = n => { const v = Math.round(n * 10) / 10; return `${fmt(v, 1)} ${Number.isInteger(v) ? plural(v, 'dzień', 'dni', 'dni') : 'dnia'}`; };

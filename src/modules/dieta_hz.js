@@ -48,7 +48,7 @@ export function renderDietaHz(root, ctx) {
   function stocks() {
     if (!inv) return null; const l = [...new Set(S.meals.flatMap(m => m.items.map(i => i.prod)).filter(p => p && catalogById[p]))].map(stock).filter(z => z && ['CRITICAL', 'WARNING'].includes(z.status)).sort((a, b) => (a.fc?.days ?? 0) - (b.fc?.days ?? 0)), list = x => h('ul', { class: 'hz-lk' }, x.map(z => h('li', {}, h('b', {}, nb(z.it.name)), h('strong', {}, nb(`${fmt(z.st, 1)} ${z.it.unit}`)), h('small', {}, z.status === 'CRITICAL' && icon('triangle-alert', { size: 16 }), lasts(z)))));
     return h('section', {}, h('h2', {}, 'Składniki na wyczerpaniu'), l.length ? [list(l.slice(0, 8)), l.length > 8 && more('dt-low', `Pokaż pozostałe: ${l.length - 8}`, false, list(l.slice(8)))] : h('p', { class: 'hz-mute' }, Object.keys(inv.counts).length ? 'Wszystkie składniki tego planu mają wystarczający zapas.' : 'Brak stanów. Ustaw je w Zapasach.'),
-      h('div', { class: 'hz-acts' }, l.length ? link('Lista zakupów', '#/zapasy?a=zakupy', { ic: 'shopping-cart', cls: 'is-quiet' }) : link('Zapasy', '#/zapasy', { ic: 'package', cls: 'is-quiet' })));
+      h('div', { class: 'hz-acts' }, l.length ? link('Lista zakupów', '#/zapasy?a=zakupy', { ic: 'shopping-cart', cls: 'is-quiet' }) : link('Zapasy', '#/zapasy', { ic: 'package', cls: 'is-quiet' }), link('Bezpieczeństwo żywności', '#/bezpieczenstwo', { ic: 'shield-check', cls: 'is-quiet' })));
   }
   function diffs() {
     const other = [0, 1, 2].filter(p => p !== phase), rows = new Map(); for (const p of other) for (const x of phaseDiff(kind, phase, p)) { if (!rows.has(x.name)) rows.set(x.name, {}); rows.get(x.name)[p] = [amount({ label: x.from }), amount({ label: x.to })]; }

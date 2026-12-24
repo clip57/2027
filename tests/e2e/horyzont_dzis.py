@@ -19,7 +19,7 @@ async def run_zapisy(pw, w, engine='chromium'):
     """Panel „Teraz”: pełne parametry bloku, dawki, seria i krok — zapis tym samym zdarzeniem co w modułach, cofnięcie, następny punkt po upływie czasu."""
     tag = f'zapisy {w} px {engine}'; D = (2027, 1, 12); q = PLAN['mpw'][('2027-01-12', 'Q')]
     b, pg, errs = await boot(pw, w, 'dark', at(*D, 16, 52), engine=engine); await go(pg, 'dzis'); await pg.wait_for_selector('.hz-task')
-    now = await text(pg, '#hz-now'); pages = re.search(r'PDF ([\d–, ]+?) \(', q['do_przeczytania']).group(1)
+    now = await text(pg, '#hz-now'); pages = re.search(r's\. ([\d–, ]*\d)', q['do_przeczytania']).group(1)
     ok(await text(pg, '#hz-now h2') == q['temat'], f'{tag}: tytuł panelu to temat trwającego bloku')
     ok(pages in now and f"nr {q['nr']} z {len(PLAN['mpw'])}" in now and 'lektura, 10 stron' in now, f'{tag}: strony z planu dużym pismem ({pages}), numer bloku, tryb i liczba stron')
     ok(q['zadania'] in now and 'Zbiór aktów' in now and '3214–3219' in now, f'{tag}: zadania i strony zbioru aktów bez otwierania szczegółów')
@@ -27,7 +27,7 @@ async def run_zapisy(pw, w, engine='chromium'):
     if w < 1000: await pg.get_by_text('Wskazówka, kryterium, materiały').click()
     full = await text(pg, '#hz-now'); ok(q['kryterium_ukonczenia'] in full and 'Zakres KNF' in full and 'Wraca do' in full, f'{tag}: wskazówka, kryterium, zakres KNF i powroty w panelu')
     n0 = len(await pg.evaluate(EV, 'mpw.done')); await pg.get_by_role('button', name='Blok wykonany').click(); await pg.wait_for_selector('#hz-now.is-done'); e = await pg.evaluate(EV, 'mpw.done')
-    ok(len(e) == n0 + 1 and e[-1]['block'] == q['nr'] and e[-1]['done'] is True and e[-1]['plan'] == 2, f'{tag}: „Blok wykonany” zapisuje mpw.done z wersją planu ({e[-1]})')
+    ok(len(e) == n0 + 1 and e[-1]['block'] == q['nr'] and e[-1]['done'] is True and e[-1]['plan'] == 3, f'{tag}: „Blok wykonany” zapisuje mpw.done z wersją planu ({e[-1]})')
     ok(await pg.locator('.hz-tw.is-now, .hz-tw.is-done').count() >= 1 and await pg.locator('.hz-arc-c[aria-label="Bloki MPW: 1 z 6"]').count() == 1, f'{tag}: postęp w liczbach dnia: 1 z 6')
     await pg.locator('.toast').get_by_role('button', name=re.compile('^Cofnij')).click(); await pg.wait_for_selector('#hz-now:not(.is-done)'); e = await pg.evaluate(EV, 'mpw.done'); ok(e[-1]['done'] is False, f'{tag}: „Cofnij” z komunikatu zapisuje cofnięcie')
     # Dawki okna przy bloku: nazwa raz, odhaczenie przez `setting`

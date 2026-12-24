@@ -37,8 +37,8 @@ let SOURCES = null;
 /** Źródła lektury MPW: blok z dwoma aktami liczy się przy obu, strony trafiają do właściwego. @returns {{ name: string, l: any[], pages: number }[]} */
 function sources(D) {
   if (SOURCES) return SOURCES; const M = new Map();
-  for (const b of D.bloki) { const seen = new Set(), rows = read(b).rows; for (const w of rows) { const p = w.pages.find(x => x[0] === 'PDF' || x[0] === 'druk'); if (!w.code && !p) continue;
-    const k = w.code || w.what, x = M.get(k) || { name: w.code ? `${w.code} ${w.what}` : w.what, l: [], pages: 0 }; x.pages += w.n || rangeCount(p?.[1] || ''); if (!seen.has(k)) { seen.add(k); x.l.push(b); } M.set(k, x); } }
+  for (const b of D.bloki) { const seen = new Set(), rows = read(b).rows; for (const w of rows) { const p = w.pages[0]; if (!p || b.tryb !== 'LEKTURA') continue;
+    const k = w.what, x = M.get(k) || { name: w.what, l: [], pages: 0 }; x.pages += w.n || rangeCount(p?.[1] || ''); if (!seen.has(k)) { seen.add(k); x.l.push(b); } M.set(k, x); } }
   return (SOURCES = [...M.values()]);
 }
 const span = l => (l[0].data === l[l.length - 1].data ? shortDate(l[0].data) : `${shortDate(l[0].data)}–${shortDate(l[l.length - 1].data)}`);
@@ -58,7 +58,7 @@ export function planView(box, s) {
       facts(pace.due > 0 && ['Plan do wczoraj', `${pace.doneDue} z ${pace.due}`], pace.ahead > 0 && ['Z wyprzedzeniem', String(pace.ahead)], rs?.due > 0 && ['Recall', `${rs.doneDue} z ${rs.due}`])),
     D.etapy?.length > 0 && h('section', { class: 'hz-ph', 'data-domain': id }, h('h2', {}, 'Etapy'), h('ol', {}, D.etapy.map(e => { const l = B.filter(b => b.etap === e.nazwa), k = s.count(l); return h('li', {}, h('p', {}, h('b', {}, nb(e.nazwa)), h('span', {}, `${e.od === e.do ? shortDate(e.od) : `${shortDate(e.od)}–${shortDate(e.do)}`}, ${k} z ${l.length}`)),
       h('span', { class: 'hz-ph-a', 'aria-hidden': 'true' }, h('i', { style: { left: `${where(e.od)}%`, width: `${Math.max(1.2, (diffDays(e.od, e.do) + 1) / total * 100)}%`, '--ok': `${l.length ? k / l.length * 100 : 0}%` } }), inPlan && h('u', { style: { left: `${where(today)}%` } }))); }))),
-    h('section', { class: 'hz-mk', 'data-domain': id }, h('h2', {}, id === 'mpw' ? 'Arkusze egzaminacyjne' : 'Arkusze LES'), h('ol', {}, D.mockCFA.map(d => { const l = P.byDay[d] || [], m = l.filter(b => b.tryb === 'ARKUSZ'), x = m.length ? m : l, q = P.mock.questions || x.reduce((a, b) => a + read(b).questions, 0); if (!x.length) return null;
+    h('section', { class: 'hz-mk', 'data-domain': id }, h('h2', {}, id === 'mpw' ? 'Arkusze egzaminacyjne' : 'Mocki CFA'), h('ol', {}, D.mockCFA.map(d => { const l = P.byDay[d] || [], m = l.filter(b => b.tryb === 'ARKUSZ'), x = m.length ? m : l, q = P.mock.questions || x.reduce((a, b) => a + read(b).questions, 0); if (!x.length) return null;
       return h('li', {}, h('time', { datetime: d }, h('a', { href: s.dayUrl(d) }, dateText(d))), h('div', {}, h('b', {}, P.mock.title(d)), h('span', {}, `${x.map(b => b.blok).join(', ')}, ${x[0].godz.slice(0, 5)}–${x[x.length - 1].godz.slice(6, 11)}${q ? `, ${n(q, 'pytanie', 'pytania', 'pytań').replace(' ', '\u00a0')}` : ''}`)), h('strong', {}, s.count(x) === x.length ? 'wykonany' : d < today ? 'zaległy' : d === today ? 'dziś' : `za ${n(diffDays(today, d), 'dzień', 'dni', 'dni')}`)); }))),
     id === 'mpw' ? group('src', 'Źródła lektury', sources(D).map(x => item(x.name, x.l, `${pagesText(x.pages)}, ${span(x.l)}`)))
       : group('src', 'Działy CFA, pierwsze przejście', D.cfa.map(x => { const l = B.filter(b => b.topic === x.kod); return item(`${x.kod} ${x.tytul}`, l, l.length ? `${span(l)}, ${pagesText(x.strony)} lektury` : ''); })),

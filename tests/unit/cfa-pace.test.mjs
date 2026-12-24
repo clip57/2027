@@ -26,15 +26,14 @@ test('cfaPace: przed startem planu i po jego końcu', () => {
   assert.deepEqual([end.due, end.overdue.length, end.ahead], [6, 0, 0]);
 });
 
-test('cfaPace na prawdziwym harmonogramie (D-123): plan CFA od 19.12 — 5 bloków (C–J), 20.12 po pracy dyplomowej 3, Wigilia rano 3, w styczniu wieczorem Y; po planie MPW N, Q, X, Y; arkusz LES 08.05; po 12.05 wszystkie zaległe', () => {
+test('cfaPace na prawdziwym harmonogramie (D-132): plan CFA od 25.12 — 5 bloków, 26.12 rano 3, Wigilia bez bloków CFA, w styczniu wieczorem Y; po planie MPW N, Q, X, Y; mock 3 08.05; po 12.05 wszystkie zaległe', () => {
   const D = SRC.cfa.D, P = d => cfaPace(D.bloki, new Set(), d);
-  assert.deepEqual([P('2026-12-18').due, P('2026-12-18').today], [0, 0], 'D-123: dni przed 19.12 bez bloków CFA');
-  assert.deepEqual([P('2026-12-19').due, P('2026-12-19').today], [0, 5], '19.12 — C, D, E, G, J');
-  assert.deepEqual([P('2026-12-20').due, P('2026-12-20').today], [5, 3]);
-  assert.equal(P('2026-12-24').today, 3, '24.12 — B, C, D rano');
+  assert.deepEqual([P('2026-12-24').due, P('2026-12-24').today], [0, 0], 'D-132: dni przed 25.12 bez bloków CFA');
+  assert.deepEqual([P('2026-12-25').due, P('2026-12-25').today], [0, 5], '25.12 — B, C, G, J, N');
+  assert.deepEqual([P('2026-12-26').due, P('2026-12-26').today], [5, 3]);
   assert.equal(P('2027-01-04').today, 1, 'styczeń: MPW w dzień, CFA Y 22:00');
   assert.equal(P('2027-03-22').today, 4, 'po planie MPW: N, Q, X, Y');
-  assert.equal(P('2027-05-08').today, 9, 'drugi arkusz LES i bloki do 16:40');
+  assert.equal(P('2027-05-08').today, 9, 'mock 3 i omówienie do 17:33');
   assert.equal(P('2027-05-13').due, D.bloki.length, 'po planie: wszystkie bloki zaległe');
   assert.equal(P('2027-05-12').due + P('2027-05-12').today, D.bloki.length);
 });

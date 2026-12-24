@@ -96,7 +96,7 @@ export function openSearch(getState, initial = '') {
 // U3 (audyt 23.10.2026): każdy moduł ma skrót (także Kalendarz, Pielęgnacja, MPW); „g n” — bieżący plan nauki tak jak zakładka na pasku
 // (`modulesOn`: CFA do 11.11, od 12.11 MPW), „g c” i „g e” — zawsze CFA i MPW. Nazwy z rejestru modułów.
 const GO = { d: 'dzis', w: 'dzis?v=tydzien', k: 'kalendarz', p: 'pielegnacja', i: 'dieta', s: 'suplementy', z: 'zapasy', m: 'mealprep', t: 'trening',
-  r: 'rekompozycja', n: null, c: 'cfa', e: 'mpw', b: 'bezpieczenstwo', a: 'dane' };
+  r: 'rekompozycja', n: null, c: 'cfa', e: 'mpw', y: 'praca', b: 'bezpieczenstwo', a: 'dane' };
 const studyNow = () => modulesOn(today()).find(m => m.group === 'Nauka' && m.tab)?.id || 'cfa';
 const target = k => GO[k] ?? (k === 'n' ? studyNow() : null);
 const nameOf = k => (k === 'w' ? 'Tydzień' : k === 'n' ? `Nauka — bieżący plan (teraz: ${byId[studyNow()].name})` : byId[GO[k]].name);

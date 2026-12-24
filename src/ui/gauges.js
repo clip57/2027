@@ -4,8 +4,8 @@ import { plain } from './text.js';
 import { svg } from './hz.js';
 
 const spans = t => [...String(t || '').matchAll(/(\d+)(?:–(\d+))?/g)].map(m => [Number(m[1]), Number(m[2] || m[1])]);
-const mainPages = w => w.pages.find(x => x[0] === 'PDF') || w.pages.find(x => x[0] === 'druk');
-const srcKey = (w, kind) => `${w.code ? w.code.split(' ')[0] : w.what}|${kind}`;
+const mainPages = w => w.pages[0];
+const srcKey = (w, kind) => `${w.what}|${kind}`;
 
 /** Spis zakresów stron z całego planu, osobno dla każdego źródła; arkusze z dawnych egzaminów to 120 zadań każdy. @param {any[]} blocks @param {(b:any)=>any} read */
 export function sourceIndex(blocks, read) {

@@ -15,10 +15,12 @@ import { taskParts } from '../core/plan-split.js';
 const taskBody = t => taskParts(t).map(p => (p.links
   ? h('div', { class: 'cf-task-part' }, h('p', { class: 'cf-task-l' }, p.label), h('ul', { class: 'cf-links' }, p.links.map(l => h('li', {},
     l.href ? h('a', { href: l.href, target: '_blank', rel: 'noopener noreferrer', title: l.title }, l.label) : h('span', { title: l.title }, l.label)))))
+  : p.items ? h('div', { class: 'cf-task-part' }, p.hidden ? h('details', {}, h('summary', { class: 'cf-task-l' }, p.label), h('ul', { class: 'cf-links' }, p.items.map(x => h('li', {}, x))))
+    : [h('p', { class: 'cf-task-l' }, p.label), h('ul', { class: 'cf-links' }, p.items.map(x => h('li', {}, x)))])
   : p.label ? h('div', { class: 'cf-task-part' }, h('p', { class: 'cf-task-l' }, p.label), h('p', {}, p.text)) : h('p', {}, p.text)));
 
 // „Zadania bloku” jako <details>: treść budowana przy pierwszym rozwinięciu (klik albo Enter/Spacja na <summary> — przed przełączeniem),
-// żeby pełny harmonogram (394 bloki × 5 części) nie budował tysięcy węzłów, których nikt nie otwiera (budżet DOM, D-123).
+// żeby pełny harmonogram (setki bloków × kilka części) nie budował tysięcy węzłów, których nikt nie otwiera (budżet DOM, D-123).
 export function taskDetails(cls, t) {
   let built = false;
   const d = h('details', { class: cls });
