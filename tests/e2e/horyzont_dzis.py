@@ -22,7 +22,7 @@ async def run_zapisy(pw, w, engine='chromium'):
     now = await text(pg, '#hz-now'); pages = re.search(r's\. ([\d–, ]*\d)', q['do_przeczytania']).group(1)
     ok(await text(pg, '#hz-now h2') == q['temat'], f'{tag}: tytuł panelu to temat trwającego bloku')
     ok(pages in now and f"nr {q['nr']} z {len(PLAN['mpw'])}" in now and 'lektura, 10 stron' in now, f'{tag}: strony z planu dużym pismem ({pages}), numer bloku, tryb i liczba stron')
-    ok(q['zadania'] in now and 'Zbiór aktów' in now and '3214–3219' in now, f'{tag}: zadania i strony zbioru aktów bez otwierania szczegółów')
+    ok(q['zadania'] in now and 's. 91 (początek § 72: system kursu jednolitego)' in now, f'{tag}: zadania i „Co czytasz” z przepisami bez otwierania szczegółów')
     more = pg.locator('#hz-now details, #hz-now [aria-controls]').first
     if w < 1000: await pg.get_by_text('Wskazówka, kryterium, materiały').click()
     full = await text(pg, '#hz-now'); ok(q['kryterium_ukonczenia'] in full and 'Zakres KNF' in full and 'Wraca do' in full, f'{tag}: wskazówka, kryterium, zakres KNF i powroty w panelu')
@@ -48,6 +48,9 @@ async def run_zapisy(pw, w, engine='chromium'):
     # Meal prep: krok
     await clock(pg, D, 7, 30); await pg.wait_for_selector('.hz-step'); s1 = await text(pg, '.hz-step'); await pg.get_by_role('button', name='Krok wykonany').click()
     await pg.wait_for_function("p => document.querySelector('.hz-step')?.textContent.replace(/\\s+/g, ' ').trim() !== p", arg=s1); ok(len(await pg.evaluate(EV, 'prep.step')) == 1, f'{tag}: „Krok wykonany” zapisuje prep.step i pokazuje następny krok')
+    # D-132: strony w zbiorze aktów są w planie tylko przy części aktów — sprawdzane na bloku, który je ma
+    z = next(x for x in PLAN['mpw'].values() if x.get('strony_zbioru')); zd = tuple(int(x) for x in z['data'].split('-')); zh, zm = (int(x) for x in z['godz'][:5].split(':'))
+    await clock(pg, zd, zh, zm + 5); await pg.wait_for_selector('.hz-task'); zt = await text(pg, '#hz-now'); ok(z['temat'] in zt and 'W zbiorze aktów' in zt and z['strony_zbioru'].split(',')[0] in zt, f'{tag}: strony w zbiorze aktów w szczegółach bloku ({z["id"]})')
     ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
 async def run_skale(pw, w, engine='chromium'):
