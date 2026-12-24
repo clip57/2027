@@ -41,10 +41,12 @@ Dane: `cfa.json`, `mpw.json`, `week.json` (tylko notatki). Kod: `block-read.js`,
 ## 5. Testy
 
 - Lint i typy bez błędów, 384 testy jednostkowe zaliczone, budowa bez błędów. Zrzuty menu, Pracy dyplomowej i bloków obejrzane w obu stylach, w jasnym i ciemnym motywie.
-- Testy w przeglądarce, budżety i WebKit: wynik w opisie końcowym etapu i w GitHub Actions (gałąź robocza).
+- Pełny zestaw w przeglądarce: 33 zestawy (E2E w obu stylach i obu wariantach budowy, dostępność, „Horyzont”, trening, dokumenty PDF, obie synchronizacje). 27 przeszło od razu, 6 po poprawkach. Pięć z nich miało jeszcze liczby albo strony starych planów, szósty wykrył nieczytelne „dni” w nagłówku CFA (§3).
+- WebKit (Safari) w GitHub Actions: oba zadania zaliczone.
+- Wydajność: start z pustym dziennikiem 250 ms, przy 50 tys. zdarzeń 2,0 s (limit 4 s; wersja opublikowana na tej samej maszynie też 2,0 s), reakcja na dotknięcie 31 ms, najwięcej 1108 węzłów na ekranie.
 
 ## 6. Ograniczenia
 
-- Jeden plik `2027.html` urósł z 2,55 do 2,71 MB przez listy pytań i „Co czytasz”; budżet podniesiony z 2600 do 2750 KB. Wersja web doładowuje te teksty dopiero przy wejściu do Nauki.
+- Jeden plik `2027.html` urósł z 2,55 do 2,77 MB przez listy pytań i „Co czytasz”; budżet podniesiony z 2600 do 2825 KB. Wersja web doładowuje te teksty dopiero przy wejściu do Nauki.
 - Stron podanych w planie nie porównano z książkami i ustawami, bo tych plików nie ma w repozytorium.
 - W dniu mocka CFA na oknie ok. 1280 px dopisek „mock CFA” pod wykresem nie mieści się obok legendy. Ta sama informacja jest na liście dnia i w kalendarzu. Tak było już wcześniej.

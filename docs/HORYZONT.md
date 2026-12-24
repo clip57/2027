@@ -666,7 +666,7 @@ W trakcie pracy wystarczy budowa, testy jednostkowe i część dotycząca moduł
 
 ### 15.3. Budżety (`tests/e2e/budget.py`)
 
-Limity po D-131: arkusz 475 KB, jeden plik 2600 KB (od D-132: 2750 KB), JS 1400 KB (365 KB gzip); pomiary i powód w `RAPORT_D131.md` §5. Start przy 50 tys. zdarzeń i czas reakcji nie mogą się pogorszyć.
+Limity po D-131: arkusz 475 KB, jeden plik 2600 KB (od D-132: 2825 KB), JS 1400 KB (365 KB gzip); pomiary i powód w `RAPORT_D131.md` §5. Start przy 50 tys. zdarzeń i czas reakcji nie mogą się pogorszyć.
 
 ## 16. Praca na gałęzi, publikacja, dokumentacja
 
