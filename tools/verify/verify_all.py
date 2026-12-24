@@ -171,8 +171,8 @@ check(cfa.get("version") == "CFA_L1_2027_374_20261225"
       and cfa.get("nightRecall") == [] and data("cfa.json").get("exam") == "2027-05-13",
       "CFA: wersja, numeracja, kalendarz i statystyki harmonogramu")
 mpw = data("mpw.json"); mb = mpw["D"]["bloki"]; md = sorted({b["data"] for b in mb})
-check(len(mb) == 394 and [b["nr"] for b in mb] == list(range(1, 395))
-      and len(md) == 88 and md[0] == "2026-12-20" and md[-1] == "2027-03-19"
+check(len(mb) == 393 and [b["nr"] for b in mb] == list(range(1, 394))
+      and len(md) == 84 and md[0] == "2026-12-24" and md[-1] == "2027-03-19"
       and mpw.get("exam") == "2027-03-20", "MPW: numeracja, kalendarz i data egzaminu")
 tpl = data("day_template.json")
 slots = tpl["slots"]

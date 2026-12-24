@@ -1,4 +1,4 @@
-// Moduł CFA (Etap 5): harmonogram planu CFA (D-123: plan CFA Level I 2027, 396 bloków, 19.12.2026–12.05.2027 — zastępuje plan D-116), trwały postęp
+// Moduł CFA (Etap 5): harmonogram planu CFA (D-132: plan CFA Level I 2027, 374 bloki, 25.12.2026–12.05.2027 — zastępuje plan D-123), trwały postęp
 // (cfa.done) i error log (cfa.err.*), eksport i import CSV zgodny z v3. Widok wspólny z planem MPW (D-095) — study.js.
 import { h, fmt, add, plural } from '../ui/dom.js';
 import { planTasks, loadPlanTasks } from '../core/plan-tasks.js';

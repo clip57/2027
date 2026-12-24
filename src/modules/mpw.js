@@ -1,4 +1,4 @@
-// Moduł MPW (D-095; D-123: plan MPW 2027 — 394 bloki, 20.12.2026–19.03.2027, egzamin 20.03.2027 11:00): plan nauki do egzaminu na Maklera Papierów
+// Moduł MPW (D-095; D-132: plan MPW 2027 — 393 bloki, 24.12.2026–19.03.2027, egzamin 20.03.2027 11:00): plan nauki do egzaminu na Maklera Papierów
 // Wartościowych w tej samej formie co CFA — wspólny widok study.js, postęp `mpw.done` (D-123: z wersją planu), error log `mpw.err.*`. W okresie planu
 // moduł zajmuje miejsce CFA na pasku zakładek (registry.js).
 import { h, fmt, add, plural } from '../ui/dom.js';

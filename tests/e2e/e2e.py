@@ -107,7 +107,7 @@ async def run_variant(pw, name, url, mobile):
     zchips = await pg.eval_on_selector_all('.topline .chip', 'e => e.map(x => x.textContent)')
     ztitles = await pg.eval_on_selector_all('.slot-title', 'e => e.map(x => x.firstChild.textContent)')
     ok('Dzień zero' in zchips and await pg.locator('.slot-supps').count() == 0 and not any('CFA' in t or 'MPW' in t for t in ztitles),
-       f'{tag} {first_day}: Dzień zero — bez dawek i bez bloków nauki (D-123: CFA od 19.12, MPW od 20.12): {zchips}')
+       f'{tag} {first_day}: Dzień zero — bez dawek i bez bloków nauki (D-132: CFA od 25.12, MPW od 24.12): {zchips}')
     # 30.11 — trening Fazy 0 (UPPER 1 + sauna).
     await pg.goto(url + '#/dzis?d=2026-11-30'); await pg.wait_for_selector('.dz-plan-h'); await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
     main = await pg.inner_text('main')
