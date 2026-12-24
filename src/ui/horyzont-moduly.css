@@ -25,7 +25,7 @@
   /* Niebo i ziemia nagłówka: wykres stoi na linii horyzontu, światło przy --f */
   .hz-sc { position: relative; margin-top: 26px; } .hz-sc.is-empty { min-height: 60px; }
   .hz-sc::before, .hz-sc::after { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--m) - var(--bleed, 0px)); right: calc(-1 * var(--m)); pointer-events: none; --x: calc(var(--m) + var(--bleed, 0px) + var(--lw, 0px) + (100% - 2 * var(--m) - var(--bleed, 0px) - var(--lw, 0px)) * var(--f)); }
-  .hz-sc::before { bottom: var(--pod); height: 1400px; background: var(--grain-on), radial-gradient(300px 210px at var(--x) 100% var(--mix), var(--g4), color-mix(in oklab, var(--g3) 88%, transparent) 20%, color-mix(in oklab, var(--g2) 62%, transparent) 52%, transparent),
+  .hz-sc::before { bottom: var(--pod); height: 1400px; background: var(--grain-on), radial-gradient(var(--gr, 300px) 210px at var(--x) 100% var(--mix), var(--g4), color-mix(in oklab, var(--g3) 88%, transparent) 20%, color-mix(in oklab, var(--g2) 62%, transparent) 52%, transparent),
       radial-gradient(520px 330px at 104% calc(100% - 330px) var(--mix), color-mix(in oklab, var(--gz) 74%, transparent), transparent), linear-gradient(to top var(--mix), color-mix(in oklab, var(--g2) 74%, var(--g3)), var(--g2) 46px, color-mix(in oklab, var(--g1) 62%, var(--g2)) 150px, var(--g1) 250px, var(--g0) 470px); }
   .hz-sc::after { top: calc(100% - var(--pod)); height: 1600px; background: radial-gradient(74% 2px at var(--x) 0, var(--on), color-mix(in oklab, var(--g3) 80%, transparent) 46%, transparent), var(--grain-on), radial-gradient(300px 13px at var(--x) 0 var(--mix), color-mix(in oklab, var(--g3) 84%, transparent), transparent),
       radial-gradient(430px 170px at var(--x) 0 var(--mix), var(--pool, var(--g2)), color-mix(in oklab, var(--pool, var(--g2)) 56%, transparent) 48%, transparent), linear-gradient(to bottom var(--mix), color-mix(in oklab, var(--g1) 72%, var(--g2)), var(--g1) 60px, var(--g0) 330px, var(--floor) 660px); }
@@ -135,5 +135,8 @@
     .hz-view.is-dzien > .is-panel { order: -1; position: relative; top: 0; max-height: none; }
   }
   @media (min-width: 1000px) { [data-domain="thesis"] > .hz-mh { --lw: 392px; } }
+  /* D-132: na początku planu CFA światło „dziś” zachodziło na napis „dni” (jasny błękit pod białym tekstem) — na szerokim oknie poświata zaczyna się wąska i rośnie z postępem dni; jednostka grubsza, a ziemia pod podpisem wykresu ciemniejsza */
+  [data-domain="cfa"] > .hz-mh .hz-sc { --pool: color-mix(in oklab, var(--g2) 45%, var(--g1)); }
+  @media (min-width: 1000px) { [data-domain="cfa"] > .hz-mh { --lw: 340px; } [data-domain="cfa"] > .hz-mh .hz-sc::before { --gr: min(100px + 800px * var(--f), 300px); } [data-domain="cfa"] > .hz-mh .hz-mh-v span { font-weight: 700; } }
   @media (min-width: 1280px) { .hz-mh { --lw: 340px; } .hz-view.is-log { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 64px; } .hz-view.is-praca { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 }

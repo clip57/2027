@@ -30,6 +30,10 @@ Polecenie użytkownika z 24.12.2026: wgrać nowe plany CFA i MPW oraz dać pracy
 - Nowy moduł `praca`, adres `#/praca`, w grupie „Nauka” (komputer) i w „Więcej” (telefon), skrót `g y`. Dawny adres `#/mpw?v=praca` działa dalej. Widok w obu stylach, tylko do odczytu, bez zapisów.
 - **Bezpieczeństwo żywności** nie ma już pozycji w panelu bocznym (`side: false` w rejestrze). Treść i adresy bez zmian; wejście z Diety, Zapasów, „Więcej” i wyszukiwarki.
 
+### Poprawka wyglądu przy okazji
+
+Na szerokim oknie poświata „dziś” w nagłówku CFA zachodziła w pierwszych dniach planu na słowo „dni” (kontrast 2,03 przy progu 4,5). Poświata zaczyna się teraz wąska i rośnie z postępem dni, a słowo „dni” jest grubsze. Tylko „Horyzont”, tylko CFA.
+
 ## 4. Pliki
 
 Dane: `cfa.json`, `mpw.json`, `week.json` (tylko notatki). Kod: `block-read.js`, `plan-split.js`, `validate.js` (wersje planów), `calc/mpw.js`, `resolver.js`, `registry.js`, `praca.js`, `app.js`, widoki Nauki i „Dziś”, `search.js`, ikona `pen-line`, kolor `--thesis`. Bez zmian typów zdarzeń, `reduce()`, bazy i formatu synchronizacji.
@@ -43,3 +47,4 @@ Dane: `cfa.json`, `mpw.json`, `week.json` (tylko notatki). Kod: `block-read.js`,
 
 - Jeden plik `2027.html` urósł z 2,55 do 2,71 MB przez listy pytań i „Co czytasz”; budżet podniesiony z 2600 do 2750 KB. Wersja web doładowuje te teksty dopiero przy wejściu do Nauki.
 - Stron podanych w planie nie porównano z książkami i ustawami, bo tych plików nie ma w repozytorium.
+- W dniu mocka CFA na oknie ok. 1280 px dopisek „mock CFA” pod wykresem nie mieści się obok legendy. Ta sama informacja jest na liście dnia i w kalendarzu. Tak było już wcześniej.

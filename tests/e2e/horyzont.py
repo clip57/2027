@@ -104,6 +104,11 @@ async def run_kontrast(pw, w, theme):
         await pg.goto(URL + '#/' + r); await pg.wait_for_timeout(220)
         if await pg.evaluate('document.documentElement.scrollWidth > innerWidth'): wide.append(r)
         n += await contrast(pg, r, bad)
+    # D-132: początek planu CFA — światło „dziś” stoi tuż przy liczbie dni; niebo musi się rysować (odrzucony gradient daje czarne tło i pozornie dobry kontrast)
+    for d in ((2026, 12, 25), (2026, 12, 29)):
+        await pg.clock.set_system_time(at(*d, 9, 30)); await pg.goto(URL + '#/wiecej'); await pg.reload(); await pg.goto(URL + '#/cfa'); await pg.wait_for_selector('.hz-sc'); await pg.wait_for_timeout(260)
+        n += await contrast(pg, f'cfa {d[2]}.{d[1]}', bad)
+        ok('radial-gradient' in await pg.evaluate("getComputedStyle(document.querySelector('.hz-sc'), '::before').backgroundImage"), f'{w} px {theme}: CFA {d[2]}.{d[1]} — niebo nagłówka narysowane')
     for t in SKY:
         await pg.clock.set_system_time(at(2027, 1, 12, *map(int, t.split(':')))); await pg.goto(URL + '#/wiecej'); await pg.wait_for_selector('.more-list, .hz-wg'); await pg.goto(URL + '#/dzis'); await pg.wait_for_timeout(260)
         n += await contrast(pg, f'dzis {t}', bad)

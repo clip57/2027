@@ -85,9 +85,9 @@ async def run_widoki(pw, w, engine='chromium'):
         await pg.get_by_role('combobox', name='Status').select_option(''); old = pg.get_by_role('button', name=re.compile('^Pokaż minione tygodnie')); await old.click(); await old.wait_for(state='detached'); ok(on(m, B[m][0]['data'])[0]['temat'] in re.sub(r'\s+', ' ', await pg.locator('.hz-wks').text_content()), f'{tag} {m}: minione tygodnie po rozwinięciu')
         # Kalendarz: każdy dzień planu, arkusze i egzamin
         await go(pg, f'{m}?v=kalendarz&mm=1', '.hz-mos'); dni = len({x['data'] for x in B[m]}); n = await pg.evaluate("[document.querySelectorAll('a.hz-cd').length, document.querySelectorAll('.hz-cd.is-exam').length, [...document.querySelectorAll('.hz-cd em')].filter(e => e.textContent === 'arkusz').length, document.querySelectorAll('.hz-cd-w i').length]")
-        ok(n == [dni + 1, 1, {'mpw': 5, 'cfa': 2}[m], len(B[m])], f'{tag} {m}: kalendarz — {dni} dni z blokami i egzamin, arkusze, {len(B[m])} bloków ({n})')
+        ok(n == [dni + 1, 1, {'mpw': 5, 'cfa': 3}[m], len(B[m])], f'{tag} {m}: kalendarz — {dni} dni z blokami i egzamin, arkusze, {len(B[m])} bloków ({n})')
         await go(pg, f'{m}?v=plan', '.hz-ph'); t = re.sub(r'\s+', ' ', await pg.locator('.hz-view').text_content()); names = {x['etap'] for x in B[m] if x.get('etap')}
-        ok(all(x in t for x in names) and await pg.locator('.hz-ph li').count() == len(names) and await pg.locator('.hz-mk li').count() == {'mpw': 5, 'cfa': 2}[m], f'{tag} {m}: Plan — {len(names)} etapów i arkusze')
+        ok(all(x in t for x in names) and await pg.locator('.hz-ph li').count() == len(names) and await pg.locator('.hz-mk li').count() == {'mpw': 5, 'cfa': 3}[m], f'{tag} {m}: Plan — {len(names)} etapów i arkusze')
         # Suwaki: klawiatura i mysz albo dotyk; odczyt zgodny z planem
         for lab, end in ((re.compile('do egzaminu, dzień po dniu'), 'egzamin'), ('Bloki narastająco', f'plan {len(B[m])}')):
             s = pg.get_by_role('slider', name=lab).first; await s.focus(); await pg.keyboard.press('End'); a = await s.get_attribute('aria-valuetext'); await pg.keyboard.press('ArrowLeft'); c = await s.get_attribute('aria-valuetext'); await pg.keyboard.press('Home'); z = await s.get_attribute('aria-valuetext')
@@ -111,7 +111,7 @@ async def run_skupienie(pw, w, engine='chromium'):
     clk = lambda: pg.locator('.hz-fx-t b').text_content(); cur = lambda: text(pg, '.hz-fx-g b')
     await go(pg, 'mpw', ROW); await pg.locator('main').get_by_role('link', name='Tryb skupienia').first.click(); await pg.wait_for_selector(f'{F} h1'); lit = await pg.locator('.hz-mn .is-on').count(); sec = lambda t: int(t.split(':')[0]) * 60 + int(t.split(':')[1])
     ok(await cur() == 'MPW, blok Q' and await text(pg, f'{F} h1') == q['temat'] and await clk() == '41:00' and lit == 12 and await pg.locator('.hz-mn i').count() == 53, f'{tag}: blok Q w toku, 41:00, 12 z 53 minut zapalonych ({await clk()}, {lit})')
-    t = re.sub(r'\s+', ' ', await pg.locator('.hz-fx-r').text_content()); ok(q['zadania'] in t and '32–37, 39–40, 148–149' in t and q['kryterium_ukonczenia'] in t, f'{tag}: strony, zadania i kryterium bez rozwijania')
+    t = re.sub(r'\s+', ' ', await pg.locator('.hz-fx-r').text_content()); ok(q['zadania'] in t and re.search(r's\. ([\d–, ]*\d)', q['do_przeczytania']).group(1) in t and q['kryterium_ukonczenia'] in t, f'{tag}: strony, zadania i kryterium bez rozwijania')
     # Minutnik: start, pauza, wznowienie, bieg po wyjściu; koniec z komunikatem
     await pg.get_by_role('button', name='Start 41 min').click(); await pg.clock.run_for(65000); a = sec(await clk()); await pg.get_by_role('button', name='Pauza').click(); p = sec(await clk()); await pg.clock.run_for(30000); ok(2390 <= a <= 2396 and sec(await clk()) == p, f'{tag}: odliczanie i pauza ({a}, {p})')
     await pg.get_by_role('button', name='Wznów').click(); await pg.keyboard.press('Escape'); await pg.wait_for_selector(ROW); await pg.clock.run_for(60000); await pg.evaluate('history.back()'); await pg.wait_for_selector(f'{F} h1'); c = sec(await clk())
