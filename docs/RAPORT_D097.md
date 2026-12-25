@@ -24,7 +24,7 @@ Zakres wg polecenia i odpowiedzi użytkownika (29.09.2026). Rejestr: `docs/DECYZ
 - **„Wymaga uwagi”** — nowy wygląd (`.dz-at-item`, `.dz-at-ic`, `.dz-at-go`, stan pusty `.dz-attn-empty`).
 - **Moduł Kalendarz** (`src/modules/kalendarz.js`, `registry.js`, trasa `#/kalendarz?m=RRRR-MM`, zakres 2026-09…2027-03, klasy `kl-`): znaczniki dnia z `resolveDay` (`dayMarks`), komórka = link `#/dzis?d=`.
 
-## 3. Testy (stan na commit `b3b4edc`)
+## 3. Testy (stan na commit `666c00e`)
 | Zestaw | Wynik |
 |---|---|
 | `npm test` | 208: 207 zaliczonych, 1 pominięty (migracja kopii ZAPASY — `SOURCES_DIR`) |

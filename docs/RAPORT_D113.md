@@ -65,8 +65,8 @@ Zmienione oczekiwania testów (świadome zmiany zachowania): korekta dnia w Zapa
 
 ## 6. Publikacja i wyniki końcowe (31.10.2026, stan publikowany)
 
-Commity na gałęzi `claude/eager-newton-j2309e` → `main` (fast-forward, `8074976`): etap 0–1 (`67bf2c4`), etap 2 (`d4700be`), poprawka repozytorium (`0eae2b9` — usunięte
-przypadkowe dowiązanie `node_modules`), etapy 3–6 (`e59bf34`), poprawka wyścigów w testach CI (`8074976`). Workflow „Testy 2027” (przebieg 17) i „Publikacja 2027”
+Commity na gałęzi `claude/eager-newton-j2309e` → `main` (fast-forward, `7440e8b`): etap 0–1 (`67bf2c4`), etap 2 (`d4700be`), poprawka repozytorium (`0eae2b9` — usunięte
+przypadkowe dowiązanie `node_modules`), etapy 3–6 (`e59bf34`), poprawka wyścigów w testach CI (`7440e8b`). Workflow „Testy 2027” (przebieg 17) i „Publikacja 2027”
 (przebieg 40) — sukces. **Kontrola użytkownika na iPhonie (Safari i PWA) 1.11.2026 — działa.**
 
 

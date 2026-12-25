@@ -48,11 +48,11 @@ Przebiegi lokalne 23.12.2026 (Chromium) i WebKit w CI:
 | Synchronizacja w chmurze, serwer testowy (oba style) | 100 / 100 w każdym |
 | Strażnik wizualny wobec `main` | styl „Poprzedni”: 120 zrzutów, **0 różnic** |
 | Plan dnia, nauka (`cfa_smoke`), dokumenty PDF | bez błędów |
-| Silnik Safari (CI, commit `4e87d70`) | aplikacja w obu stylach 249 / 249, zestawy ekranów „Horyzontu” bez błędów |
+| Silnik Safari (CI, commit `f301c3d`) | aplikacja w obu stylach 249 / 249, zestawy ekranów „Horyzontu” bez błędów |
 
 Usterki znalezione tymi kontrolami i naprawione przed oddaniem: §2.
 
-Po publikacji (commit `f10909a`, 23.12.2026) poprawione same testy, aplikacja bez zmian: w silniku Safari na maszynie CI jedna kontrola Zapasów czytała
+Po publikacji (commit `a6c6fe0`, 23.12.2026) poprawione same testy, aplikacja bez zmian: w silniku Safari na maszynie CI jedna kontrola Zapasów czytała
 ekran sprzed zapisu do bazy. Zestawy „Horyzontu” czekają teraz na koniec zapisu (`idle` w `tests/e2e/horyzont.py`), a tryb `SAVE=400` opóźnia każdy zapis
 i wykrywa takie miejsca lokalnie. Wszystkie zestawy przechodzą zwykle, z `LATE=300` i z `SAVE=400`.
 

@@ -72,7 +72,7 @@ moduł jest wtedy w menu.
 | `npm run a11y` (oba wyglądy, 390 i 1280 px, oba motywy) | 0 naruszeń |
 | `npm run e2e:webkit` / `e2e:trening` / `cfa_smoke` / `plan_check` / `day_check` | 249 / 249, pozostałe 0 błędów (3 znane ostrzeżenia planu) |
 | `npm run e2e:sync` / `e2e:cloud` / `budget` / `pdf:smoke` | 23 / 23, 100 / 100, 9 / 9, poprawny |
-| Strażnik wizualny (obecny wygląd, baza `73601c3`) | 120 zrzutów, 0 różnic |
+| Strażnik wizualny (obecny wygląd, baza `470ead2`) | 120 zrzutów, 0 różnic |
 
 Budżety podniesione świadomie na czas dwóch wyglądów: arkusz 270 → 330 KB (jest 302), jeden plik 2060 → 2260 KB (jest 2199). Start aplikacji bez zmian limitu.
 

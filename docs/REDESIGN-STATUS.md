@@ -3,19 +3,19 @@
 > **System 2.0 (D-110, 24.10.2026):** nowy wygląd całej aplikacji — `docs/RAPORT_D110.md`, specyfikacja `REDESIGN-SPEC.md` (§1, §2, §4, §5).
 > **System 3.0 „Precision” (D-113, 31.10.2026):** kolejny wygląd — `docs/RAPORT_D113.md`, decyzja w `REDESIGN-DECISIONS.md` §C13 (warstwa `precision.css`, paleta grafitowa, Inter Display, akcent do wyboru, pasek górny, Ustawienia, wykresy z danych). Dotyczy w pełni „Dziś”, „Zapasów”, Suplementacji, Kalendarza, planu nauki i Tygodnia; w Meal Prep, Pielęgnacji, Rekompozycji i Dane — wspólna warstwa bez przebudowy układu.
 > **System 4.0 „Instrument” (D-114, 18.11.2026 — etap 1):** fundament (warstwy kaskady `legacy` / `instrument`, tokeny w OKLCH, skale, OLED) i prototyp „Dziś” (tarcza dnia, pigułka „na żywo”, gesty, ruch) oraz trybu skupienia Treningu — `docs/RAPORT_D114.md`, §C14 w `REDESIGN-DECISIONS.md`. Prototyp zaakceptowany 18.11; etap 2 (wszystkie moduły, tryby skupienia Nauki i gotowania, gesty na listach, wykresy z odczytem, własny pasek dolny) wykonany — opublikowany na `main` 18.11.2026.
-> **Kierunek „Horyzont” (D-124, 22.12.2026):** przyjęty przez użytkownika; etap 0 (dwanaście poprawek spójności obecnego wyglądu) — wykonany, `docs/RAPORT_D124.md`. **Etap 1 (D-125, 22.12.2026)** — kolory, krój pisma, niebo i przełącznik stylu obok obecnego wyglądu, `docs/RAPORT_D125.md`, §C17 w `REDESIGN-DECISIONS.md`. **Etap 2 (D-126, 22.12.2026)** — „Dziś” i dolny pasek w „Horyzoncie”, `docs/RAPORT_D126.md`, §C18; etap 3, część Nauka (D-128) — `docs/RAPORT_D128.md`, §C20. **Etapy 3–5 wykonane 23.12.2026 (D-129, D-130, D-131):** każdy ekran ma układ „Horyzontu” — `docs/RAPORT_D129.md`, `RAPORT_D130.md`, `RAPORT_D131.md`, §C21; opublikowane na `main` 23.12.2026. Etapy 0–2 opublikowane na `main` 22.12.2026 (`445b605`). **D-127 (22.12.2026):** „Horyzont” jest stylem domyślnym, wcześniejszy wygląd nazywa się „Poprzedni”, `docs/RAPORT_D127.md`, §C19.
-> **Stan (1.11.2026):** D-113 opublikowany na `main` (`8074976`, 31.10.2026), działanie na iPhonie potwierdzone; `main` = gałąź `claude/eager-newton-j2309e`. Aktualny stan, zasady i otwarte sprawy: `docs/PRZEKAZANIE.md` §4.
-> Poniższe zapisy o commitach (`69d5d94`, `b65b9fa`, `4e68589`) są historyczne.
+> **Kierunek „Horyzont” (D-124, 22.12.2026):** przyjęty przez użytkownika; etap 0 (dwanaście poprawek spójności obecnego wyglądu) — wykonany, `docs/RAPORT_D124.md`. **Etap 1 (D-125, 22.12.2026)** — kolory, krój pisma, niebo i przełącznik stylu obok obecnego wyglądu, `docs/RAPORT_D125.md`, §C17 w `REDESIGN-DECISIONS.md`. **Etap 2 (D-126, 22.12.2026)** — „Dziś” i dolny pasek w „Horyzoncie”, `docs/RAPORT_D126.md`, §C18; etap 3, część Nauka (D-128) — `docs/RAPORT_D128.md`, §C20. **Etapy 3–5 wykonane 23.12.2026 (D-129, D-130, D-131):** każdy ekran ma układ „Horyzontu” — `docs/RAPORT_D129.md`, `RAPORT_D130.md`, `RAPORT_D131.md`, §C21; opublikowane na `main` 23.12.2026. Etapy 0–2 opublikowane na `main` 22.12.2026 (`19fa616`). **D-127 (22.12.2026):** „Horyzont” jest stylem domyślnym, wcześniejszy wygląd nazywa się „Poprzedni”, `docs/RAPORT_D127.md`, §C19.
+> **Stan (1.11.2026):** D-113 opublikowany na `main` (`7440e8b`, 31.10.2026), działanie na iPhonie potwierdzone; `main` = gałąź `claude/eager-newton-j2309e`. Aktualny stan, zasady i otwarte sprawy: `docs/PRZEKAZANIE.md` §4.
+> Poniższe zapisy o commitach (`e1fcfbe`, `382cf4f`, `e5c8b50`) są historyczne.
 
 Wersja kodu: `package.json` 0.2.0; numer builda generowany z treści (`<meta name="app-version">`, widoczny w module Dane).
-**Stan repozytorium i wdrożenia (sprawdzone 24.09.2026):** `origin/main` = `69d5d94` (Etap 6) i to ten commit jest ostatnią publikacją
+**Stan repozytorium i wdrożenia (sprawdzone 24.09.2026):** `origin/main` = `e1fcfbe` (Etap 6) i to ten commit jest ostatnią publikacją
 na GitHub Pages (workflow „Publikacja 2027”, przebieg 3). **Na `main` nie ma naprawy synchronizacji** (D-056–D-058) — naprawa i Fazy 3–4
-są w jednym commicie `b65b9fa` na gałęzi `redesign-faza4`; Faza 5.0 — zmiany robocze na tej samej gałęzi (bez commita).
+są w jednym commicie `382cf4f` na gałęzi `redesign-faza4`; Faza 5.0 — zmiany robocze na tej samej gałęzi (bez commita).
 Wcześniejszy zapis „użytkownik potwierdził działanie wersji z naprawą synchronizacji” nie ma pokrycia w historii git ani w publikacjach
 Pages — prawdopodobnie test lokalny. Użytkownik zatwierdził wdrożenie naprawy i redesignu razem (24.09.2026).
-**Stan 25.09.2026:** na `main` opublikowane są plan CFA D-086/D-087 (`0c768b1`) i — po zakończeniu regresji — Etapy 0–3 audytu
+**Stan 25.09.2026:** na `main` opublikowane są plan CFA D-086/D-087 (`5183210`) i — po zakończeniu regresji — Etapy 0–3 audytu
 (D-088 start planu 25.09, poprawki B1–B9, UX U-a…U-i, CSP, diagnostyka, funkcje I1–I5, I7, I11; raport `docs/RAPORT_ETAPY_0_3.md`).
-**Wersja opublikowana `4e68589` (Fazy 3–5, wszystkie moduły) sprawdzona ręcznie przez użytkownika na urządzeniach według
+**Wersja opublikowana `e5c8b50` (Fazy 3–5, wszystkie moduły) sprawdzona ręcznie przez użytkownika na urządzeniach według
 `REDESIGN-TESTING.md` §5 — działa (24.09.2026).** Regresja z plikami użytkownika (`SOURCES_DIR`, `PRIVATE_PACK`) — poza repozytorium, nieuruchamiana w środowisku pracy.
 
 ## 1. Przebieg (kontekst)

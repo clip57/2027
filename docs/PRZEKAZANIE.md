@@ -5,10 +5,12 @@ stan wdrożenia, niedokończone zadania i pliki spoza repozytorium. Kolejność 
 → `docs/DECYZJE_2027.md` (D-086…D-113) → `docs/REDESIGN-STATUS.md` / `REDESIGN-SPEC.md` / `REDESIGN-DECISIONS.md` / `REDESIGN-TESTING.md`.
 
 ## 1. Gałęzie i publikacja
+- **25.12.2026: historia repozytorium przepisana** (porządki po D-135, na polecenie użytkownika) — wszystkie identyfikatory commitów są nowe, te w dokumentacji
+  poprawiono, stare gałęzie usunięto. Kopii pobranych wcześniej **nie wypychaj i nie scalaj** — pobierz repozytorium od nowa.
 - Historycznie praca na gałęzi `redesign-faza4` (do D-097). Publikacja = fast-forward gałęzi roboczej na `main`
   (`git push origin <gałąź>:main`; przed publikacją sprawdź zielone „Testy 2027” dla tego commita), workflow „Publikacja 2027” (`.github/workflows/pages.yml`) buduje i publikuje `dist/web` na GitHub Pages.
 - **Stan 1.11.2026:** D-113 (audyt i System 3.0 „Precision”) opublikowany na `main` **31.10.2026** jednorazowo po całości (decyzja użytkownika;
-  fast-forward `git push origin claude/eager-newton-j2309e:main`, `main` = `8074976`; workflow „Testy 2027” i „Publikacja 2027” zielone).
+  fast-forward `git push origin claude/eager-newton-j2309e:main`, `main` = `7440e8b`; workflow „Testy 2027” i „Publikacja 2027” zielone).
   Gałąź robocza `claude/eager-newton-j2309e` = `main`. Kolejna zmiana = nowy etap na tej gałęzi (po scaleniu — zacznij od `main`).
 - **Stan 24.10.2026:** praca na gałęzi `claude/eager-newton-j2309e`; `main` = **`a824797`** (D-107…D-109, publikacja fast-forward
   `git push origin claude/eager-newton-j2309e:main` na polecenie użytkownika). D-110 (System 2.0) i D-111 — opublikowane na `main` 25.10.2026 (fast-forward z gałęzi roboczej).
@@ -37,14 +39,14 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 
 ## 3a. Stan 20.11.2026 (D-116)
 - D-114 i D-115 opublikowane na `main` (18–19.11.2026). D-116 (studia wg harmonogramu, MPW od 20.11, nowy plan CFA Level I 2027,
-  kalendarz do 30.06.2027) — opublikowane na `main` 21.11.2026 (fast-forward `d7678ad`, polecenie „Publikuj”; `docs/RAPORT_D116.md`).
+  kalendarz do 30.06.2027) — opublikowane na `main` 21.11.2026 (fast-forward `997890f`, polecenie „Publikuj”; `docs/RAPORT_D116.md`).
 - Plany nauki: skrypt decyzji `tools/extract/plan_d116.py <mpw.csv> <cfa.csv>` (pliki CSV ma tylko użytkownik) — uruchamiaj na danych z `main`
   sprzed D-116 albo na bieżących (idempotentny). Kolejna wymiana planu CFA = nowa wartość `CFA_PLAN_VERSION` i `CFA_BLOCKS` (`validate.js`).
 - Do decyzji użytkownika: `docs/RAPORT_D116.md` §3 (termin egzaminu CFA, 08–09.05, blok dodatkowy × trening = D1, suplementy na 256 dni,
   święta po 28.03, dzień obrony).
 
 ## 3b. Stan 22.11.2026 (D-117)
-- D-117 (egzamin CFA 13.05.2027, bez zjazdu IX, kalendarz do 31.12.2027) — opublikowane na `main` 22.11.2026 (fast-forward `0371a91`, polecenie „Publikuj”; `docs/RAPORT_D117.md`).
+- D-117 (egzamin CFA 13.05.2027, bez zjazdu IX, kalendarz do 31.12.2027) — opublikowane na `main` 22.11.2026 (fast-forward `99991ed`, polecenie „Publikuj”; `docs/RAPORT_D117.md`).
   Skrypt `tools/extract/plan_d117.py` uruchamiaj po `plan_d116.py`.
 - Odpowiedzi użytkownika z 22.11: egzamin CFA 13.05; zjazd IX — nieobecność (bloki CFA zostają); suplementy czasowe — zapas wystarczający.
   Pozostałe pytania z D-116 (blok dodatkowy × trening = D1, święta, dzień obrony) — użytkownik odpowie później.
@@ -56,7 +58,7 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 - Obrazy startowe iOS: po zmianie znaku aplikacji `python3 tools/splash.py` (Playwright + Pillow); użytkownik musi dodać ikonę ponownie.
 
 ## 3d. Stan 23.11.2026 (D-119…D-121)
-- D-119 (`ab192f3`), D-120 (`e0a5197`) i **D-121** (`5671d9e`, Dzień zero 23.11.2026 — `docs/RAPORT_D121.md`) — opublikowane na `main`.
+- D-119 (`f177a10`), D-120 (`29ca7f9`) i **D-121** (`e8005ea`, Dzień zero 23.11.2026 — `docs/RAPORT_D121.md`) — opublikowane na `main`.
 - Po D-121 użytkownik musi na każdym urządzeniu (Safari i aplikacja z ekranu początkowego) wczytać w „Dane” dwa pliki prywatne przekazane w czacie
   (plan pielęgnacji z datami +36 dni, dawki prywatne `2027-private-doses`) i zaktualizować pakiet prywatny (`private_pack_lib.py` — daty faz D-121).
 - Skrypty planu: `plan_d121.py` (uruchamia `plan_d120.py`); kolejna zmiana godzin nauki — nowy skrypt decyzji na tym samym wzorcu.
@@ -75,19 +77,19 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 - Po zmianie planów: pakiet prywatny (`private_pack_lib.py`, `UPGRADE`) — bez zmian (plany nauki nie są w pakiecie).
 
 ## 3h. Plany CFA i MPW w wersji 5, Praca dyplomowa w menu (D-132, 24.12.2026)
-- Obowiązują plany z plików `MASTER_SCHEDULE_{CFA,MPW}_2027_OPTYMALNY_v5.csv` (poza repozytorium) → `python3 tools/extract/plan_d132.py <MPW.csv> <CFA.csv>`; liczby bloków i dat z §3f są nieaktualne. Szczegóły: `docs/RAPORT_D132.md`. Opublikowane na `main` 24.12.2026 (`1a22ef0`).
+- Obowiązują plany z plików `MASTER_SCHEDULE_{CFA,MPW}_2027_OPTYMALNY_v5.csv` (poza repozytorium) → `python3 tools/extract/plan_d132.py <MPW.csv> <CFA.csv>`; liczby bloków i dat z §3f są nieaktualne. Szczegóły: `docs/RAPORT_D132.md`. Opublikowane na `main` 24.12.2026 (`f777b74`).
 - Od 25.12.2026 treść z wersji 7 (D-133, `plan_d133.py`, `docs/RAPORT_D133.md`): ten sam układ bloków, odhaczenia zachowane.
 - Plan pisania pracy dyplomowej bez zmian (wariant alternatywny odłożony przez użytkownika). Moduł `praca` tylko pokazuje plan, niczego nie zapisuje.
 
 ## 3i. Poranek, Sprawy i Przypomnienia (D-134, 25.12.2026)
-- **Opublikowane na `main` 25.12.2026** (`33ad2ac`, polecenie „Publikuj”). Szczegóły: `docs/RAPORT_D134.md`.
+- **Opublikowane na `main` 25.12.2026** (`1cbac73`, polecenie „Publikuj”). Szczegóły: `docs/RAPORT_D134.md`.
 - Odłożone: wklejanie ze Zdrowia (do sprawdzenia na telefonie), push (wymaga osobnej zgody). Pozostałe funkcje audytu użytkownik kazał pominąć.
 - Nowy zegar planu: wpis w `clocks()` (`src/core/calc/matters.js`), tylko z treścią, którą mówi plan albo urząd.
 
 ## 3g. Kierunek „Horyzont” (D-124, 22.12.2026)
 - **Przejmujesz projekt? Zacznij od `docs/HORYZONT.md`** — decyzje i uwagi użytkownika, zasady wyglądu, stan kodu, dokładny opis etapów 3–5, testy, publikacja. Prototyp do uruchomienia: `docs/horyzont/prototyp`, zrzuty wzorcowe: `docs/horyzont/wzory`.
 - Decyzje, dwanaście poprawek etapu 0 i plan etapów 1–5: `docs/RAPORT_D124.md`.
-- **D-123, D-124, D-125 i D-126 opublikowane na `main` 22.12.2026** (`445b605`, przebieg „Publikacja 2027” zakończony powodzeniem). Od D-127 „Horyzont” jest stylem domyślnym, a wcześniejszy wygląd („Poprzedni”) można wybrać w Ustawieniach.
+- **D-123, D-124, D-125 i D-126 opublikowane na `main` 22.12.2026** (`19fa616`, przebieg „Publikacja 2027” zakończony powodzeniem). Od D-127 „Horyzont” jest stylem domyślnym, a wcześniejszy wygląd („Poprzedni”) można wybrać w Ustawieniach.
 - Etapy 1–5 zmieniają cały wygląd: zaczynaj po akceptacji prototypu przez użytkownika, etapami, z przełącznikiem w Ustawieniach (obecny wygląd / Horyzont).
   Od 20.02.2027 do egzaminu MPW (20.03.2027) bez zmian układu.
 - **Etap 1 (D-125, 22.12.2026) wykonany i opublikowany:** drugi styl obok obecnego, przełącznik w Ustawieniach (`docs/RAPORT_D125.md`). Układ z prototypu — dopiero etapy 2–5, wyłącznie pod `data-look="horyzont"`.

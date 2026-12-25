@@ -14,7 +14,7 @@ Zakres wg decyzji użytkownika: wdrożyć **P1** (przyrostowe przeliczanie stanu
   najnowszego lub z tym samym HLC.
 - Wcześniejsze obiekty stanu nie są modyfikowane (każdy zapis daje nowy obiekt stanu; niezmienione części są współdzielone).
 - **Równoważność:** `tests/unit/reduce-incremental.test.mjs` porównuje wynik z **kopią wzorcową `reduce()` sprzed P1** (bez zmian, z commitu
-  `859aace`) na 200 losowych dziennikach (wszystkie typy zdarzeń, typy z nowszej wersji, nadpisania LWW, zdarzenia nieuporządkowane,
+  `0560aaa`) na 200 losowych dziennikach (wszystkie typy zdarzeń, typy z nowszej wersji, nadpisania LWW, zdarzenia nieuporządkowane,
   równe znaczniki czasu) — porównanie pełnej struktury i kolejności kluczy; dokładanie po 1–4 zdarzenia na 150 dziennikach; brak zmian
   wcześniejszych stanów; odmowa ścieżki przyrostowej dla zdarzeń starszych; `Store` (zapis, zapis zbiorczy, import, ponowne otwarcie).
 

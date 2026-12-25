@@ -1,6 +1,6 @@
 # Audyt aplikacji „2027” — 23.10.2026
 
-Stan kodu: `main` = `790bcef` (D-106). Audyt od zera: przeczytany cały kod aplikacji (`src/`, `tools/build.mjs`, schemat Supabase),
+Stan kodu: `main` = `f33de41` (D-106). Audyt od zera: przeczytany cały kod aplikacji (`src/`, `tools/build.mjs`, schemat Supabase),
 dynamiczna kontrola każdego dnia planu w resolverze i w przeglądarce, testy podejrzeń w Chromium z zegarem Playwright.
 Bez plików źródłowych użytkownika (dane syntetyczne). **Kod nie był zmieniany** — raport to lista do decyzji.
 

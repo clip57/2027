@@ -96,7 +96,7 @@ osiągnięciu zera w zapasach, więc napraw to. Najpierw przedstaw bardzo szczeg
 | D16 | Dane | „Wersja 0.2.0+…” — numer z `package.json` nie zmienia się od miesięcy | wersja = data budowy + skrót, np. „31.10.2026 · 4f1c…” |
 | D17 | Trening / Pielęgnacja | Pasek przerwy w Treningu — **zweryfikowane pomiarem: odstęp jest** (`.main:has(.tr-rest)`, 25–30 px nad paskiem przy 375/390/1280 px); ten sam problem faktycznie występował w **Pielęgnacji** (licznik „Odczekaj” na telefonie — reguła tylko ≥ 900 px) | odstęp na czas licznika na każdej szerokości |
 
-**Dokumentacja (porządkowe):** `CLAUDE.md` i `docs/PRZEKAZANIE.md` §1 wciąż wspominają `main = redesign-faza4 = b3b4edc` i gałąź `redesign-faza4` — nieaktualne.
+**Dokumentacja (porządkowe):** `CLAUDE.md` i `docs/PRZEKAZANIE.md` §1 wciąż wspominają `main = redesign-faza4 = 666c00e` i gałąź `redesign-faza4` — nieaktualne.
 
 ### 2.4 Sprawdzone i poprawne (bez uwag)
 Daty i zmiana czasu (25.10, 28.03 — funkcje dat liczą w południe czasu lokalnego), przełom roku, zmiana zakładki CFA → MPW 12.11, start MPW 16.11, koniec planu 28.03 i dni po planie, noc (01:30), „Teraz” przez północ, odmiana w pozostałych miejscach, dostępność (axe — 0 naruszeń, testy), brak błędów konsoli, przewijanie w poziomie (0), obliczenia przy dużym dzienniku (22 500 zdarzeń: przeliczenie 43 ms).

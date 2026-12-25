@@ -37,7 +37,7 @@ dodatkowo `npm run e2e:sync`, jeśli zmiana dotyka `src/app.js`, `src/core/**`, 
 | `horyzont.py` / `horyzont_dzis.py` / oba w `webkit` | 37 / 37, 105 / 105, 24 / 24 i 70 / 70 |
 | `npm run a11y` (oba wyglądy) / `e2e:webkit` / `e2e:trening` / `cfa_smoke` | 0 naruszeń / 249 / 249 / 0 błędów / 0 błędów |
 | `npm run e2e:sync` / `e2e:cloud` / `budget` / `pdf:smoke` | 23 / 23 / 100 / 100 / 9 / 9 / poprawny |
-| Strażnik wizualny (obecny wygląd, baza `73601c3`) | 120 zrzutów, 0 różnic |
+| Strażnik wizualny (obecny wygląd, baza `470ead2`) | 120 zrzutów, 0 różnic |
 
 ### D-125 — etap 1 „Horyzontu” (22.12.2026, konfiguracja B)
 | Zestaw | Wynik |
@@ -47,7 +47,7 @@ dodatkowo `npm run e2e:sync`, jeśli zmiana dotyka `src/app.js`, `src/core/**`, 
 | `npm run e2e:horyzont` / `webkit` | 37 / 37 / 24 / 24 |
 | `npm run a11y` (oba wyglądy) / `e2e:webkit` / `e2e:trening` / `cfa_smoke` | 0 naruszeń / 249 / 249 / 0 błędów / 0 błędów |
 | `npm run e2e:sync` / `e2e:cloud` / `budget` / `pdf:smoke` | 23 / 23 / 100 / 100 / 9 / 9 / poprawny |
-| Strażnik wizualny (obecny wygląd, baza `d97919e`) | 120 zrzutów, zmienione tylko Ustawienia |
+| Strażnik wizualny (obecny wygląd, baza `7b2072f`) | 120 zrzutów, zmienione tylko Ustawienia |
 
 ### D-124 — etap 0 kierunku „Horyzont” (22.12.2026, konfiguracja B)
 | Zestaw | Wynik |
@@ -67,7 +67,7 @@ dodatkowo `npm run e2e:sync`, jeśli zmiana dotyka `src/app.js`, `src/core/**`, 
 | `npm run a11y` / `e2e:trening` | 0 naruszeń / 0 błędów |
 | `npm run e2e:sync` / `e2e:cloud` | 23 / 23 / 100 / 100 |
 | Przegląd widoków (1233 renderów, 320–1920 px, daty 16.10.2026–30.03.2027) | 0 wartości ujemnych, NaN, `undefined`, „Invalid Date”; brak przewijania w poziomie |
-| CI („Testy 2027” przebieg 17, „Publikacja 2027” przebieg 40) | sukces; opublikowane `8074976` |
+| CI („Testy 2027” przebieg 17, „Publikacja 2027” przebieg 40) | sukces; opublikowane `7440e8b` |
 
 ### D-112 — iPhone: przewijanie, skoki strony, arkusz (25.10.2026, konfiguracja B)
 | Zestaw | Wynik |
@@ -158,7 +158,7 @@ dodatkowo `npm run e2e:sync`, jeśli zmiana dotyka `src/app.js`, `src/core/**`, 
 | Zestaw | Wynik |
 |---|---|
 | `npm test` | 135 testów: 134 zaliczone, 1 pominięty (migracja kopii ZAPASY — wymaga `SOURCES_DIR`), 0 niezaliczonych; nowe: `cloud-auto` (15) |
-| `npm run e2e` | 956/956 (po poprawce strefy czasowej w `expected_stock` — wcześniej 12 fałszywych błędów między 22:00 a 24:00 UTC, także na niezmienionym `3d4272e`) |
+| `npm run e2e` | 956/956 (po poprawce strefy czasowej w `expected_stock` — wcześniej 12 fałszywych błędów między 22:00 a 24:00 UTC, także na niezmienionym `60d20ec`) |
 | `npm run e2e:sync` | 21/21 |
 | `npm run e2e:cloud` | 77/77 (automat: wysyłka po zmianie, grupowanie, powrót do aplikacji, powrót sieci, dwie karty — test wykrywa cofnięcie poprawki A4, wpisywanie, baner, transfer) |
 | `npm run a11y` | 0 naruszeń, brak przewijania w poziomie |
@@ -368,7 +368,7 @@ Zmiana któregokolwiek z nich = aktualizacja testu w tym samym kroku.
 D-110: pływający panel boczny, poświata pod kursorem na kartach, zmiana motywu z odsłonięciem kołem (Safari 18+, Chrome), ⌘K u góry ekranu.
 
 Stan: **wszystkie punkty tej sekcji (iPhone Safari i PWA, MacBook, synchronizacja wg `TEST_IPHONE_SYNC.md`) sprawdzone ręcznie
-przez użytkownika na wersji opublikowanej `4e68589` (Faza 5 zakończona) — działa (potwierdzenie 24.09.2026).**
+przez użytkownika na wersji opublikowanej `e5c8b50` (Faza 5 zakończona) — działa (potwierdzenie 24.09.2026).**
 (`TEST_IPHONE_SYNC.md`) została potwierdzona dla wersji sprzed redesignu.
 
 **D-115:** klasy `.dn-err .dn-err-list .dn-err-msg` (Dane → Dziennik błędów, `run_d115`); testy `run_d115` (`e2e.py`), `tests/e2e/webkit.py` (WebKit), `tests/e2e/budget.py` (budżety), strażnik wizualny `tools/visual/ci.sh` (zadanie CI `wizualny`). `e2e.py` i `a11y.py` można importować (uruchomienie tylko jako skrypt).
