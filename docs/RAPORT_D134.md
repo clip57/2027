@@ -1,6 +1,6 @@
 # Raport D-134: Poranek, Sprawy i Przypomnienia (25.12.2026)
 
-Polecenie użytkownika: „Zbuduj Poranek i Sprawy oraz Przypomnienia. Resztę pomiń”. Zgoda na zapis wagi, ciśnienia, snu i obwodów zmienia tę część decyzji D-111. Praca na gałęzi roboczej, bez publikacji.
+Polecenie użytkownika: „Zbuduj Poranek i Sprawy oraz Przypomnienia. Resztę pomiń”. Zgoda na zapis wagi, ciśnienia, snu i obwodów zmienia tę część decyzji D-111. Opublikowane na `main` 25.12.2026 na polecenie „Publikuj”.
 
 ## 1. Poranek
 - **Okno wpisu:** waga, ciśnienie, zaśnięcie i pobudka (domyślnie z planu), raz w tygodniu talia i pas, co 4 tygodnie wszystkie obwody z przypomnieniem o zdjęciach. Zdjęć aplikacja nie zapisuje. Puste pole usuwa wartość, „Cofnij” przywraca.
@@ -26,7 +26,7 @@ Obliczenia: `src/core/calc/body.js`, `src/core/calc/matters.js`. Widoki: `src/mo
 ## 6. Testy
 Nowe: `tests/unit/body.test.mjs`, `tests/unit/matters.test.mjs`, `npm run e2e:poranek` (101 kontroli, oba style, 390 i 1280 px, z axe). Nowe widoki dopisane do `a11y.py`, `horyzont.py` i `horyzont_ekrany.py`. Wyłącznie wartości umowne.
 
-Lokalnie: lint, typy i testy jednostkowe (394) bez błędów. Pełny zestaw przeglądarkowy, Safari i strażnik wizualny: przebieg „Testy 2027” na gałęzi roboczej.
+Lokalnie: lint, typy i testy jednostkowe (394) bez błędów. Pełny zestaw przeglądarkowy (33 zestawy) i budżety bez błędów. Przebieg „Testy 2027” 51709593588 na gałęzi roboczej, z Safari i strażnikiem wizualnym: powodzenie.
 
 ## 7. Ograniczenia
 - Aplikacja nie wysyła powiadomień sama: przypomina kalendarz albo Skrót. Powiadomienia push wymagają serwera i osobnej zgody.

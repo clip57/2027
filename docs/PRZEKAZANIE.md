@@ -80,7 +80,7 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 - Plan pisania pracy dyplomowej bez zmian (wariant alternatywny odłożony przez użytkownika). Moduł `praca` tylko pokazuje plan, niczego nie zapisuje.
 
 ## 3i. Poranek, Sprawy i Przypomnienia (D-134, 25.12.2026)
-- Na gałęzi roboczej, **bez publikacji** — publikacja na osobne polecenie użytkownika. Szczegóły: `docs/RAPORT_D134.md`.
+- **Opublikowane na `main` 25.12.2026** (`33ad2ac`, polecenie „Publikuj”). Szczegóły: `docs/RAPORT_D134.md`.
 - Odłożone: wklejanie ze Zdrowia (do sprawdzenia na telefonie), push (wymaga osobnej zgody). Pozostałe funkcje audytu użytkownik kazał pominąć.
 - Nowy zegar planu: wpis w `clocks()` (`src/core/calc/matters.js`), tylko z treścią, którą mówi plan albo urząd.
 
