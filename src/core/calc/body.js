@@ -19,6 +19,8 @@ export function series(settings, field) {
   const p = `body.${field}:`;
   return Object.keys(settings || {}).filter(k => k.startsWith(p) && settings[k] != null).map(k => ({ date: k.slice(p.length), v: settings[k] })).sort((a, b) => (a.date < b.date ? -1 : 1));
 }
+/** Czy są jakiekolwiek pomiary (treść wrażliwa w pliku synchronizacji — D-135). */
+export const hasBody = s => Object.keys(s || {}).some(k => k.startsWith('body.') && s[k] != null);
 /** Wpis dnia. */
 export const dayBody = (s, date) => ({ kg: bodyOf(s, 'kg', date), sys: bodyOf(s, 'sys', date), dia: bodyOf(s, 'dia', date), bed: bodyOf(s, 'bed', date), up: bodyOf(s, 'up', date) });
 

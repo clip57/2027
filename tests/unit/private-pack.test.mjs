@@ -27,7 +27,7 @@ const pack = ({ plan = true, drop = null } = {}) => ({ format: '2027-private', s
 
 test('packStatus: brak pakietu, pakiet aktualny, pakiet sprzed D-090, brak fragmentu', () => {
   assert.deepEqual(packStatus(null, { start: PLAN_START, markers: MARKERS }), { imported: false });
-  assert.equal(MARKERS['rek-priv'].length, 30);
+  assert.equal(MARKERS['rek-priv'].length, 79);   // 30 + 49 fragmentów D-135
   const ok = packStatus(pack(), { start: PLAN_START, markers: MARKERS });
   assert.deepEqual([ok.ok, ok.current, ok.planStart], [true, true, PLAN_START]);
   const old = packStatus(pack({ plan: false }), { start: PLAN_START, markers: MARKERS });

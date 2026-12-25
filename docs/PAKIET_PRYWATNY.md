@@ -15,6 +15,10 @@ Po zaimportowaniu podróżuje w pliku `2027-sync.json` i (zaszyfrowany) w chmurz
 - Aplikacja (Dane → Diagnostyka danych) pokazuje stan pakietu: aktualny / z wcześniejszej wersji planu / niepasujący do danych.
   Podgląd importu pokazuje, dla jakiego planu pakiet przygotowano. Stary pakiet działa dalej — nic nie zostaje ukryte.
 
+## Uzupełnienie D-135 (25.12.2026)
+Rekompozycja ma 79 znaczników. Brakujące fragmenty 31–79 są w pliku `2027-prywatne-uzupelnienie.json` (poza repozytorium): zaimportuj go w „Dane” po pakiecie głównym.
+Do pakietu w pliku: `python3 tools/extract/private_pack_lib.py <pakiet.json> <nowy.json> <uzupełnienie.json>`.
+
 ## Jak zaktualizować (na Macu, w katalogu repozytorium)
 **A. Istniejący pakiet — bez plików źródłowych** (wystarczy Python 3, bez dodatkowych bibliotek):
 ```bash

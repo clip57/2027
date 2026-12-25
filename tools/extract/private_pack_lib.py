@@ -170,6 +170,17 @@ def upgrade(pack, today=None):
     return finalize(pack, today), used, check(pack), review(pack)
 
 
+def supplement(pack, sup):
+    """D-135: dołożenie fragmentów z pliku uzupełnienia (jak mergeSupplement w src/core/private.js)."""
+    if sup.get("format") != "2027-private-supplement": sys.exit("BŁĄD: to nie jest uzupełnienie pakietu (2027-private-supplement)")
+    by = {s["id"]: s for s in pack["sections"]}
+    for s in sup["sections"]:
+        if s["id"] not in by: sys.exit(f"BŁĄD: brak sekcji {s['id']} w pakiecie")
+        own = {b["marker"] for b in s["blocks"]}
+        by[s["id"]]["blocks"] = sorted([b for b in by[s["id"]]["blocks"] if b.get("marker") not in own] + s["blocks"], key=lambda b: b.get("marker", 0))
+    return pack
+
+
 def refuse_repo(path):
     out = os.path.abspath(path)
     if out == REPO or out.startswith(REPO + os.sep): sys.exit("Odmowa: pakiet prywatny nie może być zapisany w repozytorium (D-035)")
@@ -177,10 +188,12 @@ def refuse_repo(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3: sys.exit("Użycie: python3 tools/extract/private_pack_lib.py <pakiet.json> <nowy-pakiet.json>  (oba poza repozytorium)")
+    if len(sys.argv) not in (3, 4): sys.exit("Użycie: python3 tools/extract/private_pack_lib.py <pakiet.json> <nowy-pakiet.json> [uzupełnienie.json]  (wszystkie poza repozytorium)")
     src, out = os.path.abspath(sys.argv[1]), refuse_repo(sys.argv[2])
     if src == out: sys.exit("Podaj inną ścieżkę wyjściową — oryginał zostaje bez zmian (kopia bezpieczeństwa)")
-    pack, used, errs, rev = upgrade(json.load(open(src, encoding="utf8")))
+    base = json.load(open(src, encoding="utf8"))
+    if len(sys.argv) == 4: supplement(base, json.load(open(sys.argv[3], encoding="utf8")))
+    pack, used, errs, rev = upgrade(base)
     print("Zastosowane zmiany treści:", ", ".join(f"{k} ×{v}" for k, v in sorted(used.items())) or "brak")
     if rev:
         print(f"Do przejrzenia ({len(rev)} — daty lub tygodnie; bez automatycznej zmiany):")

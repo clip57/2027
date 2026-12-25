@@ -581,7 +581,7 @@ async def run_variant(pw, name, url, mobile):
         await pg.goto(url + '#/dzis'); await pg.goto(url + '#/dane'); await pg.wait_for_selector('.dn-diag')
         ok('Pakiet prywatny aktualny (plan od 23 listopada 2026)' in await pg.inner_text('.dn-diag'), f'{tag} Diagnostyka: pakiet prywatny aktualny (D-091)')
     await pg.goto(url + '#/rekompozycja?s=s13'); await pg.wait_for_selector('.rk-sec')
-    want = 30 if real_pack else fixtures.rekomp_marker_uses()
+    want = fixtures.rekomp_marker_uses()
     ok(await pg.locator('.priv-in').count() == want and await pg.locator('.priv-miss').count() == 0, f'{tag} Rekompozycja: {want} fragmentów z pakietu prywatnego wstawionych, nic ukrytego')
     await pg.goto(url + '#/mealprep'); await pg.wait_for_selector('.prep-card')
     mpp = await pg.evaluate("document.querySelector('main').textContent")

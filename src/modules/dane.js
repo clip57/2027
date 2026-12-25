@@ -15,14 +15,15 @@ import { cloudSection } from './dane-cloud.js';
 import { diagnose } from '../core/calc/diagnostics.js';
 import { buildIcs, ICS_KINDS, ICS_OFF } from '../core/ics.js';
 import { addDays } from '../core/dates.js';
-import { PLAN_START } from '../core/resolver.js';
+import { PLAN_START, PRIVATE_DOSES_KEY } from '../core/resolver.js';
+import { hasBody } from '../core/calc/body.js';
 import { cloudStatus } from '../core/sync/cloud-local.js';
 import { isHoryzont } from '../ui/prefs.js';
 import { dataFrame, stockTable } from './dane_hz.js';
 
 const KIND = { sync: 'Kopia / synchronizacja 2027', 'zapasy-v31': 'Kopia ZAPASY v31', private: 'Pakiet prywatny',
   'cfa-progress': 'Postęp CFA (postep-nauki.json)', 'cfa-errors': 'Error log CFA (error-log.csv)', care: 'Plan pielęgnacji (2027-pielegnacja.json)',
-  'private-doses': 'Dawki prywatne (plik poza repozytorium)' };
+  'private-doses': 'Dawki prywatne (plik poza repozytorium)', 'private-supplement': 'Uzupełnienie pakietu prywatnego' };
 const TYPE = { 'inv.count': 'stany magazynu', 'inv.move': 'zakupy i korekty', 'cat.upsert': 'własne pozycje', 'cfa.done': 'bloki CFA',
   'cfa.err.put': 'wpisy error logu', 'train.set': 'serie treningowe', 'train.detail': 'szczegóły treningu', setting: 'ustawienia', 'private.pack': 'pakiet prywatny', archive: 'archiwum',
   'care.def': 'kroki i produkty pielęgnacji', 'care.done': 'odhaczenia pielęgnacji', 'mpw.done': 'bloki MPW', 'mpw.err.put': 'wpisy error logu MPW' };
@@ -72,8 +73,10 @@ export async function renderDane(root, ctx) {
     backups: await store.adapter.getBackups() } : {};
   const own = store ? store.allEvents().filter(e => e.dev === store.device) : [];
   const unsent = meta.exp ? own.filter(e => e.hlc > meta.exp.hlc).length : own.length;
-  // Treści wrażliwe w pliku synchronizacji: pakiet prywatny (D-035) i plan pielęgnacji (D-094)
-  const sensitive = [store?.state?.privatePack && 'zaimportowany pakiet prywatny', store?.state?.careDefs?.length && 'plan pielęgnacji'].filter(Boolean);
+  // Treści wrażliwe w pliku synchronizacji: pakiet prywatny (D-035), plan pielęgnacji (D-094), pomiary z Poranka (D-134) i dawki prywatne (D-121)
+  const sensitive = [store?.state?.privatePack && 'zaimportowany pakiet prywatny', store?.state?.careDefs?.length && 'plan pielęgnacji',
+    hasBody(store?.state?.settings) && 'pomiary z Poranka', store?.state?.settings?.[PRIVATE_DOSES_KEY]?.length && 'dawki prywatne'].filter(Boolean);
+  const sensitiveText = [sensitive.slice(0, -1).join(', '), sensitive.at(-1)].filter(Boolean).join(' oraz ');
   const msg = h('div', { role: 'status', 'aria-live': 'polite' });
   const say = (text, cls = 'warn') => { clear(msg).append(h('div', { class: `banner ${cls}` }, text)); };
   // Sekcja chmury (asynchroniczna) gotowa przed wstawieniem treści: synchronizacja — pierwsza sekcja — pojawia się razem z resztą,
@@ -137,7 +140,7 @@ export async function renderDane(root, ctx) {
     h('p', { class: 'muted', style: { marginTop: '.75rem' } }, 'Ten sam przycisk importuje też kopię ZAPASY v31, postęp i error log CFA, pakiet prywatny oraz plan pielęgnacji.'),
     // U-h: plik synchronizacji jest jawnym tekstem (także pakiet prywatny) — w przeciwieństwie do chmury, która szyfruje zdarzenia
     h('p', { class: `dn-plain${sensitive.length ? ' banner warn' : ' muted'}` }, icon('lock', { size: 16 }),
-      h('span', {}, `Plik 2027-sync.json nie jest szyfrowany${sensitive.length ? ` i zawiera ${sensitive.join(' oraz ')}` : ''}. Trzymaj go tylko w swoim iCloud Drive i włącz Zaawansowaną ochronę danych iCloud (Ustawienia → Twoje imię → iCloud). Synchronizacja w chmurze szyfruje dane na urządzeniu.`))),
+      h('span', {}, `Plik 2027-sync.json nie jest szyfrowany${sensitive.length ? ` i zawiera ${sensitiveText}` : ''}. Trzymaj go tylko w swoim iCloud Drive i włącz Zaawansowaną ochronę danych iCloud (Ustawienia → Twoje imię → iCloud). Synchronizacja w chmurze szyfruje dane na urządzeniu.`))),
     // Synchronizacja w chmurze (D-078, Etap 2) — niezależna od pliku; ręczna, przyciskiem
     cloudEl);
 
@@ -162,6 +165,7 @@ export async function renderDane(root, ctx) {
       pv.kind === 'private' && (() => { const p = pv.fresh[0]?.d?.pack; return p && h('p', { class: 'muted' }, p.plan?.start
         ? `Pakiet przygotowany dla planu od ${longDate(p.plan.start)}${p.plan.start === PLAN_START ? ' (bieżący)' : ` — bieżący plan zaczyna się ${longDate(PLAN_START)}`}.`
         : `Pakiet bez oznaczenia wersji planu${p.created ? ` (utworzony ${p.created})` : ''} — zaktualizuj go skryptem private_pack_lib.py (Diagnostyka danych).`); })(),
+      pv.kind === 'private-supplement' && pv.ok && h('p', { class: 'muted' }, 'Brakujące fragmenty zostaną dołożone do zaimportowanego pakietu prywatnego. Reszta pakietu zostaje bez zmian.'),
       // D-121: dawki prywatne — co zostanie wczytane (lista zastępuje poprzednią)
       pv.kind === 'private-doses' && pv.ok && (() => { const v = pv.fresh[0]?.d?.value || []; return h('div', {},
         h('p', { class: 'muted' }, `Dawek: ${v.length}. Lista zastępuje poprzednio wczytaną; dawki pojawią się w Suplementacji i w planie dnia (bez Zapasów).`),

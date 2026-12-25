@@ -12,6 +12,24 @@ export async function privatePackEvent(o, store) {
   return { ...store.makeEvent('private.pack', { pack: o }), id: `private:${h}` };
 }
 
+// D-135: uzupełnienie pakietu — osobny plik z brakującymi fragmentami. Osobny format, żeby wcześniejsza wersja aplikacji go nie rozpoznała
+// i nie zastąpiła nim całego pakietu. Wynik: jeden pełny pakiet (ten sam typ zdarzenia); fragment o tym samym znaczniku jest zastępowany.
+export const isPrivateSupplement = o => !!o && o.format === '2027-private-supplement' && Array.isArray(o.sections);
+
+export function mergeSupplement(pack, sup) {
+  if (!pack) throw new Error('Uzupełnienie dokłada fragmenty do pakietu prywatnego — najpierw zaimportuj plik 2027-prywatne.json');
+  const by = new Map(sup.sections.map(s => [s.id, s]));
+  for (const s of sup.sections) {
+    if (!Array.isArray(s.blocks) || !s.blocks.length || s.blocks.some(b => !Number.isInteger(b?.marker) || typeof b.text !== 'string')) throw new Error('Uzupełnienie pakietu: niepoprawna sekcja');
+    if (!pack.sections.some(x => x.id === s.id)) throw new Error(`Uzupełnienie pakietu: brak sekcji ${s.id} w zaimportowanym pakiecie`);
+  }
+  return { ...pack, sections: pack.sections.map(s => {
+    const add = by.get(s.id)?.blocks; if (!add) return s;
+    const own = new Set(add.map(b => b.marker));
+    return { ...s, blocks: [...s.blocks.filter(b => !own.has(b.marker)), ...add].sort((a, b) => (a.marker ?? 0) - (b.marker ?? 0)) };
+  }) };
+}
+
 // Zgodność zaimportowanego pakietu z bieżącą wersją aplikacji i planu (D-091): wszystkie znaczniki {private:N} z danych
 // Rekompozycji i Meal Prep mają swój fragment, sekcje s1 i s21 są obecne, metadane `plan.start` = start planu.
 // Tylko odczyt — nic nie zmienia; stary pakiet działa dalej, a Diagnostyka podpowiada aktualizację.

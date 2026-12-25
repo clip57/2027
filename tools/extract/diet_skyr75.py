@@ -9,6 +9,7 @@ Przeliczane jest wszystko, co zależy od skyru, jedną arytmetyką (ta sama co w
 Uruchamiać PO ekstrakcji `extract_diet.py` (PDF-y mają 100 g) i po rekomp/mealprep. Skrypt jest idempotentny.
 """
 import json
+import os
 import pathlib
 from decimal import Decimal as D, ROUND_HALF_UP
 
@@ -18,7 +19,7 @@ DIET, CAT, RK, MP, GD = (DATA / f"{n}.json" for n in ("diet", "catalog", "rekomp
 
 PORTION = 75
 SKYR = {"label": "75", "kcal": 50.0, "p": 9.0, "c": 2.9, "f": 0.0}    # 75 g: 67 · 0,75 = 50,25 → 50; 3,8 · 0,75 = 2,85 → 2,9
-BODY_KG = D(os.environ.get("BODY_KG", "0"))
+BODY_KG = D(os.environ.get("BODY_KG", "0"))                             # masa ciała do kolumn g/kg — wyłącznie ze zmiennej środowiska (D-135); skrypt jednorazowy D-104
 KCAL_TOKENS = {  # sumy dobowe (T, NT) i średnie tygodniowe w tekstach i tabelach tygodnia — stare → nowe (liczone niżej)
 }
 

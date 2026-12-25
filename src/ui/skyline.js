@@ -51,7 +51,10 @@ export function skyline(o) {
   // Podpis, który mimo szacunku się nie mieści, znika — zostaje litera albo ikona
   function fit() {
     if (!el.isConnected) return;
-    for (const x of towers) { if (x.el.hidden) continue; const s = x.el.querySelector(':scope > span:not(.hz-win)'); if (s && /** @type {HTMLElement} */ (s).offsetLeft + /** @type {HTMLElement} */ (s).offsetWidth > x.room - 2) { s.remove(); mark(x); } }
+    // Najpierw wszystkie pomiary, potem usuwanie — inaczej każda wieża wymusza ponowne przeliczenie układu (D-135)
+    const over = [];
+    for (const x of towers) { if (x.el.hidden) continue; const s = x.el.querySelector(':scope > span:not(.hz-win)'); if (s && /** @type {HTMLElement} */ (s).offsetLeft + /** @type {HTMLElement} */ (s).offsetWidth > x.room - 2) over.push([x, s]); }
+    for (const [x, s] of over) { s.remove(); mark(x); }
   }
   const mark = x => { const k = [...x.el.children].filter(c => !c.classList.contains('hz-win')); x.el.classList.toggle('is-bare', !k.length); x.el.classList.toggle('is-ic', k.length === 1 && k[0].tagName.toLowerCase() === 'svg'); };
 

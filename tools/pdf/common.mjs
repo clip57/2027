@@ -55,6 +55,8 @@ export function makeUndate(ph) {
   return text => {
     let t = String(text);
     for (const [a, b] of fixed) t = t.split(a).join(b);
+    // daty w fragmentach prywatnych — ogólnym wzorcem, bez treści w repozytorium (D-135)
+    t = t.replace(/\((?:stycz|lut|mar|kwie|maj|czerw|lip|sierp|wrze|paźdz|listop|grud)\p{L}* 20\d\d, /gu, '(').replace(/epizodzie z 20\d\d r\./g, 'epizodzie urazowym');
     // „Faza 1 od 07.12.2026” → „Faza 1 od tygodnia 3”
     t = t.replace(/Faza (\d) od \d{2}\.\d{2}\.\d{4}/g, (m, p) => (P[p] ? `Faza ${p} od tygodnia ${P[p].startWeek}` : m));
     t = t.replace('Fazy zmieniają się według kalendarza:', 'Fazy zmieniają się według kalendarza planu:');

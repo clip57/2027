@@ -3,7 +3,7 @@
 import { classifyEvent, SCHEMA } from '../storage/validate.js';
 import { lwwKey } from '../storage/store.js';
 import { migrateZapasyV31, isZapasyV31 } from '../migrate/zapasy-v31.js';
-import { isPrivatePack, privatePackEvent } from '../private.js';
+import { isPrivatePack, isPrivateSupplement, mergeSupplement, privatePackEvent } from '../private.js';
 import { sha256 } from '../hash.js';
 import { cfaProgressEvents, cfaProgressNotice } from '../migrate/cfa.js';
 import { isCarePlan, careDefsFromPlan } from '../calc/care.js';
@@ -39,6 +39,9 @@ export async function preview(store, obj) {
   } else if (isPrivatePack(obj)) {
     kind = 'private';
     try { events = [await privatePackEvent(obj, store)]; } catch (e) { errors.push(e.message); }
+  } else if (isPrivateSupplement(obj)) {
+    kind = 'private-supplement';
+    try { events = [await privatePackEvent(mergeSupplement(store.state?.privatePack, obj), store)]; } catch (e) { errors.push(e.message); }
   } else if (isCarePlan(obj)) {
     // Plan pielęgnacji (D-094): każda definicja kroku i produktu jako `care.def`. Identyfikator zdarzenia z treści — ponowny import
     // tego samego pliku niczego nie dodaje; zmieniona definicja = nowa wersja (wygrywa późniejsza zmiana).

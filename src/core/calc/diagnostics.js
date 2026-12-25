@@ -61,7 +61,7 @@ export function diagnose(state, { today, custom = [], quarantined = 0, health = 
   if (!pk.imported) push('private', 'info', 'Pakiet prywatny nie jest zaimportowany', 'Część treści Rekompozycji i Meal Prep jest ukryta — zaimportuj plik 2027-prywatne.json w tym module.');
   else if (!pk.ok) push('private', 'warn', 'Pakiet prywatny nie pasuje do danych aplikacji',
     [pk.missingSections.length && `brak sekcji: ${pk.missingSections.join(', ')}`, ...Object.entries(pk.missing).map(([id, l]) => `${id}: brak fragmentów ${l.join(', ')}`)]
-      .filter(Boolean).join('; ') + '. Wygeneruj pakiet ponownie ze źródeł (tools/extract/build_private_pack.py) i zaimportuj.', '#/rekompozycja');
+      .filter(Boolean).join('; ') + '. Zaimportuj w tym module plik uzupełnienia (2027-prywatne-uzupelnienie.json) albo pakiet wygenerowany ponownie ze źródeł.', '#/rekompozycja');
   else if (!pk.current) push('private', 'info', `Pakiet prywatny z wcześniejszej wersji planu${pk.created ? ` (utworzony ${pk.created})` : ''}`,
     `Treść jest kompletna, ale pakiet nie ma oznaczenia planu od ${longDate(PLAN_START)}. Zaktualizuj go: python3 tools/extract/private_pack_lib.py <stary.json> <nowy.json>, potem zaimportuj nowy plik (zastąpi poprzedni).`);
   else push('private', 'ok', `Pakiet prywatny aktualny (plan od ${longDate(pk.planStart)})`);
