@@ -57,7 +57,9 @@ async def run_web(pw):   # adres dla Skrótów istnieje tylko w wersji z serwera
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(ROOT / 'dist/web'))); threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f'http://127.0.0.1:{srv.server_port}/'
     b = await pw.chromium.launch(); c = await b.new_context(viewport={'width': 390, 'height': 844}, timezone_id='Europe/Warsaw'); pg = await c.new_page(); await pg.clock.install(time=at(2027, 1, 12, 7, 0))
     await pg.goto(base + '#/dzis?a=poranek'); await pg.wait_for_selector('dialog[open]'); ok('Poranek, wt 12.01' in await text(pg, 'dialog[open]') and pg.url.endswith('#/dzis'), 'Skrót: adres otwiera okno Poranka'); await pg.keyboard.press('Escape')
-    await go(pg, 'dane', '.dn-skrot'); await pg.locator('.dn-skrot summary').click(); ok(base + '#/dzis?a=poranek' in await text(pg, '.dn-skrot'), 'Dane: instrukcja Skrótu z adresem'); await axe(pg, 'Dane', 'instrukcja Skrótu'); await b.close(); srv.shutdown()
+    await go(pg, 'dane', '.dn-skrot'); await pg.locator('.dn-skrot summary').click()
+    await pg.wait_for_function("() => document.querySelector('.dn-skrot')?.innerText.includes('#/dzis?a=poranek')")   # odświeżenie w tle zamyka szczegóły na chwilę i je przywraca
+    ok(base + '#/dzis?a=poranek' in await pg.evaluate("document.querySelector('.dn-skrot').textContent"), 'Dane: instrukcja Skrótu z adresem'); await axe(pg, 'Dane', 'instrukcja Skrótu'); await b.close(); srv.shutdown()
 
 async def main():
     async with async_playwright() as pw: await asyncio.gather(*[run(pw, *x) for x in (('horyzont', 390, 'dark'), ('horyzont', 1280, 'light'), ('instrument', 390, 'light'), ('instrument', 1280, 'dark'))], run_web(pw))
