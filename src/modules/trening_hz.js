@@ -4,6 +4,8 @@ import { add, fmt, h, numberOf } from '../ui/dom.js';
 import { region } from '../ui/patch.js';
 import { rich } from '../ui/text.js';
 import { bodyMap, MUSCLE_PL } from '../ui/bodymap.js';
+import { icon } from '../ui/icons.js';
+import { sleepHint } from './poranek.js';
 import { btn, link, more, nb, roundBtn, roundLink } from '../ui/hz.js';
 import { head, tabs, watchScene } from '../ui/hz-head.js';
 import { dials, setsGauge } from '../ui/gauges.js';
@@ -22,6 +24,7 @@ import { count, dateText, list, mute, planText, setsOn, setsText, setsWord, trai
 
 const SHORT = { 'Rower + ABS': 'Rower, ABS', 'Bez treningu, 2 × sauna': 'Sauna ×2', 'Bez treningu': 'Wolne', 'Poza planem': '' };
 const SAUNA = T.sheetsData?.find(x => x.id === 'sauna'), rule = k => SAUNA?.summary?.find(x => x.label === k);
+const shortNight = (store, date) => { const t = sleepHint(store?.state?.settings, date); return t && h('p', { class: 'mat-hint', role: 'note' }, icon('info', { size: 18 }), h('span', {}, nb(t))); };   // D-134
 const mondayOf = d => addDays(d, 1 - weekday(d));
 
 export function renderTreningHz(root, ctx, view) {
@@ -71,7 +74,7 @@ function session(body, s) {
     h('div', { class: 'hz-step-n' }, mon > mondayOf(PLAN_START) && roundLink('chevron-left', 'Poprzedni tydzień', wk(-1)), addDays(mon, 7) <= PLAN_END && roundLink('chevron-right', 'Następny tydzień', wk(1))));
   const phase = (kind, name, open) => { const p = T[`${kind}Data`]?.[r.session]; return p && more(`tr-${kind}`, `${p.title || name}: ${p.minutes} min, ${count(p.items.length, 'krok', 'kroki', 'kroków')}`, open, h('ol', { class: 'hz-stp' }, p.items.map(x => h('li', {}, h('span', {}, h('span', {}, nb(x.name)), x.en && h('small', {}, x.en)), x.dose && h('b', {}, rich(x.dose)))))); };
   const rest = region(() => (restNow()?.date === date ? restBar() : null)); s.on(() => { if ((restNow()?.date === date) !== !!rest.node?.isConnected || rest.node) rest.refresh(); });
-  add(body, h('section', { class: 'hz-tr-l', 'aria-label': 'Sesja' }, nav, mon !== mondayOf(today) && h('div', { class: 'hz-acts' }, link('Ten tydzień', '#/trening', { cls: 'is-quiet' })), r.note && mute(r.note), msg, phase('warmup', 'Rozgrzewka', s.date === today && s.done === 0),
+  add(body, h('section', { class: 'hz-tr-l', 'aria-label': 'Sesja' }, nav, mon !== mondayOf(today) && h('div', { class: 'hz-acts' }, link('Ten tydzień', '#/trening', { cls: 'is-quiet' })), r.note && mute(r.note), s.plan.length > 0 && shortNight(store, date), msg, phase('warmup', 'Rozgrzewka', s.date === today && s.done === 0),
     s.plan.length ? exerciseList(s) : mute(restDayText(r, date)), phase('cooldown', 'Schłodzenie', false), rest.el),
   h('div', { class: 'hz-tr-r' }, dayNote(r), !r.outside && store && clock(s), s.total > 0 && muscles(sessionMuscles(s.plan)), rules(), sessionLog(store, date, r, ctx, msg)));
 }

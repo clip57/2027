@@ -76,3 +76,14 @@
   &[data-motion="calm"] *, &[data-motion="calm"] *::before, &[data-motion="calm"] *::after { animation: none !important; transition: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { :root[data-look="horyzont"] .hz-curtain { display: none; } }
+
+/* ---------- Poranek i Sprawy (D-134) ---------- */
+:root[data-look="horyzont"] {
+  .mat-call { position: relative; z-index: 1; margin: 22px var(--m) 0; } .mat-call h2 { font-size: var(--t-4, 1.125rem); font-weight: 640; } .mat-call p { margin-top: 2px; font-size: var(--z-text); color: var(--text-2); }
+  .mat-todo > .mat-l, .mat-body > .mat-hint { width: 100%; } .hz-view > section > .mat-l { margin-top: 8px; } .hz-view > .mat-more > summary { font-size: var(--t-4, 1.125rem); }
+  .mat-e { border-radius: 50%; background: none; box-shadow: none; } .mat-e:hover { background: var(--surface-2); }
+  .mat-hint { font-size: var(--z-text); line-height: 1.42; } .mat-w, .mat-n { font-size: var(--t-2); }
+  .mat-mass { overflow: visible; } .mat-mass path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .mat-mass .is-band { fill: var(--on); fill-opacity: .16; stroke: none; } .mat-mass .is-line { stroke: var(--g4); stroke-width: 2.5px; } .mat-mass .is-dots { stroke: var(--on); stroke-width: 6px; stroke-opacity: .72; }
+  @media (min-width: 900px) { .hz-view.is-sprawy { max-width: 860px; } }
+}

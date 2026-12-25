@@ -83,7 +83,7 @@ test('D-131: klasa „Horyzontu” opisana w dwóch arkuszach tylko z listy wsp�
 // Celowe użycie części z innego obszaru dopisz do listy; inaczej zmień nazwę.
 test('D-131: moduł używa klas swojego obszaru albo wspólnych celowo', () => {
   const AREA = { trening: /^trening/, dieta: /^(dieta|zapasy|suplementy|mealprep)/, czas: /^(dzis|stojak)/, system: /^(kalendarz|pielegnacja|wiecej|settings)/, wiedza: /^(bezpieczenstwo|rekompozycja|wiedza)/, dane: /^dane/ };
-  const REUSED = new Set('cook curtain fx-c fx-gr fx-p fx-pt fx-tw lk mh-b mp mp-l mw nota rg-l side2 tab tab-o warn wt-d'.split(' ').map(x => `hz-${x}`)), own = new Map();
+  const REUSED = new Set('cook curtain fh fx-c fx-gr fx-p fx-pt fx-tw lk mh-b mp mp-l mw nota rg-l side2 tab tab-o warn wt-d'.split(' ').map(x => `hz-${x}`)), own = new Map();
   for (const f of fs.readdirSync(path.join(ROOT, 'src/ui')).filter(f => /^horyzont.*\.css$/.test(f))) for (const [, c] of noComments(read(`src/ui/${f}`)).matchAll(/\.(hz-[a-z0-9-]+)/g)) own.set(c, (own.get(c) || new Set()).add(f.replace(/^horyzont-?|\.css$/g, '')));
   const js = ['src/modules', 'src/ui'].flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js')).map(f => [f, read(`${d}/${f}`)])), bad = [];
   for (const [c, a] of own) if (!REUSED.has(c) && [...a].every(x => AREA[x])) for (const [f, t] of js) if (new RegExp(`(?<![\\w-])${c}(?![\\w-])`).test(t) && ![...a].some(x => AREA[x].test(f))) bad.push(`${c} (${[...a].join(', ')}): ${f}`);

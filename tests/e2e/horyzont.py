@@ -15,7 +15,7 @@ def ok(c, m): results.append((bool(c), m)); print(('OK  ' if c else 'BŁĄD'), m
 def at(y, mo, d, h=9, mi=0): return dt.datetime(y, mo, d, h, mi, tzinfo=dt.timezone(dt.timedelta(hours=1)))
 
 ROUTES = ['mpw', 'cfa', 'cfa?v=harmonogram', 'mpw?v=kalendarz', 'mpw?v=plan', 'mpw?v=log', 'praca', 'trening', 'trening?v=stat', 'trening?v=historia', 'dieta', 'suplementy', 'zapasy', 'mealprep', 'pielegnacja', 'pielegnacja?v=tydzien',
-  'pielegnacja?v=produkty', 'pielegnacja?v=plan', 'kalendarz', 'rekompozycja', 'bezpieczenstwo', 'bezpieczenstwo?m=tabela', 'bezpieczenstwo?m=poradnik', 'dane', 'wiecej', 'ustawienia', 'dzis?v=tydzien', 'dzis?d=2027-01-14', 'mpw?v=fokus', 'trening?v=fokus&d=2027-01-12']
+  'pielegnacja?v=produkty', 'pielegnacja?v=plan', 'kalendarz', 'rekompozycja', 'bezpieczenstwo', 'bezpieczenstwo?m=tabela', 'bezpieczenstwo?m=poradnik', 'dane', 'wiecej', 'ustawienia', 'dzis?v=pomiary', 'dzis?v=sprawy', 'dzis?v=tydzien', 'dzis?d=2027-01-14', 'mpw?v=fokus', 'trening?v=fokus&d=2027-01-12']
 SKY = ['00:30', '07:10', '07:40', '09:00', '12:00', '15:40', '16:15', '17:00', '21:30']   # „Dziś” o porach z różnym niebem: noc, zmierzch, wschód, dzień, zachód
 
 # Teksty w kadrze: prostokąty wierszy, kolor (sRGB z płótna), krycie przodków, wielkość i grubość pisma

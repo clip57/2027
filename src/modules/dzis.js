@@ -28,6 +28,8 @@ import { mpwDaySpan } from '../core/calc/mpw.js';
 import { doseKey, doseDone } from '../core/calc/checks.js';
 import { suppName, dayData, dayExec, statusStrip, activityGrid, ATTN_ACT, storeSignals } from './dzis_data.js';
 import { byId, isTab } from './registry.js';
+import { poranekBox, poranekCall, renderPomiary } from './poranek.js';
+import { openFromAddress, renderSprawy, sprawyBox } from './sprawy.js';
 import { slotClock, currentSlot, toMin, minLabel } from '../core/calc/now.js';
 
 // Czas nauki MPW dnia z godzin bloków (B6): „159 min · od 16:00” w czwartki od 07.01, „symulacja 180 min · 15:30–18:30”, z P1–P7 — od 8:00
@@ -200,6 +202,9 @@ function renderWeek(root, ctx, date) {
 export function renderDzis(root, ctx) {
   const date = ctx.params.get('d') || ctx.today;
   const v = ctx.params.get('v');
+  openFromAddress(ctx);   // D-134: #/dzis?a=poranek, #/dzis?a=sprawa
+  if (v === 'pomiary') return renderPomiary(root, ctx);
+  if (v === 'sprawy') return renderSprawy(root, ctx);
   if (isHoryzont()) return v === 'tydzien' ? renderWeekHz(root, ctx) : v === 'rok' ? renderYearHz(root, ctx) : renderDzisHz(root, ctx);   // D-126, D-130: osobne widoki stylu „Horyzont” (ten sam plan i dziennik)
   if (v === 'tydzien') return renderWeek(root, ctx, date);
   const r = resolveDay(date);
@@ -312,6 +317,7 @@ export function renderDzis(root, ctx) {
       r.cfa.inPlan && h('a', { class: 'btn ql', href: `#/cfa?v=dzien&d=${date}` }, icon('graduation-cap', { size: 18 }), h('span', {}, 'Bloki CFA')),
       r.mpw.inPlan && h('a', { class: 'btn ql', href: `#/mpw?v=dzien&d=${date}` }, icon('landmark', { size: 18 }), h('span', {}, 'Bloki MPW')),
       careP && h('a', { class: 'btn ql', href: `#/pielegnacja?d=${date}` }, icon('sparkles', { size: 18 }), h('span', {}, 'Pielęgnacja'))),
+    date === ctx.today && poranekCall(ctx, toMin(hhmm)),   // D-134
     h('div', { class: 'dz-grid' },
       nowBox,   // D-110: najpierw „Teraz” (co robię), potem „Wymaga uwagi” — ta sama kolejność na telefonie i komputerze
       date === ctx.today && attentionCard(ctx),
@@ -339,6 +345,7 @@ export function renderDzis(root, ctx) {
           D.inv ? ['zakupy ', parts(`${listDate(D.inv.shop.date)} · ${D.inv.toBuy} ${plural(D.inv.toBuy, 'pozycja', 'pozycje', 'pozycji')}`)] : null, null,
           D.inv?.critical.length ? 'is-alert' : '', D.inv?.known ? statusStrip(D.inv) : null, '#/zapasy')),
       h('aside', { class: 'dz-aside', 'aria-label': 'Podsumowanie dnia' },
+        poranekBox(ctx, date), date === ctx.today && sprawyBox(ctx),   // D-134
         // Tylko podsumowanie (liczba dawek, następna pora) — nazwy dawek są w planie dnia; bez dublowania (D-041)
         card('Suplementy', 'pill', `#/suplementy?d=${date}`,
           doseCtx ? [h('div', { class: 'dz-prog' }, h('strong', {}, `${taken} / ${allDoses.length}`), h('span', { class: 'muted' }, `${plural(allDoses.length, 'dawka', 'dawki', 'dawek')} przyjęte · ${new Set(allDoses.map(x => x.time)).size} pór`)),

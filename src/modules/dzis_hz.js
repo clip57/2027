@@ -23,6 +23,10 @@ import { ATTN_ACT, activityGrid, dayData, statusStrip, storeSignals } from './dz
 import { blocksText, byTime, joined, macros, model, n, planOf, read, total } from './dzis_hz_kit.js';
 import { nowPanel } from './dzis_hz_panel.js';
 import { blockRow, doseRow, pointRow, ribbon } from './dzis_hz_rows.js';
+import { row, tile } from '../ui/hz.js';
+import { ownMatters } from '../core/calc/matters.js';
+import { poranekBox, poranekCall } from './poranek.js';
+import { sprawyBox, toggleMatter } from './sprawy.js';
 
 // Podgląd innego punktu dnia: tylko w pamięci widoku — wraca do „teraz” po zmianie adresu albo po kwadransie
 /** @type {{ date:string, t:number, at:number } | null} */ let peek = null;
@@ -59,13 +63,13 @@ export function renderDzisHz(root, ctx) {
     if (c.peek) { back = btn(`Wróć do teraz, ${hm(c.now)}`, () => { film = c.t; peek = null; ctx.rerender(); }, { ic: 'undo-2', cls: 'hz-back' }); hz.append(back); }
     if (cur) { scene.dataset.domain = cur.domain; scene.classList.toggle('is-quiet', cur.domain === 'home'); const p = nowPanel(c, cur); p.id = 'hz-now'; scene.append(p); }
     const l = ahead(c, cur), J = l.length ? null : resolveDay(addDays(date, 1));   // po ostatnim punkcie dnia lista pokazuje jutrzejszy poranek
-    add(root, preNote(r), h('div', { class: 'hz-below' }, h('section', { class: 'hz-next', id: 'hz-next', 'aria-labelledby': 'hz-next-h' }, h('h2', { id: 'hz-next-h' }, J ? 'Jutro od rana' : 'Dalej'), J ? (J.outside ? h('p', { class: 'hz-mute' }, 'Jutro poza planem.') : morning(ctx, J.date)) : ribbon(date, l)),
-      h('div', { class: 'hz-side' }, attentionList(c), numbers(c), stock(c), plans(c), activity(c), tomorrow(c))));
+    add(root, preNote(r), poranekCall(ctx, c.now), h('div', { class: 'hz-below' }, h('section', { class: 'hz-next', id: 'hz-next', 'aria-labelledby': 'hz-next-h' }, h('h2', { id: 'hz-next-h' }, J ? 'Jutro od rana' : 'Dalej'), J ? (J.outside ? h('p', { class: 'hz-mute' }, 'Jutro poza planem.') : morning(ctx, J.date)) : ribbon(date, l)),
+      h('div', { class: 'hz-side' }, attentionList(c), sprawyBox(ctx), poranekBox(ctx, date), numbers(c), stock(c), plans(c), activity(c), tomorrow(c))));
   } else {
     scene.classList.add('is-quiet'); scene.dataset.domain = 'home';
     scene.append(numbers(c));
     add(root, preNote(r), h('div', { class: 'hz-below' }, h('section', { class: 'hz-next', id: 'hz-next', 'aria-labelledby': 'hz-next-h' }, h('h2', { id: 'hz-next-h' }, live ? 'Cały plan dnia' : `Plan: ${dayName(date)}, ${shortDate(date)}`), ribbon(date, wholeDay(c))),
-      h('div', { class: 'hz-side' }, live && attentionList(c), live && stock(c), plans(c), live && activity(c), live && tomorrow(c))));
+      h('div', { class: 'hz-side' }, live && attentionList(c), live && sprawyBox(ctx), poranekBox(ctx, date), live && stock(c), plans(c), live && activity(c), live && tomorrow(c))));
   }
   // Zadania bloków (część planu doładowywana): panel i szczegóły uzupełniają się po wczytaniu
   for (const P of new Set(c.points.filter(p => p.b).map(p => planOf(p.b)))) if (!P.tasksReady()) loadPlanTasks(P.id).then(x => { if (x && root.isConnected) ctx.soft(); }).catch(() => {});
@@ -98,9 +102,12 @@ const preNote = r => r.preStart && h('p', { class: 'hz-note', role: 'note' }, `P
 function ahead(c, cur) {
   const /** @type {[number, () => HTMLElement][]} */ out = joined(c, cur ? cur.m0 : -1).filter(p => p.kind !== 'home' && !(p.kind === 'free' && p.m1 - p.m0 < 30)).map(p => [p.m0, () => pointRow(c, p)]);
   for (const [time, l] of byTime(c.r.slots.flatMap(s => s.doses))) { const m = toMin(time); if (cur?.doses.some(d => d.time === time)) continue; if (m > c.now || (m > c.now - 60 && !l.every(c.taken))) out.push([m - .5, () => doseRow(c, time, l)]); }
-  return out.sort((a, b) => a[0] - b[0]);
+  return [...out, ...timed(c, cur ? cur.m0 : c.now - 60)].sort((a, b) => a[0] - b[0]);
 }
-const wholeDay = c => /** @type {[number, () => HTMLElement][]} */ ([...c.points.map(p => [p.m0, () => pointRow(c, p)]), ...byTime(c.r.slots.flatMap(s => s.doses)).map(([time, l]) => [toMin(time) + .5, () => doseRow(c, time, l)])]).sort((a, b) => a[0] - b[0]);
+// D-134: własne sprawy z godziną stoją w planie dnia
+const timed = (c, from = -1) => /** @type {[number, () => HTMLElement][]} */ (ownMatters(c.st?.settings).filter(x => x.date === c.date && x.time && toMin(x.time) >= from).map(x => [toMin(x.time) + .2, () => row({ key: x.key, domain: 'home', cls: x.done ? 'is-done' : '', time: x.time, sub: 'sprawa', title: x.title, body: x.note && h('p', { class: 'hz-row-p' }, nb(x.note)),
+  tile: tile({ key: x.key, on: x.done, ic: 'list-todo', domain: 'home', aria: `${x.title}: ${x.done ? 'zrobione' : 'do zrobienia'}`, onclick: () => toggleMatter(c.ctx, x) }) })]));
+const wholeDay = c => /** @type {[number, () => HTMLElement][]} */ ([...c.points.map(p => [p.m0, () => pointRow(c, p)]), ...byTime(c.r.slots.flatMap(s => s.doses)).map(([time, l]) => [toMin(time) + .5, () => doseRow(c, time, l)]), ...timed(c)]).sort((a, b) => a[0] - b[0]);
 const morning = (ctx, date) => { const j = model(ctx, date); return ribbon(date, j.points.filter(p => p.kind !== 'home' && p.kind !== 'free').slice(0, 5).map(p => [p.m0, () => pointRow(j, p)])); };
 
 // ---- „Wymaga uwagi”: zaległe bloki od razu do odhaczenia, pozostałe sygnały z przejściem do miejsca, w którym można je zamknąć

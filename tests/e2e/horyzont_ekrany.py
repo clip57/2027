@@ -19,7 +19,7 @@ MODS = {
   'pielegnacja': (['pielegnacja', 'pielegnacja?d=2027-01-10', 'pielegnacja?v=tydzien', 'pielegnacja?v=tydzien&d=2027-01-05', 'pielegnacja?v=produkty', 'pielegnacja?v=plan', 'pielegnacja?v=fokus&p=rano', 'pielegnacja?d=2026-11-23'], [(2026, 11, 23, 9, 0), (2026, 12, 6, 21, 0), (2027, 5, 13, 19, 0), (2028, 1, 3, 9, 0)]),
   'kalendarz': (['kalendarz', 'kalendarz?m=2027-03&d=2027-03-20', 'kalendarz?m=2026-11', 'kalendarz?m=2027-06&k=thesis', 'kalendarz?m=2026-12&d=2026-12-24', 'kalendarz?m=2027-12&d=2027-12-31'],
     [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 20, 0), (2028, 1, 3, 9, 0)]),
-  'czas': (['dzis?v=tydzien', 'dzis?v=tydzien&d=2026-11-24', 'dzis?v=tydzien&d=2027-03-20', 'dzis?v=tydzien&d=2027-12-31', 'dzis?v=rok', 'stojak'],
+  'czas': (['dzis?v=tydzien', 'dzis?v=tydzien&d=2026-11-24', 'dzis?v=tydzien&d=2027-03-20', 'dzis?v=tydzien&d=2027-12-31', 'dzis?v=rok', 'dzis?v=pomiary', 'dzis?v=sprawy', 'stojak'],
     [(2026, 11, 23, 9, 0), (2026, 12, 24, 23, 30), (2027, 1, 12, 7, 5), (2027, 1, 12, 18, 40), (2027, 3, 20, 12, 0), (2027, 7, 6, 13, 0), (2027, 12, 31, 20, 0), (2028, 1, 3, 9, 0)]),
   'trening': (['trening', 'trening?v=stat', 'trening?v=stat&r=28&ex=Reverse+crunch', 'trening?v=historia', 'trening?v=fokus', 'trening?d=2027-01-13', 'trening?d=2027-01-14', 'trening?d=2027-01-17', 'trening?d=2026-11-23', 'trening?d=2027-01-14&v=fokus'],
     [(2026, 11, 23, 9, 0), (2026, 12, 24, 12, 0), (2027, 3, 28, 12, 0), (2027, 5, 13, 19, 0), (2027, 12, 31, 20, 0)]),

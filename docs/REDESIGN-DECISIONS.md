@@ -284,3 +284,9 @@ Zmienia kierunek z D-073 w części „unikaj” (szkło, gradienty) — w grani
 - **Bezpieczeństwo żywności poza panelem bocznym, nie poza aplikacją.** To dokument do sprawdzenia przy gotowaniu i zakupach, więc odnośniki są w Diecie i Zapasach, a także w „Więcej” i wyszukiwarce. Panel zachował 13 pozycji i mieści się bez przewijania.
 - **Lista pytań jako lista, klucz zwinięty.** Odpowiedzi obok pytań psułyby sprawdzian, dlatego otwiera je dopiero „Pokaż odpowiedzi”.
 - **Dwa akty w jednym bloku to dwa wiersze**, każdy ze swoimi stronami. Jeden ciąg numerów nie mówił, której ustawy dotyczy.
+
+## D-134: Poranek, Sprawy i Przypomnienia (25.12.2026)
+- **Bez nowej zakładki.** Wpis poranny to okno z „Dziś”, a Pomiary i Sprawy to widoki pod „Dziś”.
+- **Największa liczba w Pomiarach to średnia z 7 dni**, nie ostatni pomiar, bo plan ocenia tempo, a nie pojedynczy dzień. Pas na wykresie to zakres tempa z planu.
+- **Pasek „Poranek” znika po wpisie i po południu.** Nie zalicza się do „Wymaga uwagi”: brak pomiaru nie jest zaległością.
+- **Klasy wspólne dla obu stylów `mat-*`** w `instrument.css`; „Horyzont” dostraja je w `horyzont-czas.css`.

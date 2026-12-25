@@ -6,8 +6,12 @@ import { resolveDay, cfaSourceLine } from './resolver.js';
 import { scheduleFor } from './calc/supplements.js';
 import { addDays } from './dates.js';
 import { isSim } from './calc/mpw.js';
+import { SRC } from './data.js';
+import { clocks, ownMatters } from './calc/matters.js';
 
-export const ICS_KINDS = [['supp', 'Suplementy (pory dawek)'], ['cfa', 'Bloki CFA i recall'], ['mpw', 'Bloki MPW'], ['train', 'Trening, basen i sauna'], ['shop', 'Zakupy w czwartek']];
+export const ICS_KINDS = [['supp', 'Suplementy (pory dawek)'], ['cfa', 'Bloki CFA i recall'], ['mpw', 'Bloki MPW'], ['train', 'Trening, basen i sauna'], ['shop', 'Zakupy w czwartek'],
+  ['thesis', 'Praca dyplomowa'], ['studies', 'Studia'], ['todo', 'Egzaminy, terminy i Twoje sprawy'], ['morning', 'Poranek o 07:00']];   // D-134
+export const ICS_OFF = ['morning'];   // domyślnie odznaczone: codzienny alarm tylko na życzenie
 const TZ = ['BEGIN:VTIMEZONE', 'TZID:Europe/Warsaw',
   'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
   'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
@@ -37,6 +41,9 @@ function event({ uid, date, from, to, summary, desc, alarm, now }) {
     `SUMMARY:${icsText(summary)}`, desc && `DESCRIPTION:${icsText(desc)}`,
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(summary)}`, `TRIGGER:${alarm}`, 'END:VALARM', 'END:VEVENT'].filter(Boolean);
 }
+// D-134: termin bez godziny — wydarzenie całodniowe z alarmem o 09:00 (tego dnia albo `before` dni wcześniej)
+const allDay = ({ uid, date, summary, desc, before = 0, now }) => ['BEGIN:VEVENT', `UID:${uid}@p2027`, `DTSTAMP:${stamp(now)}`, `DTSTART;VALUE=DATE:${date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${addDays(date, 1).replace(/-/g, '')}`, 'TRANSP:TRANSPARENT',
+  `SUMMARY:${icsText(summary)}`, desc && `DESCRIPTION:${icsText(desc)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(summary)}`, `TRIGGER:${before ? `-PT${before * 24 - 9}H` : 'PT9H'}`, 'END:VALARM', 'END:VEVENT'].filter(Boolean);
 const plus = (hhmm, min) => { const t = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3)) + min; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 
 export function planEvents(date, kinds, now = new Date()) {
@@ -59,6 +66,13 @@ export function planEvents(date, kinds, now = new Date()) {
     if (kinds.includes('shop') && s.shop)
       ev.push(event({ uid: `${date}-${s.id}`, date, from: s.from, to: s.to, now, alarm: '-PT15M', summary: 'Zakupy', desc: 'Lista „Do kupienia” w module Zapasy.' }));
   }
+  // D-134: studia i pisanie pracy — kolejne godziny (przerwa do 30 min) jako jedno wydarzenie; poranny wpis pomiarów
+  const run = (kind, pick, name) => { if (!kinds.includes(kind)) return;
+    const min = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)), g = /** @type {any[][]} */ ([]);
+    for (const s of r.slots.filter(pick)) { const l = g.at(-1); if (l && min(s.from) - min(l.at(-1).to) <= 30) l.push(s); else g.push([s]); }
+    for (const l of g) ev.push(event({ uid: `${date}-${kind}-${l[0].from.replace(':', '')}`, date, from: l[0].from, to: l.at(-1).to, now, alarm: '-PT15M', summary: name, desc: r.blocks?.desc || '' })); };
+  run('studies', s => s.block === 'studia', 'Studia podyplomowe'); run('thesis', s => s.block === 'praca', 'Pisanie pracy dyplomowej');
+  if (kinds.includes('morning') && !r.zero) ev.push(event({ uid: `${date}-poranek`, date, from: '07:00', to: '07:05', now, alarm: 'PT0M', summary: 'Poranek: waga, ciśnienie, sen', desc: 'Na czczo, po toalecie. Wpis w aplikacji: Dziś, Poranek.' }));
   // MPW (D-095): bloki wg godzin z planu MPW; symulacja (3 bloki po 60 min; D-123: arkusz KNF) jako jedno wydarzenie; D-120: pozostałe bloki dnia osobno
   // (np. P1–P7 i P7 o 22:00 obok symulacji), a gdy litera powtarza się w dniu (blok przeniesiony z soboty) — numer bloku w identyfikatorze
   if (kinds.includes('mpw') && r.mpw.blocks.length) {
@@ -71,11 +85,22 @@ export function planEvents(date, kinds, now = new Date()) {
   return ev.flat();   // lista linii (bez zawijania)
 }
 
-export function buildIcs(from, days, kinds, now = new Date()) {
+/** Egzaminy, terminy i własne sprawy od `from` — wszystkie naprzód, niezależnie od okresu eksportu (terminy bywają odległe). */
+export function matterEvents(from, settings, now = new Date()) {
+  const ev = [], day = (uid, date, summary, desc, before = 0) => { if (addDays(date, -before) >= from) ev.push(allDay({ uid: `${uid}${before ? `-${before}` : ''}`, date, summary, desc, before, now })); };
+  for (const [date, b] of /** @type {[string, any][]} */ (Object.entries(SRC.week.blocks))) if (b.kind === 'egzamin') { day(`egzamin-${date}`, date, b.short, b.desc); day(`egzamin-${date}`, date, b.short, b.desc, 7); }
+  day('egzamin-cfa', SRC.cfa.exam, 'Egzamin CFA Level I', 'Godzina według rezerwacji.'); day('egzamin-cfa', SRC.cfa.exam, 'Egzamin CFA Level I', 'Godzina według rezerwacji.', 7);
+  for (const x of clocks(settings, from)) if (!x.done) { day(`zegar-${x.id}`, x.date, `Termin: ${x.title}`, x.note); day(`zegar-${x.id}`, x.date, `Termin: ${x.title}`, x.note, 7); }
+  for (const x of ownMatters(settings)) if (!x.done && x.date >= from) { if (x.time) ev.push(event({ uid: `sprawa-${x.id}`, date: x.date, from: x.time, to: plus(x.time, x.min), now, alarm: '-PT1H', summary: x.title, desc: x.note })); else day(`sprawa-${x.id}`, x.date, x.title, x.note); }
+  return ev.flat();
+}
+
+export function buildIcs(from, days, kinds, now = new Date(), settings = null) {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//2027//Plan dnia//PL', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'X-WR-CALNAME:Plan 2027', 'X-WR-TIMEZONE:Europe/Warsaw', ...TZ];
   let n = 0;
   for (let i = 0; i < days; i++) { const ev = planEvents(addDays(from, i), kinds, now); n += ev.filter(l => l === 'BEGIN:VEVENT').length; lines.push(...ev); }
+  if (kinds.includes('todo')) { const ev = matterEvents(from, settings, now); n += ev.filter(l => l === 'BEGIN:VEVENT').length; lines.push(...ev); }
   lines.push('END:VCALENDAR');
   return { text: lines.map(fold).join('\r\n') + '\r\n', count: n };
 }

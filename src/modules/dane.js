@@ -13,7 +13,7 @@ import { listDate, longDate, shortDate } from '../core/dates.js';
 import { icon } from '../ui/icons.js';
 import { cloudSection } from './dane-cloud.js';
 import { diagnose } from '../core/calc/diagnostics.js';
-import { buildIcs, ICS_KINDS } from '../core/ics.js';
+import { buildIcs, ICS_KINDS, ICS_OFF } from '../core/ics.js';
 import { addDays } from '../core/dates.js';
 import { PLAN_START } from '../core/resolver.js';
 import { cloudStatus } from '../core/sync/cloud-local.js';
@@ -53,6 +53,16 @@ async function shareOrDownload(text, name, type = 'application/json') {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   return 'download';
+}
+
+// D-134: Skrót na iPhonie — codzienna automatyzacja otwierająca wpis poranny. Bez powiadomień push: godziny pilnuje system.
+function shortcutHelp(ctx) {
+  if (!/^https?:$/.test(location.protocol)) return null;   // wariant jednoplikowy nie ma adresu, który Skrót mógłby otworzyć
+  const url = `${location.origin}${location.pathname}#/dzis?a=poranek`;
+  return h('details', { class: 'mat-more dn-skrot' }, h('summary', {}, 'Poranek o 07:00 na iPhonie (Skróty)'),
+    h('ol', {}, ['Otwórz aplikację Skróty, kartę Automatyzacja i dodaj nową.', 'Wybierz „Pora dnia”: 07:00, codziennie, „Uruchamiaj natychmiast”.', 'Dodaj działanie „Otwórz adresy URL” i wklej adres poniżej.', 'Zapisz. Codziennie o 07:00 otworzy się okno wpisu.'].map(x => h('li', {}, x))),
+    h('p', { class: 'dn-url' }, h('code', {}, url)), h('button', { type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(url); ctx.flash('Skopiowano adres.', 'ok'); } catch { ctx.flash('Zaznacz adres i skopiuj go ręcznie.'); } } }, icon('copy', { size: 18 }), 'Kopiuj adres'),
+    h('p', { class: 'muted' }, 'Adres otwiera się w Safari, które ma osobną bazę niż aplikacja z ekranu początkowego. Z włączoną synchronizacją w chmurze wpis pojawi się w obu. Bez niej użyj wydarzenia „Poranek o 07:00” z kalendarza i otwórz aplikację ikoną.'));
 }
 
 /** @param {HTMLElement} root @param {import('../core/types').Ctx} ctx */
@@ -201,10 +211,11 @@ export async function renderDane(root, ctx) {
   // --- Przypomnienia w kalendarzu (I1): plik .ics z alarmami, generowany lokalnie z planu (bez serwera i bez kont)
   {
     const period = h('select', { 'aria-label': 'Okres' }, [[7, '7 dni'], [14, '14 dni'], [30, '30 dni'], [60, '60 dni']].map(([v, l]) => h('option', { value: String(v), selected: v === 14 || null }, l)));
-    const kinds = ICS_KINDS.map(([k]) => [k, checkInput(h('input', { type: 'checkbox', checked: true, value: k }))]);
+    const kinds = ICS_KINDS.map(([k]) => [k, checkInput(h('input', { type: 'checkbox', checked: !ICS_OFF.includes(k) || null, value: k }))]);
     const icsMsg = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
     add(side, h('section', { class: 'panel dn-ics', 'aria-labelledby': 'h-ics' }, h('h2', { id: 'h-ics' }, icon('calendar-plus', { size: 18 }), 'Przypomnienia w kalendarzu'),
       h('p', { class: 'muted' }, 'Plik .ics z alarmami do Kalendarza (iPhone, Mac, zegarek) — od dziś na wybrany okres. Po zmianie planu wyeksportuj ponownie: te same wydarzenia zostaną zaktualizowane, nie zdublowane.'),
+      h('p', { class: 'muted' }, 'Egzaminy, terminy i sprawy trafiają do pliku wszystkie, bez względu na okres. Terminy z planu przypominają też tydzień wcześniej.'),
       h('div', { class: 'dn-ics-kinds', role: 'group', 'aria-label': 'Rodzaje przypomnień' },
         kinds.map(([k, el]) => h('label', { class: 'chk' }, el, ` ${ICS_KINDS.find(x => x[0] === k)[1]}`))),
       h('div', { class: 'row' }, h('label', { class: 'field' }, h('span', {}, 'Okres'), period),
@@ -212,11 +223,11 @@ export async function renderDane(root, ctx) {
           const chosen = kinds.filter(([, el]) => el.checked).map(([k]) => k);
           if (!chosen.length) { icsMsg.textContent = 'Wybierz co najmniej jeden rodzaj przypomnień.'; return; }
           const from = ctx.today < PLAN_START ? PLAN_START : ctx.today;
-          const { text, count } = buildIcs(from, Number(period.value), chosen);
+          const { text, count } = buildIcs(from, Number(period.value), chosen, new Date(), store?.state?.settings);
           const res = await shareOrDownload(text, `2027-plan-${from}.ics`, 'text/calendar');
           icsMsg.textContent = res === 'cancel' ? 'Anulowano.' : `Plik z ${count} wydarzeniami (${listDate(from)} – ${listDate(addDays(from, Number(period.value) - 1))}). Otwórz go w Kalendarzu i wybierz „Dodaj wszystkie”.`;
         } }, icon('download', { size: 18 }), 'Pobierz plik .ics')),
-      icsMsg));
+      icsMsg, shortcutHelp(ctx)));
   }
 
   // --- Diagnostyka (I8): kontrola spójności danych, tylko odczyt

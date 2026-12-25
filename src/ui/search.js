@@ -34,6 +34,10 @@ export function commands(q, extra = {}) {
   const t = today(), study = studyNow();
   const list = [
     { title: 'Dziś', sub: 'plan dnia', href: '#/dzis', ic: 'sun' },
+    { title: 'Dodaj sprawę', sub: 'termin z datą i godziną', href: '#/dzis?a=sprawa', ic: 'plus' },   // D-134
+    { title: 'Wpisz poranek', sub: 'waga, ciśnienie, sen', href: '#/dzis?a=poranek', ic: 'activity' },
+    { title: 'Sprawy i terminy', sub: 'zegary planu i własne sprawy', href: '#/dzis?v=sprawy', ic: 'list-todo' },
+    { title: 'Pomiary', sub: 'masa, tempo, obwody', href: '#/dzis?v=pomiary', ic: 'activity' },
     { title: 'Tydzień', sub: 'przegląd 7 dni', href: '#/dzis?v=tydzien', ic: 'calendar-range' },
     isHoryzont() && { title: 'Rok', sub: 'godziny każdego tygodnia i ważne daty', href: '#/dzis?v=rok', ic: 'activity' },
     isHoryzont() && { title: 'Widok na stojak', sub: 'zegar i bieżące zajęcie na cały ekran', href: '#/stojak', ic: 'smartphone' },
@@ -67,7 +71,8 @@ export function openSearch(getState, initial = '') {
   dlg.el.classList.add('gs-dialog');
   const run = () => {
     const hits = search(indexFor(getState()), input.value);
-    const cmds = commands(input.value, cmdExtra).slice(0, input.value.trim() ? 4 : 13);
+    const q = input.value.trim(), cmds = commands(input.value, cmdExtra).slice(0, q ? 4 : 17);
+    if (q.length > 2 && !hits.length && !cmds.length) cmds.push({ title: `Dodaj sprawę: ${q}`, sub: 'termin z datą i godziną', href: `#/dzis?a=sprawa&t=${encodeURIComponent(q)}`, ic: 'plus' });
     clear(list).append(
       ...cmds.map(c => h('li', { class: 'gs-cmd' }, h('a', { class: 'gs-hit gs-hit-cmd', href: c.href || '#', onclick: e => { if (c.run) { e.preventDefault(); dlg.close(); c.run(); } else dlg.close(); } },
         h('span', { class: 'gs-kind' }, icon(c.ic || 'arrow-right', { size: 14 }), 'Polecenie'), h('span', { class: 'gs-t' }, c.title), c.sub && h('span', { class: 'gs-s' }, c.sub)))),

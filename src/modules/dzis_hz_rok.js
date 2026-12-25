@@ -11,6 +11,7 @@ import { PLAN_END, PLAN_START } from '../core/resolver.js';
 import { addDays, dayShort, diffDays, shortDate, spanDate } from '../core/dates.js';
 import { n } from './dzis_hz_kit.js';
 import { hours } from './dzis_hz_tydzien.js';
+import { clocks, ownMatters } from '../core/calc/matters.js';
 
 const NAME = { mpw: 'MPW', cfa: 'CFA', thesis: 'Praca dyplomowa', studies: 'Studia', train: 'Trening' };
 const MONTH = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
@@ -34,11 +35,12 @@ export function renderYearHz(root, ctx) {
   };
   const P = probe(h('div', { class: 'hz-yr-c' }, city, masts, cur >= 0 && h('i', { class: 'hz-yr-n', style: { left: pos(ctx.today) } })), { label: 'Tydzień planu', n: N, start, keep: true, onMove: show, cls: 'hz-yr',
     read: i => [`Tydzień ${range(T[i])}`, ...AREAS.filter(k => T[i].min[k]).map(k => `${NAME[k]} ${hours(T[i].min[k])}`), `razem ${hours(T[i].sum)}`] });
-  const L = milestones(ctx.today), scene = h('div', { class: 'hz-scene is-day is-quiet is-year', 'data-domain': 'home' }, h('section', { class: 'hz-top is-day', 'aria-label': 'Rok planu' },
+  const S = ctx.store?.state?.settings, M = [...ownMatters(S), ...clocks(S, ctx.today)].filter(x => !x.done && x.date >= ctx.today).map(x => ({ date: x.date, area: 'home', text: x.own ? `${x.title}${x.time ? `, ${x.time}` : ''}` : `Termin: ${x.title}` }));   // D-134
+  const L = [...milestones(ctx.today), ...M].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), scene = h('div', { class: 'hz-scene is-day is-quiet is-year', 'data-domain': 'home' }, h('section', { class: 'hz-top is-day', 'aria-label': 'Rok planu' },
     h('header', { class: 'hz-head' }, h('div', { class: 'hz-head-d' }, h('h1', {}, 'Rok planu')), h('p', { class: 'hz-facts' }, h('span', {}, `${shortDate(PLAN_START)}.${PLAN_START.slice(0, 4)} – ${shortDate(PLAN_END)}.${PLAN_END.slice(0, 4)}`), h('span', {}, `${fmt(T.reduce((a, w) => a + w.sum, 0) / 60, 0)} h zajęć`), h('span', {}, n(N, 'tydzień', 'tygodnie', 'tygodni'))), scales('year', ctx.today)),
     h('div', { class: 'hz-line is-day' }, h('div', { class: 'hz-sky', 'aria-hidden': 'true' }, skyBand(T.map(w => skyColors(sunAlt(addDays(w.from, 2), 1020))))), P.el,
       h('div', { class: 'hz-yr-a', 'aria-hidden': 'true' }, months.map(d => h('span', { style: { left: pos(d, 0) } }, MONTH[Number(d.slice(5, 7)) - 1]))))),
   h('section', { class: 'hz-yr-b', 'aria-label': 'Wybrany tydzień' }, box, h('p', { class: 'hz-yr-s' }, 'Niebo nad tygodniami: środa, godzina 17:00 w Warszawie.')));
-  add(root, scene, h('section', { class: 'hz-yr-l', 'aria-labelledby': 'hz-yr-h' }, h('h2', { id: 'hz-yr-h' }, 'Przed Tobą'), L.length ? h('ol', {}, L.map(x => h('li', { 'data-domain': x.area }, h('time', {}, `${dayShort(x.date)} ${shortDate(x.date)}`), h('span', {}, nb(x.text)), h('b', {}, wait(diffDays(ctx.today, x.date)))))) : h('p', { class: 'hz-mute' }, 'Wszystkie ważne daty planu są już za Tobą.')));
+  add(root, scene, h('section', { class: 'hz-yr-l', 'aria-labelledby': 'hz-yr-h' }, h('h2', { id: 'hz-yr-h' }, 'Przed Tobą'), L.length ? h('ol', {}, L.map(x => h('li', { 'data-domain': x.area }, h('time', {}, `${dayShort(x.date)} ${shortDate(x.date)}`), h('span', {}, nb(x.text)), h('b', {}, wait(diffDays(ctx.today, x.date)))))) : h('p', { class: 'hz-mute' }, 'Wszystkie ważne daty planu są już za Tobą.'), link('Sprawy i terminy', '#/dzis?v=sprawy', { ic: 'list-todo', cls: 'is-small' })));
   root.classList.add('is-hz'); watchScene(scene); document.documentElement.dataset.domain = 'home';
 }

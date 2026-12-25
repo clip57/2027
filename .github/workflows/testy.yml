@@ -52,7 +52,7 @@ jobs:
           for p in '' _dzis _moduly _trening _zapasy _dieta _czas _system _ekrany; do python3 tests/e2e/horyzont$p.py || bad=1; done
           exit ${bad:-0}
       - name: Trening — arkusze i dziennik sesji
-        run: npm run e2e:trening
+        run: npm run e2e:trening && npm run e2e:poranek
       - name: Synchronizacja plikiem i aktualizacja kodu
         run: npm run e2e:sync
       - name: Synchronizacja w chmurze (lokalny serwer testowy)

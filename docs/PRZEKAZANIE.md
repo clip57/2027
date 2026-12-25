@@ -79,6 +79,11 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 - Od 25.12.2026 treść z wersji 7 (D-133, `plan_d133.py`, `docs/RAPORT_D133.md`): ten sam układ bloków, odhaczenia zachowane.
 - Plan pisania pracy dyplomowej bez zmian (wariant alternatywny odłożony przez użytkownika). Moduł `praca` tylko pokazuje plan, niczego nie zapisuje.
 
+## 3i. Poranek, Sprawy i Przypomnienia (D-134, 25.12.2026)
+- Na gałęzi roboczej, **bez publikacji** — publikacja na osobne polecenie użytkownika. Szczegóły: `docs/RAPORT_D134.md`.
+- Odłożone: wklejanie ze Zdrowia (do sprawdzenia na telefonie), push (wymaga osobnej zgody). Pozostałe funkcje audytu użytkownik kazał pominąć.
+- Nowy zegar planu: wpis w `clocks()` (`src/core/calc/matters.js`), tylko z treścią, którą mówi plan albo urząd.
+
 ## 3g. Kierunek „Horyzont” (D-124, 22.12.2026)
 - **Przejmujesz projekt? Zacznij od `docs/HORYZONT.md`** — decyzje i uwagi użytkownika, zasady wyglądu, stan kodu, dokładny opis etapów 3–5, testy, publikacja. Prototyp do uruchomienia: `docs/horyzont/prototyp`, zrzuty wzorcowe: `docs/horyzont/wzory`.
 - Decyzje, dwanaście poprawek etapu 0 i plan etapów 1–5: `docs/RAPORT_D124.md`.

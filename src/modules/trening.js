@@ -7,6 +7,7 @@ import { checkBtn } from '../ui/check.js';
 import { progressRing, segmented, section, statGrid, stat } from '../ui/components.js';
 import { restNow, setRest } from '../ui/live.js';
 import { icon } from '../ui/icons.js';
+import { sleepHint } from './poranek.js';
 import { barChart, lineChart, sparkline } from '../ui/charts.js';
 import { sessions, weekly, muscleSets, exerciseHistory, records, streakWeeks, weekStart, nextSet, TRAIN_FROM } from '../core/calc/training.js';
 import { bodyMap, MUSCLE_PL } from '../ui/bodymap.js';
@@ -148,6 +149,8 @@ function renderSession(root, ctx) {
     total > 0 && h('div', { class: 'hero-tr-map' }, bodyMap(sessionMuscles, { size: 'md', title: 'Mięśnie w tej sesji' }), muscleLegend(sessionMuscles))));
   add(root, hero.el);
 
+  const night = exercises.length > 0 && sleepHint(store?.state?.settings, date);   // D-134: tylko podpowiedź po krótkiej nocy
+  if (night) add(root, h('p', { class: 'mat-hint', role: 'note' }, icon('info', { size: 18 }), h('span', {}, night)));
   if (!exercises.length) {
     add(root, h('div', { class: 'panel' },
       h('p', {}, restDayText(r, date))));

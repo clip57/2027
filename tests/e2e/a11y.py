@@ -9,7 +9,7 @@ AXE = (ROOT / 'node_modules/axe-core/axe.min.js').read_text()
 ROUTES = ['#/dzis', '#/kalendarz', '#/kalendarz?m=2027-01', '#/dzis?d=2026-09-29', '#/dzis?d=2026-10-08', '#/dzis?d=2027-01-07', '#/dzis?d=2026-11-04', '#/dzis?d=2026-10-03', '#/dzis?d=2026-09-26', '#/dieta', '#/suplementy', '#/zapasy', '#/mealprep', '#/trening?d=2026-11-30', '#/trening?v=stat',
   '#/trening?v=historia', '#/cfa', '#/cfa?v=harmonogram', '#/cfa?v=kalendarz', '#/cfa?v=log', '#/cfa?v=plan', '#/bezpieczenstwo',
   '#/bezpieczenstwo?m=tabela', '#/bezpieczenstwo?m=poradnik', '#/rekompozycja?s=s6', '#/dane', '#/wiecej',
-  '#/dzis?v=tydzien', '#/dzis?v=tydzien&d=2026-09-25', '#/mealprep?d=2026-10-11', '#/cfa?v=dzien&d=2026-12-25',   # Etapy 1–3 audytu (D-132: pierwszy dzień planu CFA 2027)
+  '#/dzis?v=pomiary', '#/dzis?v=sprawy', '#/dzis?v=tydzien', '#/dzis?v=tydzien&d=2026-09-25', '#/mealprep?d=2026-10-11', '#/cfa?v=dzien&d=2026-12-25',   # Etapy 1–3 audytu (D-132: pierwszy dzień planu CFA 2027)
   '#/pielegnacja', '#/pielegnacja?v=tydzien', '#/pielegnacja?v=produkty', '#/pielegnacja?v=plan', '#/dzis?d=2026-10-11',   # Pielęgnacja (D-094)
   '#/mpw', '#/mpw?v=harmonogram', '#/mpw?v=kalendarz', '#/mpw?v=log', '#/mpw?v=plan', '#/dzis?d=2026-12-28', '#/dzis?d=2027-03-06',   # MPW (D-095, v8 — D-096; D-123 — z blokami CFA)
   '#/dzis?d=2026-11-28', '#/dzis?d=2026-12-26', '#/dzis?v=tydzien&d=2026-11-28',   # weekendy (D-096)

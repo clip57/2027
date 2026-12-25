@@ -68,6 +68,6 @@ export function tabsPref(valid) {
   return ids.length === 4 && new Set(ids).size === 4 && ids.every(id => valid.includes(id)) ? ids : null;
 }
 export const setTabsPref = ids => set('tabs', ids ? ids.join(',') : '');
-export const DZ_CARDS = [['supp', 'Suplementy'], ['care', 'Pielęgnacja'], ['prep', 'Meal prep'], ['inv', 'Zapasy'], ['plan', 'Plan nauki'], ['act', 'Aktywność treningowa']];
+export const DZ_CARDS = [['supp', 'Suplementy'], ['care', 'Pielęgnacja'], ['prep', 'Meal prep'], ['inv', 'Zapasy'], ['plan', 'Plan nauki'], ['act', 'Aktywność treningowa'], ['body', 'Poranek'], ['todo', 'Sprawy']];
 export const hiddenCards = () => new Set(String(get('cards', '') || '').split(',').filter(Boolean));
 export const setHiddenCards = ids => set('cards', [...ids].join(','));
