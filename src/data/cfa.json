@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_from": "MASTER_SCHEDULE_CFA_2027_OPTYMALNY_v5.csv (plan CFA Level I 2027, 374 bloków, 2026-12-25–2027-05-12) — D-132",
+ "generated_from": "MASTER_SCHEDULE_CFA_2027_OPTYMALNY_v7.csv (plan CFA Level I 2027, 374 bloków, 2026-12-25–2027-05-12) — D-133",
  "exam": "2027-05-13",
  "D": {
   "version": "CFA_L1_2027_374_20261225",
@@ -10515,7 +10515,7 @@
     "zaleznosci": "C051, C065, C074",
     "powroty": "C033, C176",
     "kryterium_ukonczenia": "Pozostałe 32 min przeznacz na powrót i sprawdzenie odpowiedzi. Uzasadnij wybór, odrzuć mylącą alternatywę i przelicz niepewne wyniki.",
-    "wskazowka": "Najpierw nowe pytania z LES. Jeśli w module brakuje nowych, użyj wcześniej rozwiązywanych pytań z tego samego celu LOS. Po omówieniu mocka zamień jeden moduł serii na wybrany.",
+    "wskazowka": "To pierwsza seria z banku LES. Zadania z Curriculum najpewniej są też w banku, więc część pytań może się powtórzyć. Najpierw nowe pytania z LES. Jeśli w module brakuje nowych, użyj wcześniej rozwiązywanych pytań z tego samego celu LOS. Po omówieniu mocka zamień jeden moduł serii na wybrany.",
     "liczba_pytan": "14",
     "material": "Bank pytań w Learning Ecosystem. R44. DCF i wzrost: 4 pytania. W LES: Equities, Learning Module 6: Discounted Cash Flow (DCF) and Growth Models | R59. Krzywe spot, par i forward: 5 pytań. W LES: Fixed Income, Learning Module 9: The Term Structure of Interest Rates: Spot, Par, and Forward Curves | R79. Drzewo jednookresowe: 5 pytań. W LES: Derivatives, Learning Module 10: Valuing a Derivative Using a One-Period Binomial Model",
     "temat_kod": "EQ + FI + DER",

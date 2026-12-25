@@ -48,9 +48,10 @@ async def run_zapisy(pw, w, engine='chromium'):
     # Meal prep: krok
     await clock(pg, D, 7, 30); await pg.wait_for_selector('.hz-step'); s1 = await text(pg, '.hz-step'); await pg.get_by_role('button', name='Krok wykonany').click()
     await pg.wait_for_function("p => document.querySelector('.hz-step')?.textContent.replace(/\\s+/g, ' ').trim() !== p", arg=s1); ok(len(await pg.evaluate(EV, 'prep.step')) == 1, f'{tag}: „Krok wykonany” zapisuje prep.step i pokazuje następny krok')
-    # D-132: strony w zbiorze aktów są w planie tylko przy części aktów — sprawdzane na bloku, który je ma
-    z = next(x for x in PLAN['mpw'].values() if x.get('strony_zbioru')); zd = tuple(int(x) for x in z['data'].split('-')); zh, zm = (int(x) for x in z['godz'][:5].split(':'))
-    await clock(pg, zd, zh, zm + 5); await pg.wait_for_selector('.hz-task'); zt = await text(pg, '#hz-now'); ok(z['temat'] in zt and 'W zbiorze aktów' in zt and z['strony_zbioru'].split(',')[0] in zt, f'{tag}: strony w zbiorze aktów w szczegółach bloku ({z["id"]})')
+    # D-133: blok z kilkoma aktami — każdy akt ze swoimi stronami, wskazówka ze zmianami w przepisach
+    z = next(x for x in PLAN['mpw'].values() if x['id'] == 'M283'); zd = tuple(int(x) for x in z['data'].split('-')); zh, zm = (int(x) for x in z['godz'][:5].split(':'))
+    await clock(pg, zd, zh, zm + 5); await pg.wait_for_selector('.hz-task'); zt = await text(pg, '#hz-now'); acts = [x.rsplit(', s. ', 1) for x in z['do_przeczytania'].split('; ')]
+    ok(z['temat'] in zt and len(acts) == 4 and all(a in zt and p in zt for a, p in acts) and 'Zmiana w przepisach' in zt and 'W zbiorze aktów' not in zt, f'{tag}: cztery akty ze stronami i zmiany w przepisach w szczegółach bloku ({z["id"]})')
     ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
 async def run_skale(pw, w, engine='chromium'):

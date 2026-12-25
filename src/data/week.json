@@ -125,7 +125,7 @@
    "sauna": 0,
    "diet": "NT",
    "variant": null,
-   "note": "Wigilia: bez treningu i sauny (D-121), dieta NT; bloki MPW 08:00–14:23 (D-132)"
+   "note": "Wigilia: bez treningu i sauny (D-121), dieta NT; bloki MPW 08:00–14:23 (D-133)"
   },
   "2026-12-25": {
    "decision": "D-103",
@@ -135,7 +135,7 @@
    "sauna": 0,
    "diet": "NT",
    "variant": null,
-   "note": "Boże Narodzenie: bez treningu i zakupów (dieta NT); bloki CFA 08:00–16:23, MPW 10:10–17:33 (D-132)"
+   "note": "Boże Narodzenie: bez treningu i zakupów (dieta NT); bloki CFA 08:00–16:23, MPW 10:10–17:33 (D-133)"
   },
   "2026-12-26": {
    "decision": "D-096",
@@ -144,7 +144,7 @@
    "sessionName": "Bez treningu",
    "sauna": 0,
    "diet": "NT",
-   "note": "Boże Narodzenie: bez treningu i zakupów (dieta NT); bloki CFA 08:00–11:03, MPW 12:20–17:33 (D-132)",
+   "note": "Boże Narodzenie: bez treningu i zakupów (dieta NT); bloki CFA 08:00–11:03, MPW 12:20–17:33 (D-133)",
    "variant": null
   },
   "2026-12-27": {
@@ -154,7 +154,7 @@
    "sessionName": "Bez treningu",
    "sauna": 0,
    "diet": "NT",
-   "note": "Boże Narodzenie: bez treningu i zakupów (dieta NT); bloki CFA 08:00–16:23, MPW 10:10–17:33 (D-132)",
+   "note": "Boże Narodzenie: bez treningu i zakupów (dieta NT); bloki CFA 08:00–16:23, MPW 10:10–17:33 (D-133)",
    "variant": null
   },
   "2026-12-31": {
@@ -170,7 +170,7 @@
    "sauna": 0,
    "diet": "NT",
    "variant": null,
-   "note": "Nowy Rok: bez treningu (D-109), dieta NT; bloki CFA 12:20–14:23, MPW 14:30–22:53 (D-132)"
+   "note": "Nowy Rok: bez treningu (D-109), dieta NT; bloki CFA 12:20–14:23, MPW 14:30–22:53 (D-133)"
   },
   "2027-01-07": {
    "decision": "D-097",

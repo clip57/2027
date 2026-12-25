@@ -55,13 +55,13 @@ test('odczyt bloku (D-132): źródło i strony, kilka aktów w bloku, zadania Cu
   assert.deepEqual(of('M001').rows, [{ what: 'Sobczyk', scope: [], pages: [['s.', '9–21']], n: 13 }]);
   assert.deepEqual(of('C001').rows, [{ what: 'Schweser, książka 1: Quantitative Methods, Economics, Corporate Finance', scope: [], pages: [['s.', '18–25']], n: 8 }]);
   assert.deepEqual(of('C207').rows, [{ what: 'Curriculum 2027, tom 8: Alternative Investments', scope: ['Learning Module 2'], pages: [['s.', '53–60']], n: 8 }]);
-  assert.deepEqual(of('M252').rows.map(r => [r.what, r.pages[0][1], r.n]), [['Nadzór finansowy', '59–66', 8], ['Nadzór kapitałowy', '46, 48', 2]]);
+  assert.deepEqual(of('M252').rows.map(r => [r.what, r.pages[0][1], r.n]), [['Nadzór finansowy', '67–74', 8], ['Nadzór kapitałowy', '46, 48', 2]]);
   const k = of('C038'); assert.deepEqual([k.rows.length, k.rows[0].code, k.rows[0].tasks, k.rows[0].of, k.questions, k.unit], [3, 'R3', '1–3', '6', 13, 'zada']);
   assert.deepEqual(of('C248').rows[0].les, [{ r: 'R44', n: 4 }, { r: 'R59', n: 5 }, { r: 'R79', n: 5 }]);
   const p = of('M028'); assert.deepEqual([p.pool[0].tests[0], p.pool[0].tests.length, p.questions], [{ k: '27.03.2022', nr: '21, 47, 69, 71', n: 4 }, 4, 17]);
   assert.deepEqual(of('M285').rows.map(r => r.what), ['Własne karty', 'Ustawa o obrocie']);
   assert.deepEqual([of('M274').questions, of('C158').unit], [0, 'kazus'], 'arkusz KNF trwa trzy bloki — bez liczby pytań przy każdym');
-  assert.equal(shortRead(by.M252), 's. 59–66 | s. 46, 48'); assert.equal(rangeCount('32–37, 39–40, 148–149'), 10);
+  assert.equal(shortRead(by.M252), 's. 67–74 | s. 46, 48'); assert.equal(rangeCount('32–37, 39–40, 148–149'), 10);
 });
 
 test('„Co czytasz” (D-132): każdy blok lektury ma źródła zgodne z wierszami odczytu, a przy nich strony z zakresem — tekst planu bez strat', () => {

@@ -76,6 +76,7 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 
 ## 3h. Plany CFA i MPW w wersji 5, Praca dyplomowa w menu (D-132, 24.12.2026)
 - Obowiązują plany z plików `MASTER_SCHEDULE_{CFA,MPW}_2027_OPTYMALNY_v5.csv` (poza repozytorium) → `python3 tools/extract/plan_d132.py <MPW.csv> <CFA.csv>`; liczby bloków i dat z §3f są nieaktualne. Szczegóły: `docs/RAPORT_D132.md`. Opublikowane na `main` 24.12.2026 (`1a22ef0`).
+- Od 25.12.2026 treść z wersji 7 (D-133, `plan_d133.py`, `docs/RAPORT_D133.md`): ten sam układ bloków, odhaczenia zachowane.
 - Plan pisania pracy dyplomowej bez zmian (wariant alternatywny odłożony przez użytkownika). Moduł `praca` tylko pokazuje plan, niczego nie zapisuje.
 
 ## 3g. Kierunek „Horyzont” (D-124, 22.12.2026)
