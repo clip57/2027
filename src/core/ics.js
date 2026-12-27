@@ -70,8 +70,8 @@ export function planEvents(date, kinds, now = new Date()) {
   const run = (kind, pick, name) => { if (!kinds.includes(kind)) return;
     const min = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)), g = /** @type {any[][]} */ ([]);
     for (const s of r.slots.filter(pick)) { const l = g.at(-1); if (l && min(s.from) - min(l.at(-1).to) <= 30) l.push(s); else g.push([s]); }
-    for (const l of g) ev.push(event({ uid: `${date}-${kind}-${l[0].from.replace(':', '')}`, date, from: l[0].from, to: l.at(-1).to, now, alarm: '-PT15M', summary: name, desc: r.blocks?.desc || '' })); };
-  run('studies', s => s.block === 'studia', 'Studia podyplomowe'); run('thesis', s => s.block === 'praca', 'Pisanie pracy dyplomowej');
+    for (const l of g) ev.push(event({ uid: `${date}-${kind}-${l[0].from.replace(':', '')}`, date, from: l[0].from, to: l.at(-1).to, now, alarm: '-PT15M', summary: kind === 'thesis' ? l[0].title : name, desc: kind === 'thesis' ? [...new Set(l.map(s => s.desc).filter(Boolean))].join('\n') : r.blocks?.desc || '' })); };
+  run('studies', s => s.block === 'studia', 'Studia podyplomowe'); run('thesis', s => s.block === 'praca', 'Pisanie pracy');
   if (kinds.includes('morning') && !r.zero) ev.push(event({ uid: `${date}-poranek`, date, from: '07:00', to: '07:05', now, alarm: 'PT0M', summary: 'Poranek: waga, ciśnienie, sen', desc: 'Na czczo, po toalecie. Wpis w aplikacji: Dziś, Poranek.' }));
   // MPW (D-095): bloki wg godzin z planu MPW; symulacja (3 bloki po 60 min; D-123: arkusz KNF) jako jedno wydarzenie; D-120: pozostałe bloki dnia osobno
   // (np. P1–P7 i P7 o 22:00 obok symulacji), a gdy litera powtarza się w dniu (blok przeniesiony z soboty) — numer bloku w identyfikatorze

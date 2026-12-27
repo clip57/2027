@@ -1,0 +1,161 @@
+"""D-136 (decyzja użytkownika 26.12.2026) — plany CFA i MPW 2027 w wersji 9 oraz nowy plan pisania obu prac; uruchamiać PO plan_d133.py (ostatni).
+
+Użycie: plan_d136.py <mpw_v9.csv> <cfa_v9.csv> (pliki użytkownika poza repozytorium).
+
+1. CFA: 374 bloki, 27.12.2026–12.05.2027; MPW: 393 bloki, 27.12.2026–19.03.2027. Inny układ bloków niż w wersji 7 — `CFA_PLAN_VERSION` 19
+   i `MPW_PLAN_VERSION` 4 w kodzie (dawne odhaczenia zostają w dzienniku, ale się nie liczą).
+2. Pisanie (`week.thesis`): 362 bloki po 53 min — praca magisterska (rozdział próbny w styczniu, termin 15.02; całość od 08.06, termin 31.08,
+   przerwa 09–22.08) i praca dyplomowa ze studiów podyplomowych (17.05–06.06, termin 07.06; 19.06 — przygotowanie do obrony 21.06).
+   Zastępuje plan D-123 w całości: także bloki weekendowe `praca` po 26.12.2026 znikają z `week.blocks` (dawne z grudnia zostają).
+   Godziny: `times` wg dnia tygodnia, wyjątki w `dateTimes`; `stages` — od kiedy która praca i etap. Bez tematów prac — repozytorium jest publiczne.
+3. Praca zarobkowa: luty–kwiecień i od czerwca; wolne 13.05 (egzamin CFA) i 17–31.05.
+4. Zjazd III: 23–24.01 zamiast 09–10.01 (opis planu v9, arkusz „Zmiany”: „Weekend 9–10 stycznia jest bez zajęć”, „W weekend 23–24 stycznia są zajęcia,
+   więc zostają tylko poranne bloki”). Godzin zajęć plan nie podaje: w aplikacji od końca porannych bloków (10:10 i 12:20) do 17:33.
+Skrypt jest idempotentny; przerywa działanie przy każdej kolizji.
+"""
+import datetime as dt
+
+import plan_d132 as q
+
+p = q.p
+q.DEC = p.DEC = DEC = "D-136"
+SLOT = {"A": "08:00–08:53", "B": "09:10–10:03", "C": "10:10–11:03", "D": "11:20–12:13", "E": "12:20–13:13", "F": "13:30–14:23", "G": "14:30–15:23",
+        "H": "15:30–16:23", "I": "16:40–17:33", "X": "21:00–21:53", "P": "16:00–16:53", "S": "17:00–17:53", "V": "18:00–18:53"}
+TIMES = {1: "HI", 2: "HI", 3: "HI", 4: "PSV", 5: "HI", 6: "ABCDEFG", 7: "ABCD"}   # od 08.06
+OLD = "2026-12-27"   # wcześniejsze poranki pisania (D-120) są historią
+
+
+def dates(a, b):
+    d, z = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
+    while d <= z:
+        yield d.isoformat(), d.isoweekday()
+        d += dt.timedelta(days=1)
+
+
+def writing(holidays):
+    plan = {}
+    for d, wd in dates("2027-01-04", "2027-01-29"):
+        if wd <= 5 and d not in holidays:
+            plan[d] = "DEF" if wd == 5 else "DE"
+    for d, _ in dates("2027-05-17", "2027-05-31"):
+        if d not in ("2027-05-23", "2027-05-29", "2027-05-30"):   # niedziela wolna, zjazd X
+            plan[d] = "ABCDEFGH"
+    plan.update({"2027-06-01": "HIX", "2027-06-02": "HIX", "2027-06-03": "PSV", "2027-06-04": "HIX", "2027-06-06": "ABCDE"})
+    for d, wd in [*dates("2027-06-08", "2027-08-08"), *dates("2027-08-23", "2027-08-29")]:
+        if d not in ("2027-06-20", "2027-06-21"):   # dzień przed obroną i obrona
+            plan[d] = TIMES[wd]
+    plan.update({"2027-06-19": "ABCDEF", "2027-08-08": "ABC", "2027-08-29": "A"})
+    return plan
+
+
+STAGES = [   # od kiedy (data i godzina bloku), która praca, etap
+    ("2027-01-04 11:20", "mgr", "Rozdział próbny: źródła i szkic"),
+    ("2027-01-08 12:20", "mgr", "Rozdział próbny: tekst"),
+    ("2027-01-28 11:20", "mgr", "Rozdział próbny: scalenie, przypisy, wysyłka"),
+    ("2027-05-17 08:00", "pod", "Zebranie danych"),
+    ("2027-05-18 10:10", "pod", "Część opisowa"),
+    ("2027-05-20 08:00", "pod", "Analiza i obliczenia"),
+    ("2027-05-31 12:20", "pod", "Wstęp i wnioski"),
+    ("2027-06-02 21:00", "pod", "Redakcja: przypisy, tabele, zgodność liczb"),
+    ("2027-06-06 11:20", "pod", "Wersja końcowa i złożenie"),
+    ("2027-06-08 15:30", "mgr", "Rozdział III: dane"),
+    ("2027-06-12 08:00", "mgr", "Rozdział I"),
+    ("2027-06-14 15:30", "mgr", "Rozdział III: dane"),
+    ("2027-06-19 08:00", "pod", "Prezentacja i próba obrony"),
+    ("2027-06-22 15:30", "mgr", "Rozdział III: dane"),
+    ("2027-06-26 08:00", "mgr", "Rozdział I"),
+    ("2027-06-28 15:30", "mgr", "Rozdział III: dane i obliczenia"),
+    ("2027-07-03 08:00", "mgr", "Rozdział I"),
+    ("2027-07-05 15:30", "mgr", "Rozdział III"),
+    ("2027-07-16 16:40", "mgr", "Rozdział IV"),
+    ("2027-07-31 08:00", "mgr", "Rozdział II: poprawki po uwagach promotora"),
+    ("2027-08-01 10:10", "mgr", "Wstęp i zakończenie"),
+    ("2027-08-05 17:00", "mgr", "Redakcja całości"),
+    ("2027-08-23 15:30", "mgr", "Poprawki po uwagach promotora"),
+    ("2027-08-28 12:20", "mgr", "Wersja końcowa i złożenie"),
+]
+
+
+def week(cfa_bl, mpw_bl):
+    w = p.load("week.json")
+    wb, work, ex = w["blocks"], w["work"], w["exceptions"]
+    # praca zarobkowa
+    may = [d for d, wd in dates("2027-05-17", "2027-05-31") if wd <= 5 and d not in work["holidays"]]
+    work["leave"] = sorted({*work["leave"], "2027-05-13", *may})
+    work["decision"] = ("D-120: „Czas własny” 08:00–15:23 w dni robocze 2027 (poza świętami) → „Praca”; D-123: od 01.02.2027 (styczeń bez pracy), wolne od pracy "
+                        "19.03 i 10–12.05.2027 (`leave`); D-136: wolne także 13.05 (egzamin CFA) i 17–31.05.2027")
+    # zjazd III
+    for old, new, start in (("2027-01-09", "2027-01-23", "10:10"), ("2027-01-10", "2027-01-24", "12:20")):
+        x = wb.pop(old, None) or wb[new]
+        assert x["kind"] == "studia", old
+        wb[new] = {**x, "short": f"Studia od {start}", "desc": "Studia podyplomowe — zjazd III (online)", "from": start, "until": "17:33", "decision": DEC}
+    # pisanie
+    for d in [d for d, b in wb.items() if b["kind"] == "praca" and d >= OLD]:
+        del wb[d]
+    wb["2027-06-05"]["desc"] = "Studia podyplomowe — egzamin końcowy (online), w planie od 11:20"
+    note = "; D-136: weekendy z pracą dyplomową od 27.12.2026 przeniesione do `thesis`"
+    if note not in w["blocks_decision"]:
+        w["blocks_decision"] += note
+    plan = writing(work["holidays"])
+    wd = {d: dt.date.fromisoformat(d).isoweekday() for d in plan}
+    w["thesis"] = {
+        "decision": "D-136: pisanie pracy magisterskiej i pracy dyplomowej (studia podyplomowe), 362 bloki po 53 min; `times` — godziny wg dnia tygodnia, "
+                    "`dateTimes` — godziny dla daty, `stages` — od kiedy która praca i etap",
+        "parts": {"mgr": {"title": "Pisanie pracy magisterskiej", "short": "Praca magisterska"},
+                  "pod": {"title": "Pisanie pracy dyplomowej", "short": "Praca dyplomowa"}},
+        "deadlines": [{"id": "rozdzial", "date": "2027-02-15", "part": "mgr", "text": "Rozdział próbny pracy magisterskiej"},
+                      {"id": "dyplomowa", "date": "2027-06-07", "part": "pod", "text": "Złożenie pracy dyplomowej"},
+                      {"id": "magisterska", "date": "2027-08-31", "part": "mgr", "text": "Złożenie pracy magisterskiej"}],
+        "stages": [{"from": a, "part": b, "text": c} for a, b, c in STAGES],
+        "times": {str(k): [SLOT[x] for x in v] for k, v in TIMES.items()},
+        "dateTimes": {d: [SLOT[x] for x in v] for d, v in plan.items() if v != TIMES[wd[d]]},
+        "days": sorted(plan)}
+    # czwartki z blokami 16:00 / 17:00 / 18:00 — wariant z zakupami o 15:30; pozostałe czwartki po egzaminie CFA — zwykły tydzień
+    for d in [d for d, x in ex.items() if d > "2027-05-13" and x.get("variant") == "czwartek_st"]:
+        del ex[d]
+    for d, v in plan.items():
+        if v == "PSV":
+            assert d not in ex, d
+            ex[d] = {"variant": "czwartek_st", "decision": DEC}
+    # notatki dni z godzinami bloków
+    nb = lambda d: p.note_blocks(cfa_bl, mpw_bl, d)
+    ex["2026-12-24"]["note"] = f"Wigilia: bez treningu i sauny (D-121), dieta NT; {nb('2026-12-24')}"
+    for d in ("2026-12-25", "2026-12-26", "2026-12-27"):
+        ex[d]["note"] = f"Boże Narodzenie: bez treningu i zakupów (dieta NT); {nb(d)}"
+    ex["2027-01-01"]["note"] = f"Nowy Rok: bez treningu (D-109), dieta NT; {nb('2027-01-01')}"
+    ex["2027-02-20"]["note"] = f"Zjazd V i bloki nauki 16:40–19:40 — bez treningu (dieta NT, {DEC})"
+    assert p.span(cfa_bl + mpw_bl, "2027-02-20") == "16:40–19:40"
+    w["blocks"] = dict(sorted(wb.items()))
+    w["exceptions"] = dict(sorted(ex.items()))
+    # kolizje: bloki nauki i pisania między sobą, ze studiami, egzaminami i pracą zarobkową
+    m = lambda t: int(t[:2]) * 60 + int(t[3:])
+    day = {}
+    for b in cfa_bl + mpw_bl:
+        day.setdefault(b["data"], []).append((b["godz"], b["id"], False))
+    for d, v in plan.items():
+        day.setdefault(d, []).extend((SLOT[x], "pisanie", True) for x in v)
+    for d, l in day.items():
+        l = sorted((m(g[:5]), m(g[6:]), i, t) for g, i, t in l)
+        for a, b in zip(l, l[1:]):
+            assert a[1] <= b[0], f"{d}: {a[2]} nachodzi na {b[2]}"
+        x = wb.get(d)
+        if x and x["kind"] != "wolne":
+            for f, t, i, _ in l:
+                assert not (f < m(x.get("until", "15:23")) and t > m(x.get("from", "08:00"))), f"{d} {i}: w godzinach „{x['short']}”"
+        if not x and d >= work["from"] and dt.date.fromisoformat(d).isoweekday() <= 5 and d not in work["holidays"] + work["leave"]:
+            assert l[0][0] >= m(work["slotTo"]), f"{d} {l[0][2]}: w godzinach pracy"
+    sim = {}
+    for b in mpw_bl:
+        if b["tryb"] == "ARKUSZ":
+            sim.setdefault(b["data"], []).append(b["godz"])
+    want = {"2027-02-21": "16:40–19:40", "2027-02-27": "11:20–14:20", "2027-03-06": "11:20–14:30", "2027-03-13": "11:20–14:30", "2027-03-17": "16:40–19:40"}
+    got = {d: f"{min(g)[:5]}–{max(x[6:] for x in g)}" for d, g in sim.items()}
+    assert got == want, f"symulacje MPW: {got} — inne niż w wariantach dnia (D-120, D-132)"
+    p.dump("week.json", w)
+    n = sum(map(len, plan.values()))
+    print(f"week.json: pisanie {n} bloków, {len(plan)} dni, {n * 53 // 60} h {n * 53 % 60} min; bez kolizji")
+
+
+if __name__ == "__main__":
+    c, k = q.cfa(), q.mpw()
+    week(c, k)

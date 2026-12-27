@@ -213,8 +213,8 @@ test('D-040: nazwa treningu w nagłówku dnia', () => {
   assert.deepEqual(['2026-09-29', '2026-10-18', '2026-12-12', '2026-12-24'].map(d => resolveDay(d).sessionLabel), ['Poza planem', 'Poza planem', 'Bez treningu', 'Bez treningu']);
 });
 
-test('D-039, D-123, D-132: linia źródła bloku CFA (plik planu i zakres materiału)', () => {
-  const a = resolveDay('2026-12-25').slots.find(s => s.id === 'slot.0800').cfa[0];   // pierwszy blok planu D-132: 25.12, 08:00
+test('D-039, D-123, D-136: linia źródła bloku CFA (plik planu i zakres materiału)', () => {
+  const a = resolveDay('2026-12-27').slots.find(s => s.id === 'slot.0800').cfa[0];   // pierwszy blok planu D-136: 27.12, 08:00
   assert.equal(cfaSourceLine(a), 'SchweserNotes 2027 Book 1 QUANTITATIVE METHODS, ECONOMICS, AND CORPORATE FINANCE .pdf, Schweser, książka 1, s. 18–25');
   assert.equal(sourceText(a), 'Schweser, książka 1, s. 18–25', 'D-132: opis z planu sam nazywa źródło — bez nazwy pliku');
   // dawny zapis (plany do D-123): nazwa pliku skrócona, gdy opis nie nazywa źródła
@@ -251,10 +251,10 @@ test('D-088/D-121: dni przed 23.11.2026 (historia — ukryta) i po 31.12.2027 po
   assert.equal(SRC.phases.start, PLAN0);
   assert.equal(resolveDay('2026-09-29').zero, false, 'Dzień zero 29.09 usunięty z kalendarza (D-100)');
   assert.equal(SRC.phases.zero, PLAN0, 'D-121: Dzień zero 23.11.2026');
-  assert.deepEqual(['2026-11-22', '2026-11-23', '2026-12-24', '2026-12-25', '2027-05-12', '2027-05-13'].map(d => resolveDay(d).cfa.inPlan), [false, false, false, true, true, false], 'plan CFA w aplikacji: 25.12–12.05 (D-132)');
+  assert.deepEqual(['2026-11-22', '2026-11-23', '2026-12-26', '2026-12-27', '2027-05-12', '2027-05-13'].map(d => resolveDay(d).cfa.inPlan), [false, false, false, true, true, false], 'plan CFA w aplikacji: 27.12–12.05 (D-136)');
 });
 
-test('D-121, D-132: pierwszy tydzień planu 23–29.11.2026 — Dzień zero 23.11 (bez treningu, diety i dawek), treningi od 24.11; dni wcześniejsze poza planem; nauka od 24.12 (D-132)', () => {
+test('D-121, D-136: pierwszy tydzień planu 23–29.11.2026 — Dzień zero 23.11 (bez treningu, diety i dawek), treningi od 24.11; dni wcześniejsze poza planem; nauka od 27.12 (D-136)', () => {
   const row = d => { const r = resolveDay(d); return [r.dayType, r.sessionLabel, r.dietVariant, (r.training || []).length > 0, r.sauna, r.noDiet]; };
   for (const d of ['2026-11-20', '2026-11-21', '2026-11-22']) assert.deepEqual(row(d).slice(0, 2), ['free', 'Poza planem'], `${d} przed startem planu (D-121)`);
   assert.deepEqual(row(PLAN0), ['free', 'Dzień zero', 'NT', false, 0, true]);
@@ -265,8 +265,8 @@ test('D-121, D-132: pierwszy tydzień planu 23–29.11.2026 — Dzień zero 23.1
   assert.ok(!['2026-11-19', '2026-11-22', PLAN0, START].some(d => resolveDay(d).slots.some(s => s.shop)));
   assert.ok(resolveDay('2026-11-26').slots.some(s => s.shop), '26.11 (czwartek) — pierwsze zakupy planu 19:05–20:35');
   for (const d of range('2026-11-13', '2026-11-22')) assert.deepEqual([resolveDay(d).cfa.blocks.length, resolveDay(d).mpw.blocks.length], [0, 0], d);
-  for (const d of range(PLAN0, '2026-12-23')) assert.deepEqual([resolveDay(d).cfa.blocks.length, resolveDay(d).mpw.blocks.length], [0, 0], `${d}: D-132 — bloki sprzed 24.12 usunięte`);
-  for (const d of range('2026-12-24', '2026-12-31')) assert.ok(resolveDay(d).cfa.blocks.length + resolveDay(d).mpw.blocks.length > 0, `${d}: nauka od 24.12`);
+  for (const d of range(PLAN0, '2026-12-26')) assert.deepEqual([resolveDay(d).cfa.blocks.length, resolveDay(d).mpw.blocks.length], [0, 0], `${d}: D-136 — bloki sprzed 27.12 usunięte`);
+  for (const d of range('2026-12-27', '2026-12-31')) assert.ok(resolveDay(d).cfa.blocks.length + resolveDay(d).mpw.blocks.length > 0, `${d}: nauka od 27.12`);
 });
 
 // Dodatkowe sloty bloków wypełniają „dziury” w szablonie: slot może kończyć się tam, gdzie zaczyna się następny, albo tuż przed blokami, które ten odstęp zajmują (D-099, D-116)
@@ -286,7 +286,7 @@ test('D-099, D-120, D-123: bloki 21:00 i 22:00 (X, Y) — dodatkowe sloty; wiecz
   assert.deepEqual(mon.slots.filter(s => s.extra).map(s => s.id), ['slot.mpw.X.2100', 'slot.cfa.Y.2200']);
   // wszystkie dni z blokiem 21:00 albo 22:00: sloty bez luk i nakładania; kolacja 20:50 tylko przy bloku 21:00, czwartek — relaks z kolacją 21:00–21:53
   const days = [...new Set([...SRC.cfa.D.bloki, ...SRC.mpw.D.bloki].filter(b => b.godz >= '21:00').map(b => b.data))].sort();
-  assert.ok(days.length > 100, `${days.length} dni`);
+  assert.ok(days.length > 95, `${days.length} dni`);
   for (const d of days) {
     const r = resolveDay(d), base = r.slots.filter(s => !s.extra);
     base.forEach((s, i) => { const next = base[(i + 1) % base.length].from; assert.ok(s.to === next || filled(d, s.to, next), `${d} ${s.id}: ${s.to} → ${next}`); });

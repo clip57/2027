@@ -6,7 +6,7 @@ import { cells, dials, spectrum } from '../ui/gauges.js';
 import { hm } from '../ui/skyline.js';
 import { SRC } from '../core/data.js';
 import { addDays, dayShort, longDate, range, shortDate } from '../core/dates.js';
-import { PLAN_END, resolveDay, thesisBlocks } from '../core/resolver.js';
+import { PLAN_END, resolveDay, thesisBlocks, thesisInfo } from '../core/resolver.js';
 import { dayPoints } from '../core/calc/day-points.js';
 import { minLabel, toMin } from '../core/calc/now.js';
 import { nextSet } from '../core/calc/training.js';
@@ -45,9 +45,11 @@ const breaks = (c, a, z) => c.points.filter(q => q.m0 >= a && q.m0 < z && q.m1 >
 // Zjazdy studiów z planu dni: nazwa i daty
 let MEET = null; const meetings = () => (MEET ||= Object.entries(Object.entries(SRC.week.blocks).filter(([, b]) => b.kind === 'studia').reduce((m, [d, b]) => { (m[cap(b.desc.replace(/^Studia podyplomowe — /, '').split(',')[0])] ||= []).push(d); return m; }, /** @type {Record<string,string[]>} */ ({}))));
 // Plan pisania: wszystkie bloki pracy dyplomowej (weekendy i dni robocze) — liczone raz
-// Plan pisania liczony od decyzji D-123 — jak w raporcie i w pliku CSV (99 dni, 350 h 41 min); wcześniejsze dni zostają w planie dnia
-const THESIS_FROM = '2026-12-20';
-let THESIS = null; export const thesisPlan = () => (THESIS ||= [...range(THESIS_FROM, PLAN_END)].filter(d => SRC.week.blocks[d]?.kind === 'praca' || thesisBlocks(d).length || /praca dyplomowa/i.test(SRC.week.blocks[d]?.desc || '')).map(d => ({ d, l: dayPoints(resolveDay(d)).filter(q => q.kind === 'thesis') })).filter(x => x.l.length));
+// D-136: obie prace (magisterska i dyplomowa); poranki z grudnia 2026 zostają tylko w planie dnia
+const THESIS_FROM = '2026-12-27';
+let THESIS = null; export const thesisPlan = () => (THESIS ||= [...range(THESIS_FROM, PLAN_END)].filter(d => thesisBlocks(d).length).map(d => ({ d, l: dayPoints(resolveDay(d)).filter(q => q.kind === 'thesis') })).filter(x => x.l.length));
+/** Najbliższy termin pisania: złożenie rozdziału albo pracy, obrona. @param {string} from @param {string} [part] @returns {{ date: string, part: string, text: string } | undefined} */
+export const nextDue = (from, part) => [...thesisInfo().deadlines, ...(defence() ? [{ date: defence(), part: 'pod', text: 'Obrona pracy dyplomowej' }] : [])].filter(x => x.date >= from && (!part || x.part === part)).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
 export const minutes = l => l.reduce((a, q) => a + q.m1 - q.m0, 0);
 export const defence = () => Object.entries(SRC.week.blocks).find(([, b]) => /Obrona/.test(b.title))?.[0];
 
@@ -63,8 +65,8 @@ export function nowPanel(c, p) {
   if (p.meal) { const m = p.meal, i = c.r.meals.indexOf(m);
     return frame(c, p, { domain: 'diet', title: cap(p.name), id: [`Posiłek ${i + 1} z ${c.r.meals.length}`, `dziś ${fmt(c.r.kcal)} kcal`], main: [h('div', { class: 'hz-kcal' }, h('p', { class: 'hz-num-v' }, h('b', {}, fmt(p.kcal ?? m.total.kcal)), h('span', {}, 'kcal')), macros(m.total)), spectrum(m), ingredients(m, true)],
       acts: [link('Jadłospis dnia', `#/dieta?d=${c.date}`, { ic: 'utensils' }), roundLink('chef-hat', 'Meal prep dnia', `#/mealprep${c.live ? '' : `?d=${c.date}`}`)], lists, rest: [p.tasks.length > 0 && taskList(p), then()] }); }
-  if (p.kind === 'thesis') { const l = c.points.filter(x => x.kind === 'thesis'), T = thesisPlan(), before = T.filter(x => x.d < c.date).flatMap(x => x.l).concat(l.filter(x => x.m1 <= c.t)), all = T.flatMap(x => x.l), D = defence();
-    return frame(c, p, { domain: 'thesis', title: p.name, id: [`Blok ${l.indexOf(p) + 1} z ${l.length} dziś`], main: span2(['Zostało w planie', minLabel(minutes(all) - minutes(before)), 'is-lead'], ['Za Tobą według planu', minLabel(minutes(before))], D && ['Obrona', shortDate(D)]), lists,
+  if (p.kind === 'thesis') { const l = c.points.filter(x => x.kind === 'thesis'), T = thesisPlan().filter(x => x.l[0].sl.thesis === p.sl.thesis), before = T.filter(x => x.d < c.date).flatMap(x => x.l).concat(l.filter(x => x.m1 <= c.t)), all = T.flatMap(x => x.l), D = nextDue(c.date, p.sl.thesis);
+    return frame(c, p, { domain: 'thesis', title: p.name, id: [`Blok ${l.indexOf(p) + 1} z ${l.length} dziś`, p.desc], main: span2(['Zostało w planie', minLabel(minutes(all) - minutes(before)), 'is-lead'], ['Za Tobą według planu', minLabel(minutes(before))], D && [/^Obrona/.test(D.text) ? 'Obrona' : /^Rozdział/.test(D.text) ? 'Termin rozdziału' : 'Termin złożenia', shortDate(D.date)]), lists,
       rest: [timeline('Następne dni pisania', T.filter(x => x.d > c.date).slice(0, 6).map(x => [`${dayShort(x.d)} ${shortDate(x.d)}`, `${x.l[0].from}–${x.l[x.l.length - 1].to}`, blocksText(x.l.length)])), then()] }); }
   if (p.kind === 'studies' || p.kind === 'exam' || (p.sl.block && p.kind === 'free')) return wholeDay(c, p, lists, then);
   if (p.kind === 'sleep') { const D = p.night ? c.date : addDays(c.date, 1), j = resolveDay(D), P = dayPoints(j), b = P.find(x => x.b)?.b, k = P.filter(x => x.b).length;

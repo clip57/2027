@@ -1,7 +1,7 @@
 // D-134: Sprawy i zegary planu. Sprawy — własne terminy użytkownika (`setting` `sprawa:<id>`), zegary — terminy liczone od startu planu i terminy egzaminów
 // (`setting` `zegar:<id>`: true albo data wykonania). Bez nowych typów zdarzeń; zegary są opisane tylko tym, co mówi plan albo urząd.
 import { SRC } from '../data.js';
-import { TRAIN_START, resolveDay } from '../resolver.js';
+import { TRAIN_START, resolveDay, thesisInfo } from '../resolver.js';
 import { addDays, diffDays, isValidDay } from '../dates.js';
 import { dayPoints } from './day-points.js';
 import { toMin } from './now.js';
@@ -38,6 +38,7 @@ export function clocks(s, today) {
     put('cfa-rejestracja', '2026-12-25', '2027-02-10', 'CFA Level I: rejestracja na maj', 'Ostatni dzień rejestracji. Przy płatności fakturą termin mija 1 stycznia.', { href: 'https://www.cfainstitute.org/programs/cfa-program/dates-fees' });
     put('cfa-termin', '2027-01-04', '2027-02-16', 'CFA Level I: wybór miejsca i godziny', 'Ostatni dzień na wybór terminu egzaminu. Bez niego opłata przepada.', { href: 'https://www.cfainstitute.org/programs/cfa-program/dates-fees' });
   }
+  for (const x of thesisInfo().deadlines) put(`praca-${x.id}`, addDays(x.date, -14), x.date, x.text, '', { href: '#/praca' });   // D-136: terminy złożenia obu prac
   return out;
 }
 

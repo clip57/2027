@@ -15,18 +15,18 @@ import mpwJson from '../../src/data/mpw.json' with { type: 'json' };
 
 const ZERO = '2026-11-23';
 
-test('D-121, D-132: pełna chronologia materiału — bloki w kolejności numerów; plany D-132 od 25.12 (CFA) i 24.12 (MPW), dni 23.11–23.12 bez bloków (usunięte), bez nadrabiania i przesunięć', () => {
+test('D-121, D-136: pełna chronologia materiału — bloki w kolejności numerów; plany D-136 od 27.12, dni 23.11–26.12 bez bloków (usunięte), bez nadrabiania i przesunięć', () => {
   const key = b => `${b.data} ${b.godz}`;
-  for (const [D, raw, start] of [[SRC.cfa.D, cfaJson.D.bloki, '2026-12-25'], [SRC.mpw.D, mpwJson.D.bloki, '2026-12-24']]) {
+  for (const [D, raw, start] of [[SRC.cfa.D, cfaJson.D.bloki, '2026-12-27'], [SRC.mpw.D, mpwJson.D.bloki, '2026-12-27']]) {
     const B = [...D.bloki].sort((a, b) => a.nr - b.nr);
     assert.equal(B.length, raw.length);
     assert.equal(B[0].data, start, D.version);
     assert.ok(B.every((b, i) => !i || key(b) > key(B[i - 1])), `${D.version}: chronologicznie`);
     assert.deepEqual(B.map(key), [...raw].sort((a, b) => a.nr - b.nr).map(key), `${D.version}: daty i godziny z pliku`);
   }
-  assert.deepEqual([...Object.keys(cfaByDay), ...Object.keys(mpwByDay)].filter(d => d < '2026-12-24'), [], 'D-132: bloki sprzed 24.12 usunięte');
+  assert.deepEqual([...Object.keys(cfaByDay), ...Object.keys(mpwByDay)].filter(d => d < '2026-12-27'), [], 'D-136: bloki sprzed 27.12 usunięte');
   const at = (by, d) => (by[d] || []).map(b => b.godz.slice(0, 5));
-  assert.deepEqual([at(cfaByDay, '2026-12-24'), at(mpwByDay, '2026-12-24')], [[], ['08:00', '09:10', '10:10', '12:20', '13:30']], 'Wigilia: tylko MPW, do 14:23 (D-132)');
+  assert.deepEqual([at(cfaByDay, '2026-12-27'), at(mpwByDay, '2026-12-27')], [['08:00', '09:10', '13:30', '15:30'], ['10:10', '11:20', '12:20', '14:30', '16:40']], '27.12: CFA i MPW na przemian, do 17:33 (D-136)');
 });
 
 test('D-121, D-123: Dzień zero 23.11 — w planie, bez diety, dawek, treningu i zużycia (D-123: także bez bloków nauki); pielęgnacja tylko wieczorna; dni wcześniejsze ukryte', () => {

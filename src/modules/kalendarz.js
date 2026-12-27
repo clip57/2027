@@ -19,7 +19,7 @@ export function dayMarks(date) {
   if (r.outside) return { r, marks: [] };
   if (date === SRC.cfa.exam) out.push(['exam', 'Egzamin CFA']);
   if (r.blocks) out.push([r.blocks.kind === 'wolne' ? 'holiday' : r.blocks.kind === 'egzamin' ? 'exam' : 'block', r.blocks.kind === 'wolne' ? r.blocks.short : r.blocks.title === 'Egzamin MPW' ? 'Egzamin MPW' : r.blocks.short.replace(' 8:00–15:23', '')]);
-  if (r.thesis) out.push(['block', 'Praca dyplomowa']);   // D-123: praca dyplomowa w dni robocze po egzaminie CFA
+  if (r.thesis) out.push(['block', r.thesis.short.split(' · ')[0]]);   // D-123, D-136: praca magisterska albo dyplomowa
   if (r.preStart) out.push(['pre', 'Przed startem planu']);   // D-100: dni planu przed realnym początkiem (`phases.realStart`; od D-103c brak takich dni)
   if (r.noDiet) out.push(['nodiet', 'Bez diety']);
   if (r.cfa.blocks.length) out.push(['cfa', r.cfa.isMock ? 'Mock CFA' : `CFA ${r.cfa.blocks.length}`]);

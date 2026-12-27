@@ -87,7 +87,7 @@ test('CFA v3: postep-nauki.json i error-log.csv (średniki, cudzysłowy, BOM)', 
   assert.equal(await s.appendMany([...cfaProgressEvents({ wersja: SRC.cfa.D.version, zapis: '2026-11-22T10:00:00.000Z', wykonane: [1, 2, 3] })], 'test'), 0, 'idempotentne');
 });
 
-test('R2 (audyt 23.10.2026), D-116, D-123, D-132: postep-nauki.json z innego planu CFA (V3, V44, plany D-116 i D-123) zablokowany, bez wersji — z ostrzeżeniem', async () => {
+test('R2 (audyt 23.10.2026), D-116, D-123, D-132, D-136: postep-nauki.json z innego planu CFA (V3, V44, plany D-116, D-123 i D-132) zablokowany, bez wersji — z ostrzeżeniem', async () => {
   const { cfaProgressPlan, cfaProgressNotice } = await import('../../src/core/migrate/cfa.js');
   const D = SRC.cfa.D, s = await open();
   // inna wersja planu (np. V3 z D-101 — numeracja bloków niezgodna z planem 2027)
@@ -98,17 +98,17 @@ test('R2 (audyt 23.10.2026), D-116, D-123, D-132: postep-nauki.json z innego pla
   assert.equal(pv.ok, false);
   assert.match(pv.errors.join(' '), /import zablokowany/);
   // plik bez wersji zapisany przed powstaniem bieżącego planu, bez daty, z numerami spoza planu
-  for (const o of [{ zapis: '2026-11-10T10:00:00.000Z', wykonane: [1] }, { wykonane: [1] }, { zapis: '2026-11-22T10:00:00.000Z', wykonane: [1] }, { zapis: '2026-12-25T18:00:00.000Z', wykonane: [1, D.bloki.length + 1] }]) {
+  for (const o of [{ zapis: '2026-11-10T10:00:00.000Z', wykonane: [1] }, { wykonane: [1] }, { zapis: '2026-11-22T10:00:00.000Z', wykonane: [1] }, { zapis: '2026-12-27T18:00:00.000Z', wykonane: [1, D.bloki.length + 1] }]) {
     assert.equal(cfaProgressPlan(o).status, 'foreign', JSON.stringify(o));
     assert.equal((await preview(s, o)).ok, false);
   }
   // bieżący plan — bez ostrzeżenia; opis bloków do oznaczenia
-  pv = await preview(s, { wersja: D.version, zapis: '2026-12-25T18:00:00.000Z', wykonane: [1, 2] });
+  pv = await preview(s, { wersja: D.version, zapis: '2026-12-27T18:00:00.000Z', wykonane: [1, 2] });
   assert.equal(pv.ok, true);
   assert.equal(pv.notice.level, 'info');
-  assert.match(pv.notice.text, /Bloki do oznaczenia: 2 — od nr 1 \(25\.12 B\) do nr 2 \(25\.12 C\)/);
-  // plik bez wersji z okresu bieżącego planu (od 25.12 — D-132) — dozwolony z ostrzeżeniem
-  pv = await preview(s, { zapis: '2026-12-25T18:00:00.000Z', wykonane: [1, 2] });
+  assert.match(pv.notice.text, /Bloki do oznaczenia: 2 — od nr 1 \(27\.12 B\) do nr 2 \(27\.12 C\)/);
+  // plik bez wersji z okresu bieżącego planu (od 27.12 — D-136) — dozwolony z ostrzeżeniem
+  pv = await preview(s, { zapis: '2026-12-27T18:00:00.000Z', wykonane: [1, 2] });
   assert.deepEqual([pv.ok, pv.notice.level, pv.fresh.length], [true, 'warn', 2]);
   assert.match(pv.notice.text, /bez oznaczenia wersji planu/);
   // D-116: plan CFA 2027 nie ma poprzedniej wersji — postęp z V44 (D-103) to inny plan, import zablokowany
@@ -125,4 +125,8 @@ test('R2 (audyt 23.10.2026), D-116, D-123, D-132: postep-nauki.json z innego pla
   const d123 = { wersja: 'CFA_L1_2027_396_20261219', zapis: '2026-12-23T12:00:00.000Z', wykonane: [1, 2] };
   assert.equal(cfaProgressPlan(d123).status, 'foreign');
   assert.equal(cfaProgressPlan({ zapis: d123.zapis, wykonane: [1] }).status, 'foreign');
+  // D-136: postęp z planu D-132/D-133 (te same 374 bloki, inne daty i kolejność) — inny plan
+  const d132 = { wersja: 'CFA_L1_2027_374_20261225', zapis: '2026-12-26T12:00:00.000Z', wykonane: [1, 2] };
+  assert.equal(cfaProgressPlan(d132).status, 'foreign');
+  assert.equal(cfaProgressPlan({ zapis: d132.zapis, wykonane: [1] }).status, 'foreign');
 });

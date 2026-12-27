@@ -46,7 +46,7 @@ async def run_zapisy(pw, w, engine='chromium'):
     ok(str(days) in hero and 'Egzamin MPW' in hero and f"0 z {len(B['mpw'])}" in hero and f'{len(due)}' in hero, f'{tag}: nagłówek — {days} dni, bloki, zaległe z pliku planu')
     top = pg.locator('.hz-mh-now' if w < 1000 else '.is-panel').first; ok(q['temat'] in re.sub(r'\s+', ' ', await top.text_content()), f'{tag}: bieżący blok Q w nagłówku albo obok listy')
     await top.get_by_role('button', name='Blok wykonany').click(); await wait(pg, "() => /1 z \\d+/.test(document.querySelector('.hz-mh').textContent)"); e = await pg.evaluate(EV, 'mpw.done')
-    ok(len(e) == 1 and e[0]['block'] == q['nr'] and e[0]['done'] is True and e[0]['plan'] == 3, f'{tag}: „Blok wykonany” zapisuje mpw.done z wersją planu ({e})')
+    ok(len(e) == 1 and e[0]['block'] == q['nr'] and e[0]['done'] is True and e[0]['plan'] == 4, f'{tag}: „Blok wykonany” zapisuje mpw.done z wersją planu ({e})')
     ok(await pg.locator(f'{ROW} .ck[aria-pressed="true"]').count() == 1 and f'1 z {len(l)} bloków' in await text(pg, '.hz-view.is-dzien'), f'{tag}: lista dnia i licznik odświeżone w miejscu')
     await pg.locator('.toast').get_by_role('button', name=re.compile('^Cofnij')).click(); await wait(pg, "() => !document.querySelector('.hz-view .ck[aria-pressed=\"true\"]')"); ok((await pg.evaluate(EV, 'mpw.done'))[-1]['done'] is False, f'{tag}: „Cofnij” z komunikatu')
     # Zaległe: najstarsze pierwsze; odhaczenie zmniejsza licznik, okno „Plan nadrabiania” to ta sama lista
@@ -94,12 +94,12 @@ async def run_widoki(pw, w, engine='chromium'):
             box = await s.bounding_box(); await s.scroll_into_view_if_needed(); box = await s.bounding_box(); await pg.mouse.move(box['x'] + box['width'] * .5, box['y'] + box['height'] * .6); p = await s.get_attribute('aria-valuetext')
             ok(end in a and len({a, c, z, p}) == 4, f'{tag} {m}: suwak — End, strzałka, Home, wskaźnik ({a} | {c} | {z} | {p})')
     await go(pg, 'mpw', '.hz-mh .hz-pb'); s = pg.locator('.hz-mh .hz-pb'); await s.focus(); await pg.keyboard.press('End'); await pg.keyboard.press('ArrowLeft'); await pg.keyboard.press('Enter'); await wait(pg, "() => location.hash.includes('d=2027-03-19')"); await wait(pg, "n => document.querySelectorAll('.hz-view.is-dzien .hz-row').length === n", len(on('mpw', '2027-03-19'))); ok(True, f'{tag}: Enter na panoramie otwiera wybrany dzień')
-    # Praca dyplomowa: 99 dni, 350 h 41 min (raport D-123, CSV)
+    # Pisanie obu prac: 103 dni, 319 h 46 min (raport D-136, CSV)
     await pg.get_by_role('navigation', name='Plan nauki').get_by_role('link', name='Praca dyplomowa').click(); await pg.wait_for_selector('.hz-view.is-praca'); t = await text(pg, '.hz-mh'); sums = [re.sub(r'\s+', ' ', x) for x in await pg.locator('.hz-tw-m li > b').all_text_contents()]
-    total = sum(int(x.split(' h ')[0]) * 60 + int(x.split(' h ')[1].split()[0]) if ' h ' in x else 0 for x in sums); ok('350' in t and 'h 41 min' in t and '21.06.2027' in t and len(sums) == 99 and total == 350 * 60 + 41, f'{tag}: praca dyplomowa — {len(sums)} dni, {total} min, obrona 21.06')
+    total = sum(int(x.split(' h ')[0]) * 60 + int(x.split(' h ')[1].split()[0]) if ' h ' in x else int(x.split()[0]) for x in sums); ok('15.02.2027' in t and '07.06' in t and '31.08' in t and len(sums) == 103 and total == 319 * 60 + 46, f'{tag}: pisanie prac — {len(sums)} dni, {total} min, terminy 15.02, 07.06, 31.08 ({t[:200]})')
     n0 = len(await pg.evaluate(EV, 'mpw.done')) + len(await pg.evaluate(EV, 'setting')); ok(n0 == 0 and await pg.locator('.hz-view.is-praca .ck').count() == 0, f'{tag}: oglądanie niczego nie zapisuje')
     # Stany planu i wejście „Nauka” zależnie od daty
-    for d, h, route, want in (((2026, 12, 1), 10, 'mpw', ['23', 'Start planu', '24.12.2026']), ((2027, 3, 20), 9, 'mpw', ['0 dni', 'Egzamin MPW dziś', '11:00']), ((2027, 6, 22), 10, 'cfa', ['Po egzaminie', '13.05.2027'])):
+    for d, h, route, want in (((2026, 12, 1), 10, 'mpw', ['26', 'Start planu', '27.12.2026']), ((2027, 3, 20), 9, 'mpw', ['0 dni', 'Egzamin MPW dziś', '11:00']), ((2027, 6, 22), 10, 'cfa', ['Po egzaminie', '13.05.2027'])):
         await clock(pg, d, h, 0, route, '.hz-mh'); t = await text(pg, '.hz-mh'); t2 = re.sub(r'(\d)(dni)', r'\1 \2', t); ok(all(x in t2 for x in want), f'{tag}: stan {d} {route} ({t[:90]})')
     if w < 700:
         for d, want in (((2027, 1, 12), '#/mpw'), ((2027, 4, 7), '#/cfa'), ((2027, 6, 1), '#/praca')):
@@ -120,7 +120,7 @@ async def run_skupienie(pw, w, engine='chromium'):
     # Klawiatura i przyciski: poprzedni, następny, Enter zapisuje i przechodzi dalej
     await clock(pg, D, 16, 52, 'mpw?v=fokus', f'{F} h1'); await pg.keyboard.press('ArrowRight'); await wait(pg, "() => document.querySelector('.hz-fx-g b').textContent.endsWith('X')"); u = pg.url; await pg.reload(); await pg.wait_for_selector(f'{F} h1'); ok(await cur() == 'MPW, blok X' and 'b=' in u, f'{tag}: strzałka — następny blok, zostaje po odświeżeniu')
     await pg.get_by_role('button', name='Poprzedni blok').click(); await wait(pg, "() => document.querySelector('.hz-fx-g b').textContent.endsWith('Q')"); await pg.evaluate('document.activeElement.blur()'); await pg.keyboard.press('Enter'); await wait(pg, "() => document.querySelector('.hz-fx-g b').textContent.endsWith('X')"); e = await pg.evaluate(EV, 'mpw.done')
-    ok(len(e) == 1 and e[0]['block'] == q['nr'] and e[0]['done'] and e[0]['plan'] == 3, f'{tag}: Enter zapisuje blok i pokazuje następny ({e})')
+    ok(len(e) == 1 and e[0]['block'] == q['nr'] and e[0]['done'] and e[0]['plan'] == 4, f'{tag}: Enter zapisuje blok i pokazuje następny ({e})')
     await pg.locator('.hz-fx-d button').nth([x['blok'] for x in l].index('Q')).click(); await pg.get_by_role('button', name='Wykonany, cofnij').click(); await pg.get_by_role('button', name='Blok wykonany').wait_for(); ok((await pg.evaluate(EV, 'mpw.done'))[-1]['done'] is False, f'{tag}: cofnięcie z wykonanego bloku')
     if w < 700 and engine == 'chromium':
         box = await pg.locator('.hz-fx-u h1').bounding_box(); cdp = await pg.context.new_cdp_session(pg); y = box['y'] + 10
@@ -131,7 +131,7 @@ async def run_skupienie(pw, w, engine='chromium'):
         if not await pg.get_by_role('button', name='Blok wykonany').count(): break
         c = await cur(); await pg.get_by_role('button', name='Blok wykonany').click(); await wait(pg, "c => document.querySelector('.hz-fx-g b').textContent !== c", c)
     await pg.wait_for_selector('.hz-fx-e'); ok('Dziś nie ma już bloków nauki' in await text(pg, '.hz-fx-e') and await pg.locator('.hz-fx-d .is-on').count() == len(l), f'{tag}: pusty stan po ostatnim bloku'); await pg.get_by_role('link', name='Wróć do planu').click(); await pg.wait_for_selector(ROW)
-    await go(pg, 'mpw?v=fokus&d=2027-02-19', '.hz-fx-e'); ok('Dzień bez bloków nauki' in await text(pg, '.hz-fx-e'), f'{tag}: dzień bez bloków'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
+    await go(pg, 'mpw?v=fokus&d=2026-12-26', '.hz-fx-e'); ok('Dzień bez bloków nauki' in await text(pg, '.hz-fx-e'), f'{tag}: dzień bez bloków'); ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
 VIEWS = ['mpw', 'mpw?v=zalegle', 'mpw?v=harmonogram', 'mpw?v=kalendarz', 'mpw?v=log', 'mpw?v=plan', 'praca', 'mpw?v=fokus', 'cfa', 'cfa?v=harmonogram', 'cfa?v=kalendarz', 'cfa?v=plan', 'cfa?v=fokus&d=2027-01-11']
 SMALL = """() => [...document.querySelectorAll('main :is(button, select, input:not([type=hidden]), .hz-btn, .hz-round, .hz-tabs a, a.hz-cd)')].filter(e => e.getClientRects().length).map(e => [e, (e.matches('.hz-se-f input, .hz-zp-q input, .hz-zk-q input, .hz-us-k input, .chk input') ? e.closest('label') || e.parentElement : e).getBoundingClientRect()]).filter(([e, r]) => (r.height < 43.5 || r.width < (e.matches('.hz-cd') ? 38 : 43.5)) && !e.matches('.hz-row-b') && r.height > 0).map(([e, r]) => `${e.className || e.tagName} „${(e.textContent || '').slice(0, 20)}” ${Math.round(r.width)}×${Math.round(r.height)}`)"""
