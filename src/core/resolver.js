@@ -175,7 +175,7 @@ function trainingBeforeM(list, date) {
 function trimTrainWindow(list, date) {
   if (dayPlan(date).dayType !== 'free' || dayPlan(date).outside) return list;   // dni poza planem (D-103c) zostają przy szablonie podstawowym
   const tpl = new Set(list.filter(s => s.role === 'cfa').map(s => `${s.from}–${s.to}`));   // D-123: blok w slocie szablonu rozpoznany po godzinie, nie po literze
-  const cuts = (cfaByDay[date] || []).filter(b => !tpl.has(b.godz)).map(b => b.godz.split('–')).sort();
+  const cuts = [...(cfaByDay[date] || []), ...(mpwByDay[date] || [])].filter(b => !tpl.has(b.godz)).map(b => b.godz.split('–')).sort();
   if (!cuts.length) return list;
   return list.flatMap(s => {
     if (s.domain !== 'train') return [s];
@@ -333,6 +333,11 @@ export function resolveDay(date) {
       const on = inCfa && w.recall;
       Object.assign(out, { recall: on, title: on ? 'CFA Active Recall' : 'Wieczór wolny', own: !inCfa || !NIGHT_RECALL.size,   // U1: poza planem CFA — bez opisu „Poza okresem planu nauki”
         desc: on ? 'Sesja active recall (53 min)' : (inCfa && NIGHT_RECALL.size ? 'Brak sesji recall tego dnia (wg harmonogramu CFA)' : '') });
+    }
+    // D-136: wyjazd — wszystko poza posiłkami i snem w godzinach wyjazdu to „Wyjazd” (dawki zostają w swoich godzinach, domowe czynności znikają)
+    if (wb?.kind === 'wyjazd' && s.from >= wb.from && s.to > s.from && s.to <= wb.until) {
+      if (s.role === 'meal') Object.assign(out, { title: out.mealName, items: out.items.filter(i => i.kind === 'meal') });
+      else Object.assign(out, { title: wb.title, desc: wb.desc, cfa: [], block: wb.kind, items: [], recall: false, own: false });
     }
     return out;
   });

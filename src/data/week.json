@@ -184,6 +184,26 @@
    "decision": "D-097",
    "variant": "czwartek_st"
   },
+  "2027-01-23": {
+   "decision": "D-136",
+   "dayType": "free",
+   "session": null,
+   "sessionName": "Bez treningu",
+   "sauna": 0,
+   "diet": "NT",
+   "variant": null,
+   "note": "Wyjazd: bez treningu (dieta NT, D-136)"
+  },
+  "2027-01-24": {
+   "decision": "D-136",
+   "dayType": "free",
+   "session": null,
+   "sessionName": "Bez treningu",
+   "sauna": 0,
+   "diet": "NT",
+   "variant": null,
+   "note": "Wyjazd: bez treningu (dieta NT, D-136)"
+  },
   "2027-01-28": {
    "decision": "D-097",
    "variant": "czwartek_st"
@@ -364,22 +384,22 @@
    "decision": "D-096"
   },
   "2027-01-23": {
-   "kind": "studia",
-   "title": "Wycena przedsiębiorstwa i modelowanie finansowe - studia",
-   "short": "Studia od 10:10",
-   "desc": "Studia podyplomowe — zjazd III (online)",
+   "kind": "wyjazd",
+   "title": "Wyjazd",
+   "desc": "",
    "decision": "D-136",
-   "from": "10:10",
-   "until": "17:33"
+   "short": "Wyjazd od 10:03",
+   "from": "10:03",
+   "until": "23:00"
   },
   "2027-01-24": {
-   "kind": "studia",
-   "title": "Wycena przedsiębiorstwa i modelowanie finansowe - studia",
-   "short": "Studia od 12:20",
-   "desc": "Studia podyplomowe — zjazd III (online)",
+   "kind": "wyjazd",
+   "title": "Wyjazd",
+   "desc": "",
    "decision": "D-136",
-   "from": "12:20",
-   "until": "17:33"
+   "short": "Wyjazd do 15:23",
+   "from": "07:00",
+   "until": "15:23"
   },
   "2027-02-06": {
    "kind": "studia",

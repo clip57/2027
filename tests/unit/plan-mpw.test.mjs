@@ -47,7 +47,7 @@ test('MPW (D-136): 393 bloki 1–393, 83 dni 27.12.2026–19.03.2027 (codziennie
   assert.ok(RAW.every(b => !('godz_src' in b)) && B.every(b => !('godz_src' in b)));
   assert.deepEqual([SRC.week.studyMoves, SRC.week.mpwShift], [undefined, undefined]);
   // P, V — tylko czwartki 07.01–18.03 (S także w dni arkuszy 06/13.03); bloki 60 min — dni arkuszy i 19.03 (blok U 17:40)
-  assert.ok(B.filter(b => ['P', 'V'].includes(b.blok)).every(b => dayPlan(b.data).variant === 'czwartek_st'), 'P, V w czwartki');
+  assert.ok(B.filter(b => ['P', 'V'].includes(b.blok) && b.data !== '2027-01-24').every(b => dayPlan(b.data).variant === 'czwartek_st'), 'P, V w czwartki (poza 24.01 — powrót z wyjazdu, D-136)');
   assert.ok(B.filter(b => len(b) === 60).every(b => D.mockCFA.includes(b.data) || ['2027-02-20', '2027-03-19'].includes(b.data)), 'bloki 60 min w dni arkuszy, 20.02 po zjeździe V i 19.03');
   assert.ok(B.every(b => b.egzamin === 'MPW'));
   assert.ok(MPW_BLOCKS >= B.length, 'plan mieści się w limicie walidacji');

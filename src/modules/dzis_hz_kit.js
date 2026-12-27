@@ -101,7 +101,7 @@ export function model(ctx, date, peek = null) {
 export function joined(c, from = -1) {
   const seen = new Set();
   return c.points.filter(p => p.m0 > from).flatMap(p => { const key = p.sl.block && !p.b ? p.kind + p.title : p.kind === 'work' ? 'work' : null; if (!key) return [p]; if (seen.has(key)) return []; seen.add(key);
-    const z = c.points.filter(x => x.kind === p.kind && x.m0 >= p.m0).at(-1); return [{ ...p, to: z.to, m1: z.m1 }]; });
+    const z = c.points.filter(x => x.kind === p.kind && x.title === p.title && x.m0 >= p.m0).at(-1); return [{ ...p, to: z.to, m1: z.m1 }]; });
 }
 
 // ---- Listy odhaczane: dawki, kroki przygotowania, pielęgnacja — w panelu „Teraz” i w rozwiniętych wierszach

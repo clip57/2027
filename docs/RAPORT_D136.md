@@ -23,9 +23,9 @@ Polecenie użytkownika: „Wgraj oba plany” — plany nauki w wersji 9 oraz pl
 - **Zmiany użytkownika z 27.12.2026** (przed publikacją) dotyczyły układu od maja. Liczba bloków jest taka sama jak w pierwszej wersji: 243 praca magisterska i 119 praca dyplomowa.
 - Etapy magisterki od 08.06 (201 bloków): rozdział I do 04.07 (37), III do 20.07 (84), IV do 07.08 (53), wstęp i zakończenie do 10.08 (9), redakcja i wersja dla promotora do 15.08 (18).
 - **Poprawki po uwagach promotora są poza planem** (decyzja użytkownika). Ich 26 bloków (17 do całości i 9 do rozdziału II), pomniejszone o 2 usunięte z 19.06, przeszło na pisanie rozdziałów I, III i IV.
-- **Egzaminy 05.06** kończą się o 10:30 (użytkownik); początek o 08:00 to założenie. **Zjazd X** w niedzielę 30.05 skrócony do 14:23, bo od 14:30 jest pisanie.
+- **Egzaminy 05.06** kończą się o 10:30 (użytkownik); początek o 08:00 potwierdzony. **Zjazd X** w niedzielę 30.05 skrócony do 14:23, bo od 14:30 jest pisanie.
 - **Praca zarobkowa:** dni wolne 13.05 i 17–31.05 dopisane do `work.leave`.
-- **Zjazd III przeniesiony** z 09–10.01 na 23–24.01 (w sobotę od 10:10, w niedzielę od 12:20). Podstawa: arkusz planu v9, który ma w dniach 09–10.01 po 9 bloków nauki. Koniec o 17:33 to założenie — **do potwierdzenia przez użytkownika**.
+- **Zjazd III odwołany, 23–24.01 „Wyjazd”** (użytkownik, 27.12.2026): sobota — bloki MPW 08:00 i 09:10, potem wyjazd; niedziela — wyjazd do 15:23, cztery bloki MPW o 15:30, 16:40, 18:00 i 21:00. Bez treningu, dieta NT. Rodzaj bloku dnia `wyjazd` w `week.blocks`: posiłki, dawki i sen zostają, reszta godzin to „Wyjazd”.
 - **Terminy złożenia** w Sprawach (14 dni wcześniej), Roku i kalendarzu .ics.
 - Zakładka „Praca dyplomowa” i panel „Teraz” pokazują nazwę pracy, etap i termin.
 

@@ -79,7 +79,7 @@ Nigdy nie odtwarzaj ani nie zgaduj treści tych plików.
 ## 3h. Plany CFA i MPW w wersji 5, Praca dyplomowa w menu (D-132, 24.12.2026)
 - Obowiązują plany z plików `MASTER_SCHEDULE_{CFA,MPW}_2027_OPTYMALNY_v5.csv` (poza repozytorium) → `python3 tools/extract/plan_d132.py <MPW.csv> <CFA.csv>`; liczby bloków i dat z §3f są nieaktualne. Szczegóły: `docs/RAPORT_D132.md`. Opublikowane na `main` 24.12.2026 (`f777b74`).
 - Od 25.12.2026 treść z wersji 7 (D-133, `plan_d133.py`, `docs/RAPORT_D133.md`): ten sam układ bloków, odhaczenia zachowane.
-- Od 27.12.2026 plany w wersji 9 i plan pisania dwóch prac (D-136, `plan_d136.py`, `docs/RAPORT_D136.md`): nowy układ bloków, starsze odhaczenia nie liczą się. Do potwierdzenia przez użytkownika: godziny zjazdu III 23–24.01.
+- Od 27.12.2026 plany w wersji 9 i plan pisania dwóch prac (D-136, `plan_d136.py`, `docs/RAPORT_D136.md`): nowy układ bloków, starsze odhaczenia nie liczą się. Zjazd III odwołany, 23–24.01 wyjazd.
 - Plan pisania pracy dyplomowej bez zmian (wariant alternatywny odłożony przez użytkownika). Moduł `praca` tylko pokazuje plan, niczego nie zapisuje.
 
 ## 3i. Poranek, Sprawy i Przypomnienia (D-134, 25.12.2026)

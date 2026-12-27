@@ -28,6 +28,7 @@ function marks(c) {
   if (B?.kind === 'egzamin') out.push(['exam', /MPW/.test(B.title) ? 'Egzamin MPW' : 'Obrona pracy', /MPW/.test(B.title) ? 'egz.' : 'obr.', Array(9).fill(''), /MPW/.test(B.title) ? 'Egzamin' : 'Obrona']);
   if (S) out.push(['studies', zj ? `Studia, zjazd ${zj}` : 'Studia, egzamin', zj || (T ? '' : 'egz.'), Array(Math.min(6, S)).fill(on), 'Studia']);
   if (T) out.push(['thesis', `Praca dypl. ×${T}`, String(T), Array(Math.min(7, T)).fill(on), `Praca ×${T}`]);
+  if (B?.kind === 'wyjazd') out.push(['free', 'Wyjazd', 'wyj.', []]);
   if (B?.kind === 'wolne') out.push(['free', B.short.replace(' — wolne', ''), 'św.', []]);
   if (M.length) out.push(['mpw', `${r.mpw.isSim ? 'Arkusz MPW' : 'MPW'} ×${M.length}`, String(M.length), M.map(st), r.mpw.isSim && `Arkusz ×${M.length}`]);
   if (C.length) out.push(['cfa', `${r.cfa.isMock ? 'Mock CFA' : 'CFA'} ×${C.length}`, String(C.length), C.map(st), r.cfa.isMock && `Mock ×${C.length}`]);
@@ -44,6 +45,7 @@ export function renderCalendarHz(root, ctx) {
   const href = (m, d = null) => `#/kalendarz?m=${m}${d ? `&d=${d}` : ''}${only ? `&k=${only}` : ''}`, with_ = k => Z.filter(l => l.some(x => x[0] === k)).length, blocks = k => D.reduce((a, c) => a + (c.r.outside ? 0 : c.r[k].blocks.length), 0);
   const sums = [['mpw', blocks('mpw'), blocksText], ['cfa', blocks('cfa'), blocksText], ['train', with_('train'), days], ['studies', with_('studies'), days], ['thesis', with_('thesis'), days], ['prep', with_('prep'), k => n(k, 'raz', 'razy', 'razy')], ['exam', with_('exam'), days], ['free', Z.filter(l => l.some(x => x[0] === 'free' && x[1] !== 'Dzień zero')).length, days]].filter(x => x[1]);
 
+  const trips = D.filter(c => c.r.blocks?.kind === 'wyjazd').length, freeName = !trips ? NAMES.free : Z.flat().some(x => x[0] === 'free' && !['Wyjazd', 'Dzień zero'].includes(x[1])) ? 'Święta i wyjazd' : 'Wyjazd';
   const cell = (c, i) => { const d = c.date, out = c.r.outside && !c.r.zero, L = Z[i];
     return h('li', {}, h('a', { class: `hz-kc${d === today ? ' is-today' : ''}${d === day ? ' is-sel' : ''}${out ? ' is-out' : ''}`, href: href(ym, d), 'aria-current': d === day ? 'date' : null, style: out ? null : sky(d),
       'aria-label': `${dayName(d)}, ${longDate(d)}${d === today ? ' (dziś)' : ''}: ${out ? 'poza planem' : L.map(x => x[1]).join(', ') || 'bez zajęć'}` },
@@ -52,7 +54,7 @@ export function renderCalendarHz(root, ctx) {
   const grid = h('ol', { class: 'hz-kc-g', 'aria-label': `Dni: ${monthName(ym)}` }, [...Array(weekday(first) - 1)].map(() => h('li', { 'aria-hidden': 'true' })), D.map(cell));
 
   // Legenda jest filtrem: wybrana dziedzina zostaje, pozostałe przygasają (bez przerysowania; wybór w adresie)
-  const legend = h('div', { class: 'hz-kl-l', role: 'group', 'aria-label': 'Pokaż tylko' }, sums.map(([k, v, f]) => h('button', { type: 'button', 'data-domain': k, 'data-k': k, onclick: () => { only = only === k ? null : k; history.replaceState(history.state, '', href(ym, ctx.params.get('d'))); paint(); } }, h('span', {}, NAMES[k]), h('b', {}, f(v)))));
+  const legend = h('div', { class: 'hz-kl-l', role: 'group', 'aria-label': 'Pokaż tylko' }, sums.map(([k, v, f]) => h('button', { type: 'button', 'data-domain': k, 'data-k': k, onclick: () => { only = only === k ? null : k; history.replaceState(history.state, '', href(ym, ctx.params.get('d'))); paint(); } }, h('span', {}, k === 'free' ? freeName : NAMES[k]), h('b', {}, f(v)))));
   const paint = () => { for (const b of legend.children) b.setAttribute('aria-pressed', String(b.dataset.k === only)); legend.classList.toggle('is-one', !!only);
     for (const x of /** @type {NodeListOf<HTMLElement>} */ (grid.querySelectorAll('[data-k]'))) x.classList.toggle('is-dim', !!only && x.dataset.k !== only); for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (root.querySelectorAll('a[data-m]'))) a.href = href(a.dataset.m); grid.querySelectorAll('a').forEach((a, i) => { a.href = href(ym, D[i].date); }); };
   const step = (ic, label, m) => { const a = roundLink(ic, label, href(m)); a.dataset.m = m; return a; };

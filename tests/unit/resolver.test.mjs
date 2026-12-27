@@ -32,7 +32,7 @@ test('każdy dzień 21.09.2026–05.07.2027: sloty z godzinami szablonu — 34, 
     assert.equal(mTrainDay(d), false, `${d}: plan CFA 2027 bez bloku M`);
     // D-120: slot „Wieczór wolny” zastąpiony blokiem nauki o 22:00 (slot dodatkowy) liczy się do szablonu
     const tpl = templateFor(d), gone = tpl.filter(t => t.role === 'recall' && r.slots.some(x => x.extra && x.from < t.to && x.to > t.from));
-    if (!KL.includes(d)) assert.equal(r.slots.filter(s => !s.extra).length + gone.length, SLOTS[v] || 34, d);   // bez dodatkowych slotów bloków (D-099)
+    if (!KL.includes(d)) assert.equal(r.slots.filter(s => !s.extra).length + gone.length, (SLOTS[v] || 34) - (d === '2027-01-24' ? 1 : 0), d);   // 24.01: blok 18:00 zajmuje cały slot rozgrzewki (D-136); bez dodatkowych slotów bloków (D-099)
     if (!r.outside && !/^d12[03]_/.test(String(v))) assert.equal(v || null, { 4: EXC[d] && 'variant' in EXC[d] ? EXC[d].variant : 'czwartek', 7: EXC[d] && 'variant' in EXC[d] ? EXC[d].variant : 'basen' }[r.weekday] || null, d);
     assert.equal(r.slots.filter(s => !s.extra).map(s => `${s.from}-${s.to}`).join(), tpl.filter(t => !gone.includes(t)).map(s => `${s.from}-${s.to}`).join(), d);
   }

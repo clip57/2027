@@ -32,7 +32,7 @@ test('.ics: terminy, egzaminy i sprawy niezależnie od okresu, studia, praca i P
   assert.match(t, /DTSTART;VALUE=DATE:20270513/); assert.match(t, /TRIGGER:-PT159H/); assert.match(t, /SUMMARY:Egzamin MPW 11:00/);
   const one = (d, k) => planEvents(d, [k], NOW).join('\n'), c = x => (x.match(/BEGIN:VEVENT/g) || []).length;
   assert.equal(c(one('2027-02-06', 'studies')), 1); assert.match(one('2027-02-06', 'studies'), /T080000[\s\S]*T152300/);
-  assert.equal(c(one('2027-01-09', 'studies')), 0, 'D-136: zjazd III 23–24.01'); assert.match(one('2027-01-23', 'studies'), /T101000[\s\S]*T173300/); assert.match(one('2027-01-24', 'studies'), /T122000[\s\S]*T173300/);
+  assert.equal(c(one('2027-01-09', 'studies')), 0, 'D-136: zjazd III odwołany'); assert.equal(c(one('2027-01-23', 'studies')) + c(one('2027-01-24', 'studies')), 0, 'wyjazd to nie studia');
   assert.equal(c(one('2027-04-11', 'thesis')), 0, 'D-136: bez pisania w kwietniu'); assert.match(one('2027-01-04', 'thesis'), /SUMMARY:Pisanie pracy magisterskiej/); assert.match(one('2027-05-17', 'thesis'), /SUMMARY:Pisanie pracy dyplomowej/);
   assert.match(one('2027-01-12', 'morning'), /T070000/); assert.equal(one('2026-11-23', 'morning'), '');
 });

@@ -11,8 +11,8 @@ Użycie: plan_d136.py <mpw_v9.csv> <cfa_v9.csv> (pliki użytkownika poza repozyt
    Zastępuje plan D-123 w całości: także bloki weekendowe `praca` po 26.12.2026 znikają z `week.blocks` (dawne z grudnia zostają).
    Godziny: `times` wg dnia tygodnia, wyjątki w `dateTimes`; `stages` — od kiedy która praca i etap. Bez tematów prac — repozytorium jest publiczne.
 3. Praca zarobkowa: luty–kwiecień i od czerwca; wolne 13.05 (egzamin CFA) i 17–31.05.
-4. Zjazd III: 23–24.01 zamiast 09–10.01 (opis planu v9, arkusz „Zmiany”: „Weekend 9–10 stycznia jest bez zajęć”, „W weekend 23–24 stycznia są zajęcia,
-   więc zostają tylko poranne bloki”). Godzin zajęć plan nie podaje: w aplikacji od końca porannych bloków (10:10 i 12:20) do 17:33.
+4. Zjazd III (09–10.01) odwołany. 23–24.01 „Wyjazd” (decyzja użytkownika 27.12.2026): w sobotę po dwóch porannych blokach, w niedzielę do 15:23; cztery bloki
+   niedzieli przeniesione na 15:30, 16:40, 18:00 i 21:00 (`MOVED`), bez treningu.
 Skrypt jest idempotentny; przerywa działanie przy każdej kolizji.
 """
 import datetime as dt
@@ -77,6 +77,21 @@ STAGES = [   # od kiedy (data i godzina bloku), która praca, etap
 ]
 
 
+TRIP_DAYS = ("2027-01-23", "2027-01-24")
+# niedziela 24.01: bloki poranne po powrocie z wyjazdu (kolejność i treść bez zmian)
+MOVED = {"08:00–08:53": ("N", "15:30–16:23"), "09:10–10:03": ("Q", "16:40–17:33"), "10:10–11:03": ("V", "18:00–18:53"), "11:20–12:13": ("X", "21:00–21:53")}
+
+
+def trip_blocks():
+    m = p.load("mpw.json")
+    day = [b for b in m["D"]["bloki"] if b["data"] == TRIP_DAYS[1]]
+    assert [b["godz"] for b in day] == list(MOVED), "24.01: inne bloki niż w planie v9"
+    for b in day:
+        b["blok"], b["godz"] = MOVED[b["godz"]]
+    p.dump("mpw.json", m)
+    return m["D"]["bloki"]
+
+
 def week(cfa_bl, mpw_bl):
     w = p.load("week.json")
     wb, work, ex = w["blocks"], w["work"], w["exceptions"]
@@ -85,11 +100,15 @@ def week(cfa_bl, mpw_bl):
     work["leave"] = sorted({*work["leave"], "2027-05-13", *may})
     work["decision"] = ("D-120: „Czas własny” 08:00–15:23 w dni robocze 2027 (poza świętami) → „Praca”; D-123: od 01.02.2027 (styczeń bez pracy), wolne od pracy "
                         "19.03 i 10–12.05.2027 (`leave`); D-136: wolne także 13.05 (egzamin CFA) i 17–31.05.2027")
-    # zjazd III
-    for old, new, start in (("2027-01-09", "2027-01-23", "10:10"), ("2027-01-10", "2027-01-24", "12:20")):
-        x = wb.pop(old, None) or wb[new]
-        assert x["kind"] == "studia", old
-        wb[new] = {**x, "short": f"Studia od {start}", "desc": "Studia podyplomowe — zjazd III (online)", "from": start, "until": "17:33", "decision": DEC}
+    # zjazd III odwołany; 23–24.01 wyjazd (decyzja użytkownika 27.12.2026): sobota po blokach porannych, niedziela do 15:23; bez treningu
+    for d in ("2027-01-09", "2027-01-10"):
+        wb.pop(d, None)
+    trip = {"kind": "wyjazd", "title": "Wyjazd", "desc": "", "decision": DEC}
+    wb["2027-01-23"] = {**trip, "short": "Wyjazd od 10:03", "from": "10:03", "until": "23:00"}
+    wb["2027-01-24"] = {**trip, "short": "Wyjazd do 15:23", "from": "07:00", "until": "15:23"}
+    for d in TRIP_DAYS:
+        ex[d] = {"decision": DEC, "dayType": "free", "session": None, "sessionName": "Bez treningu", "sauna": 0, "diet": "NT", "variant": None,
+                 "note": f"Wyjazd: bez treningu (dieta NT, {DEC})"}
     # pisanie
     for d in [d for d, b in wb.items() if b["kind"] == "praca" and d >= OLD]:
         del wb[d]
@@ -160,5 +179,5 @@ def week(cfa_bl, mpw_bl):
 
 
 if __name__ == "__main__":
-    c, k = q.cfa(), q.mpw()
-    week(c, k)
+    c, _ = q.cfa(), q.mpw()
+    week(c, trip_blocks())
