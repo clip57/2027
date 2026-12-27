@@ -345,7 +345,7 @@ test('D-116, D-117, D-123: studia podyplomowe — zjazdy II–V, VII, VIII i X w
   assert.deepEqual(Object.entries(SRC.week.blocks).filter(([, b]) => b.kind === 'praca').map(([d]) => d), ['2026-12-12', '2026-12-13']);
 });
 
-test('D-136: plan pisania — 364 bloki, 108 dni, 321 h 32 min: rozdział próbny w styczniu, praca na studia podyplomowe 17.05–07.06, praca magisterska 08.06–15.08; bez kolizji z nauką, studiami i pracą zarobkową', () => {
+test('D-136: plan pisania — 362 bloki, 108 dni, 319 h 46 min: rozdział próbny w styczniu, praca na studia podyplomowe 17.05–07.06, praca magisterska 08.06–15.08; bez kolizji z nauką, studiami i pracą zarobkową', () => {
   const t = SRC.week.thesis, m = x => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5)), rows = [];
   assert.deepEqual(t.days, [...new Set(t.days)].sort());
   for (const d of range('2026-12-27', PLAN_END)) {
@@ -363,11 +363,12 @@ test('D-136: plan pisania — 364 bloki, 108 dni, 321 h 32 min: rozdział próbn
     rows.push(...plan.map(b => ({ d, part: b.part, stage: b.stage, min: m(b.godz.slice(6)) - m(b.godz) })));
   }
   const sum = l => l.reduce((a, x) => a + x.min, 0), of = (p, f = '2026', u = '2028') => rows.filter(x => x.part === p && x.d >= f && x.d < u);
-  assert.deepEqual([rows.length, new Set(rows.map(x => x.d)).size, sum(rows), rows[0].d, rows.at(-1).d], [364, 108, 321 * 60 + 32, '2027-01-04', '2027-08-15']);
+  assert.deepEqual([rows.length, new Set(rows.map(x => x.d)).size, sum(rows), rows[0].d, rows.at(-1).d], [362, 108, 319 * 60 + 46, '2027-01-04', '2027-08-15']);
   assert.deepEqual([of('mgr', '2027-01', '2027-02').length, of('mgr', '2027-02', '2027-06').length], [42, 0], 'do egzaminu CFA tylko rozdział próbny — w styczniu');
   assert.deepEqual([of('pod')[0].d, of('pod').filter(x => x.d <= '2027-06-07').at(-1).d, [...new Set(of('pod').filter(x => x.d > '2027-06-07').map(x => x.d))]], ['2027-05-17', '2027-06-07', ['2027-06-20']], 'praca na studia podyplomowe — ostatni blok w dniu terminu 07.06; 20.06 przygotowanie do obrony');
   assert.equal(of('mgr', '2027-06')[0].d, '2027-06-08');
   assert.ok(rows.every(x => x.stage), 'każdy blok ma etap');
+  assert.ok(rows.every(x => !/popraw/i.test(x.stage)), 'poprawki po uwagach promotora są poza planem (decyzja użytkownika)');
   assert.deepEqual(t.deadlines.map(x => [x.date, x.part]), [['2027-02-15', 'mgr'], ['2027-06-07', 'pod'], ['2027-08-31', 'mgr']]);
   for (const x of t.deadlines) assert.ok(rows.some(r => r.part === x.part && r.d < x.date), `${x.id}: pisanie przed terminem`);
   assert.ok(!Object.entries(SRC.week.blocks).some(([d, b]) => b.kind === 'praca' && d >= '2026-12-27'), 'dawny plan pisania (D-123) usunięty');
@@ -386,8 +387,8 @@ test('D-136: dni pisania w planie dnia — styczeń (przed południem), maj z pr
   assert.deepEqual(['2027-05-17', '2027-06-06', '2027-06-12'].map(d => own(d, '11:20').title), ['Czas własny', 'Czas własny', 'Czas własny'], 'przerwa 11:20–12:13');
   // od 08.06: dni robocze — 15:30 i 16:40, sobota 08:00–15:23 bez 11:20, niedziela 09:10–15:23 bez 12:20; do 15.08 włącznie
   const SAT = ['08:00', '09:10', '10:10', '12:20', '13:30', '14:30'], SUN = ['09:10', '10:10', '11:20', '13:30', '14:30'];
-  for (const d of range('2027-06-08', '2027-08-15')) assert.deepEqual(th(d), weekday(d) === 6 || d === '2027-06-20' ? SAT : weekday(d) === 7 ? SUN : ['15:30', '16:40'], d);
-  assert.deepEqual([short('2027-06-19'), short('2027-06-20'), short('2027-06-21')], ['Praca magisterska · 6 bloków', 'Praca dyplomowa · 6 bloków', 'Praca magisterska · 2 bloki'], '19.06 zwykła sobota, 20.06 przygotowanie obrony, 21.06 po obronie');
+  for (const d of range('2027-06-08', '2027-08-15')) assert.deepEqual(th(d), d === '2027-06-19' ? SAT.slice(0, 4) : weekday(d) === 6 || d === '2027-06-20' ? SAT : weekday(d) === 7 ? SUN : ['15:30', '16:40'], d);
+  assert.deepEqual([short('2027-06-19'), short('2027-06-20'), short('2027-06-21')], ['Praca magisterska · 4 bloki', 'Praca dyplomowa · 6 bloków', 'Praca magisterska · 2 bloki'], '19.06 cztery bloki, 20.06 przygotowanie obrony, 21.06 po obronie');
   // czwartki: 03.06 z zakupami o 15:30 i sauną 19:05 (jak 04.02), pozostałe zwykłe — blok kończy się przed wyjściem o 17:45
   const upTo21 = d => resolveDay(d).slots.filter(s => s.from < '21:00').map(s => `${s.from}–${s.to}`);
   assert.equal(dayPlan('2027-06-03').variant, 'czwartek_st');

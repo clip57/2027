@@ -4,8 +4,8 @@ Użycie: plan_d136.py <mpw_v9.csv> <cfa_v9.csv> (pliki użytkownika poza repozyt
 
 1. CFA: 374 bloki, 27.12.2026–12.05.2027; MPW: 393 bloki, 27.12.2026–19.03.2027. Inny układ bloków niż w wersji 7 — `CFA_PLAN_VERSION` 19
    i `MPW_PLAN_VERSION` 4 w kodzie (dawne odhaczenia zostają w dzienniku, ale się nie liczą).
-2. Pisanie (`week.thesis`): 364 bloki po 53 min — praca magisterska (rozdział próbny w styczniu, termin 15.02; całość 08.06–15.08, w tym poprawki 09–15.08,
-   termin 31.08) i praca dyplomowa ze studiów podyplomowych (17.05–07.06, termin 07.06; 20.06 — przygotowanie do obrony 21.06).
+2. Pisanie (`week.thesis`): 362 bloki po 53 min — praca magisterska (rozdział próbny w styczniu, termin 15.02; całość 08.06–15.08, poprawki po uwagach
+   promotora poza planem, termin 31.08) i praca dyplomowa ze studiów podyplomowych (17.05–07.06, termin 07.06; 20.06 — przygotowanie do obrony 21.06).
    Układ po zmianach użytkownika z 27.12.2026: całe dni z przerwą 11:20–12:13 (niedziele od 08.06: 09:10–15:23 z przerwą 12:20–13:13),
    dni robocze od 08.06 (także 21.06, po obronie) — dwa bloki 15:30 i 16:40, 04.06 bez bloków, 05.06 bloki po egzaminie (kończy się o 10:30), 30.05 dwa bloki od 14:30 (zjazd X do 14:23).
    Zastępuje plan D-123 w całości: także bloki weekendowe `praca` po 26.12.2026 znikają z `week.blocks` (dawne z grudnia zostają).
@@ -45,6 +45,7 @@ def writing(holidays):
             plan[d] = FULL
     plan.update({"2027-05-30": "GH", "2027-06-01": "HI", "2027-06-02": "HI", "2027-06-03": "PSV", "2027-06-05": "DEFGH", "2027-06-06": FULL, "2027-06-07": "H"})
     plan.update({d: TIMES[wd] for d, wd in dates("2027-06-08", "2027-08-15")})
+    plan["2027-06-19"] = "ABCE"   # sobota przed obroną: cztery bloki (decyzja użytkownika)
     plan["2027-06-20"] = TIMES[6]   # niedziela przed obroną: przygotowanie w godzinach soboty
     return plan
 
@@ -68,13 +69,11 @@ STAGES = [   # od kiedy (data i godzina bloku), która praca, etap
     ("2027-06-26 08:00", "mgr", "Rozdział I"),
     ("2027-06-28 15:30", "mgr", "Rozdział III: dane i obliczenia"),
     ("2027-07-03 08:00", "mgr", "Rozdział I"),
-    ("2027-07-03 14:30", "mgr", "Rozdział III"),
-    ("2027-07-15 16:40", "mgr", "Rozdział IV"),
-    ("2027-07-31 08:00", "mgr", "Rozdział II: poprawki po uwagach promotora"),
-    ("2027-08-01 13:30", "mgr", "Wstęp i zakończenie"),
-    ("2027-08-05 16:40", "mgr", "Redakcja całości"),
-    ("2027-08-09 15:30", "mgr", "Poprawki po uwagach promotora"),
-    ("2027-08-15 10:10", "mgr", "Wersja końcowa i złożenie"),
+    ("2027-07-05 15:30", "mgr", "Rozdział III"),
+    ("2027-07-21 15:30", "mgr", "Rozdział IV"),
+    ("2027-08-07 14:30", "mgr", "Wstęp i zakończenie"),
+    ("2027-08-10 16:40", "mgr", "Redakcja całości"),
+    ("2027-08-15 10:10", "mgr", "Wersja dla promotora"),
 ]
 
 
@@ -103,7 +102,7 @@ def week(cfa_bl, mpw_bl):
     plan = writing(work["holidays"])
     wd = {d: dt.date.fromisoformat(d).isoweekday() for d in plan}
     w["thesis"] = {
-        "decision": "D-136: pisanie pracy magisterskiej i pracy dyplomowej (studia podyplomowe), 364 bloki po 53 min; `times` — godziny wg dnia tygodnia, "
+        "decision": "D-136: pisanie pracy magisterskiej i pracy dyplomowej (studia podyplomowe), 362 bloki po 53 min; `times` — godziny wg dnia tygodnia, "
                     "`dateTimes` — godziny dla daty, `stages` — od kiedy która praca i etap",
         "parts": {"mgr": {"title": "Pisanie pracy magisterskiej", "short": "Praca magisterska"},
                   "pod": {"title": "Pisanie pracy dyplomowej", "short": "Praca dyplomowa"}},
