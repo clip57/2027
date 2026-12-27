@@ -147,7 +147,8 @@ test('Dzień z MPW (D-136): bloki w resolverze, szablon godzin bez zmian (decyzj
   const r = resolveDay('2026-12-28');   // poniedziałek: MPW C, D, N, Q, Y (6–10) i CFA B, G, J, L
   assert.deepEqual([r.mpw.inPlan, r.mpw.blocks.map(b => b.nr), r.mpw.isSim], [true, [6, 7, 8, 9, 10], false]);
   // szablon bez zmian, poza 22:00 — blok MPW Y zamiast „Wieczoru wolnego” (D-120)
-  assert.deepEqual(r.slots.map(s => `${s.id} ${s.from}–${s.to}`), SRC.dayTemplate.slots.map(s => (s.id === 'slot.2200' ? 'slot.mpw.Y.2200 22:00–22:53' : `${s.id} ${s.from}–${s.to}`)));
+  assert.deepEqual(r.slots.map(s => `${s.id} ${s.from}–${s.to}`), SRC.dayTemplate.slots.flatMap(s => ({ 'slot.2200': ['slot.mpw.Y.2200 22:00–22:53'], 'slot.0715': ['slot.0715 07:15–07:52', 'slot.0752 07:52–08:00'],
+    'slot.2015': ['slot.2015 20:15–20:25'], 'slot.2035': ['slot.2035 20:25–20:45'] })[s.id] || [`${s.id} ${s.from}–${s.to}`]));   // D-138: godziny pielęgnacji
   // bloki MPW w karcie „Nauka MPW” (D-095) — slot w ich czasie je nazywa (bez treści bloków); blok bez slotu nauki (22:00) ma własny slot
   assert.deepEqual(r.slots.filter(s => s.mpw).map(s => `${s.from} ${s.mpw.blok}`), ['22:00 Y']);
   assert.deepEqual(r.slots.filter(s => (s.cfa || []).length).map(s => s.title), ['CFA blok B', 'CFA blok G', 'CFA blok J', 'CFA blok L'], 'plan CFA równolegle');

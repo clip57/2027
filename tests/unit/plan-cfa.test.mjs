@@ -273,7 +273,7 @@ test('Soboty bez zakupów (D-097): zwykły szablon; zakupy w czwartki — do 06.
       assert.deepEqual(shop.map(s => `${s.from}–${s.to}`), ['17:45–18:40'], d);
     } else if ((d < '2027-01-07' || d > '2027-03-18') && !thesisThu.includes(d)) {
       assert.equal(dayPlan(d).variant, 'czwartek', d);
-      assert.deepEqual(shop.map(s => `${s.from}–${s.to}`), [block21(d) ? '19:05–20:25' : '19:05–20:35'], d);
+      assert.deepEqual(shop.map(s => `${s.from}–${s.to}`), [block21(d) || d >= '2026-12-28' ? '19:05–20:25' : '19:05–20:35'], d);
       assert.deepEqual(t.filter(s => s.from >= '17:45' && s.from < '20:20').map(s => `${s.from} ${s.title_src}`), ['17:45 Transport na siłownię', '17:55 Sauna', '19:05 Zakupy'], d);
     } else {
       assert.equal(dayPlan(d).variant, 'czwartek_st', d);

@@ -125,10 +125,13 @@ test('D-111: krok przypięty do slotu innego wariantu dnia — znacznik w slocie
   assert.ok(ids('2026-12-20').includes('slot.2015n'));
   assert.deepEqual(placeSlotProgress({ 'slot.2015n': { done: 1, total: 2 } }, resolveDay('2026-12-20').slots, defs), { 'slot.2015n': { done: 1, total: 2 } });
   // 27.12 i 28.03 (święta, D-096): bez wariantu „basen” — krok trafia do zwykłego slotu 20:15 i sumuje się z jego krokami
-  for (const d of ['2026-12-27', '2027-03-28']) {
+  for (const d of ['2026-12-27']) {
     assert.ok(!ids(d).includes('slot.2015n') && ids(d).includes('slot.2015'), `${d}: zwykły slot 20:15`);
     assert.deepEqual(placeSlotProgress({ 'slot.2015n': { done: 0, total: 1 }, 'slot.2015': { done: 1, total: 1 } }, resolveDay(d).slots, defs), { 'slot.2015': { done: 1, total: 2 } });
   }
+  // D-138: od 28.12 niedziela bez basenu ma mycie o 20:25 pod identyfikatorem slotu niedzielnego — kroki trafiają wprost; druga część poranka do wyboru w edycji
+  for (const d of ['2027-01-24', '2027-03-28']) assert.equal(resolveDay(d).slots.find(s => s.id === 'slot.2015n')?.from, '20:25', d);
+  assert.ok(defs.some(s => s.id === 'slot.0752') && ids('2026-12-28').includes('slot.0752') && !ids('2026-12-27').includes('slot.0752'));
   // godzina bez slotu, który ją obejmuje — ostatni wcześniejszy; slot spoza definicji — bez znacznika
   const day = [{ id: 'a', from: '07:00', to: '08:00' }, { id: 'b', from: '09:00', to: '10:00' }, { id: 'sen', from: '23:00', to: '07:00' }];
   const own = [{ id: 'x', from: '08:30' }, { id: 'y', from: '06:00' }, { id: 'z', from: '23:30' }];

@@ -81,7 +81,7 @@ export function slotProgress(model, done, date) {
 // Definicje slotów planu dnia, do których można przypiąć krok: szablon, warianty dnia (czwartek, niedziela z basenem…) i układ dni
 // z blokiem M — każdy identyfikator z godziną (`from`) i nazwą (`title_src`); `dayTemplate` = SRC.dayTemplate
 export const slotDefs = dayTemplate => [...dayTemplate.slots, ...Object.values(dayTemplate.variants || {}).flatMap(v => v.slots),
-  ...['home', 'wash'].map(k => dayTemplate.mTraining?.[k]).filter(Boolean)];
+  ...['home', 'wash'].map(k => dayTemplate.mTraining?.[k]), dayTemplate.careHours?.morning].filter(Boolean);
 
 // Postęp kroków na slotach konkretnego dnia (D-111): krok przypięty do slotu, którego tego dnia nie ma (inny wariant dnia — np. niedziela
 // świąteczna bez „basenu”: slot.2015n → zwykły slot 20:15), trafia do slotu dnia obejmującego godzinę przypiętego slotu, a gdy żaden jej

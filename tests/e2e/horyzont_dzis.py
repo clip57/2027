@@ -1,5 +1,5 @@
 """D-126 „Horyzont”, etap 2: „Dziś” (scena, panel „Teraz”, skale, plan dnia) i dolny pasek z kapsułą „Dziś” — działanie, zapisy, dostępność, kontrast z pikseli.
-Uruchomienie: python3 tests/e2e/horyzont_dzis.py [zapisy] [skale] [pasek] [obecny] [jezyk] [kontrast-390] [kontrast-1280]   (bez argumentów — wszystkie; po trzy przeglądarki naraz)
+Uruchomienie: python3 tests/e2e/horyzont_dzis.py [zapisy] [skale] [pasek] [pielegnacja] [obecny] [jezyk] [kontrast-390] [kontrast-1280]   (bez argumentów — wszystkie; po trzy przeglądarki naraz)
 albo `webkit` — zapisy, skale i pasek w silniku Safari. Dane syntetyczne; treść bloków porównywana z plikami planu, nie wpisana w test."""
 import asyncio, json, re, sys
 from horyzont import ROOT, URL, at, boot, contrast, ok, results, wait
@@ -104,6 +104,20 @@ async def run_pasek(pw, engine='chromium'):
     await pg.evaluate("localStorage.setItem('p2027.tabs', 'dieta,cfa,mpw,zapasy')"); await go(pg, 'cfa', '.hz-mh'); await pg.goto(URL + '#/dieta'); await pg.wait_for_selector('.hz-mh'); ok(await pg.locator('.hz-cap').count() == 0 and await pg.locator('.tabs > a').count() == 5, f'{tag}: bez „Dziś” w pasku nie ma kapsuły')
     ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
 
+async def run_pielegnacja(pw):
+    """D-138: krok pielęgnacji przypięty do 22:00 widoczny w wierszu bloku nauki i w panelu bloku; nowe godziny mycia i drugiej części poranka."""
+    from hz_seed import SEED
+    tag = 'pielęgnacja 390 px'; b, pg, errs = await boot(pw, 390, 'dark', at(2027, 2, 2, 20, 30))
+    for i, (order, slot) in enumerate(((1, 'slot.2200'), (2, 'slot.2035'), (3, 'slot.0752')), 1):
+        await pg.evaluate(SEED, [{'id': f'care-t{i}', 'hlc': f'1790000000000:{i:04d}:seeddevice', 'dev': 'seeddevice', 't': 'care.def', 'v': 1, 'at': '2026-12-28T10:00:00.000Z', 'd': {'id': f's.d138-{i}', 'kind': 'step', 'data': {'pora': 'rano' if i == 3 else 'wieczor', 'group': 'Test', 'order': order, 'text': f'[DANE TESTOWE] krok {i}', 'slot': slot}}}])
+    await pg.reload(); await go(pg, 'dzis'); await pg.wait_for_selector('#hz-now'); now = await text(pg, '#hz-now')
+    ok('mycie głowy' in now and 'do 20:40' in now and '[DANE TESTOWE] krok 2' in now, f'{tag}: 20:30 — mycie do 20:40 z krokiem')
+    row = pg.locator('.hz-row[data-domain="cfa"]', has=pg.locator('.hz-row-care')); ok(await row.count() == 1 and '22:00' in await row.first.text_content(), f'{tag}: krok o 22:00 w wierszu bloku nauki')
+    await row.first.locator('.hz-row-b').click(); ok('[DANE TESTOWE] krok 1' in await row.first.text_content(), f'{tag}: po rozwinięciu wiersza — treść kroku')
+    await clock(pg, (2027, 2, 2), 22, 1); ok('[DANE TESTOWE] krok 1' in await text(pg, '#hz-now'), f'{tag}: 22:01 — krok w panelu bloku')
+    await clock(pg, (2027, 2, 2), 7, 55); now = await text(pg, '#hz-now'); ok('część 2' in now and '[DANE TESTOWE] krok 3' in now, f'{tag}: 07:55 — druga część porannej pielęgnacji')
+    ok(not errs, f'{tag}: brak błędów w konsoli ({errs[:2]})'); await b.close()
+
 async def run_obecny(pw):
     """Obecny wygląd nie dostaje niczego z układu „Horyzontu”."""
     for w in (390, 1280):
@@ -150,7 +164,7 @@ async def run_kontrast(pw, w, theme):
     for v in list(seen.values())[:30]: print('   ', v[0], f'(×{len(v)})' if len(v) > 1 else '')
     ok(not bad, f'„Dziś” {w} px {theme}: kontrast {n} wierszy tekstu z pikseli — poniżej progu: {len(bad)}'); ok(not wide, f'„Dziś” {w} px {theme}: brak przewijania w poziomie ({wide})'); ok(not errs, f'„Dziś” {w} px {theme}: brak błędów w konsoli ({errs[:2]})')
 
-PARTS = {'zapisy': lambda pw: [run_zapisy(pw, 390), run_zapisy(pw, 1280)], 'skale': lambda pw: [run_skale(pw, 390), run_skale(pw, 1280)], 'pasek': lambda pw: [run_pasek(pw)], 'obecny': lambda pw: [run_obecny(pw)], 'jezyk': lambda pw: [run_jezyk(pw)],
+PARTS = {'zapisy': lambda pw: [run_zapisy(pw, 390), run_zapisy(pw, 1280)], 'skale': lambda pw: [run_skale(pw, 390), run_skale(pw, 1280)], 'pasek': lambda pw: [run_pasek(pw)], 'pielegnacja': lambda pw: [run_pielegnacja(pw)], 'obecny': lambda pw: [run_obecny(pw)], 'jezyk': lambda pw: [run_jezyk(pw)],
   'kontrast-390': lambda pw: [run_kontrast(pw, 390, 'dark'), run_kontrast(pw, 390, 'light')], 'kontrast-1280': lambda pw: [run_kontrast(pw, 1280, 'dark'), run_kontrast(pw, 1280, 'light')],
   'webkit': lambda pw: [run_zapisy(pw, 390, 'webkit'), run_skale(pw, 390, 'webkit'), run_pasek(pw, 'webkit'), run_skale(pw, 1280, 'webkit')]}
 async def main():

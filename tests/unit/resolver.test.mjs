@@ -32,7 +32,7 @@ test('każdy dzień 21.09.2026–05.07.2027: sloty z godzinami szablonu — 34, 
     assert.equal(mTrainDay(d), false, `${d}: plan CFA 2027 bez bloku M`);
     // D-120: slot „Wieczór wolny” zastąpiony blokiem nauki o 22:00 (slot dodatkowy) liczy się do szablonu
     const tpl = templateFor(d), gone = tpl.filter(t => t.role === 'recall' && r.slots.some(x => x.extra && x.from < t.to && x.to > t.from));
-    if (!KL.includes(d)) assert.equal(r.slots.filter(s => !s.extra).length + gone.length, (SLOTS[v] || 34) - (d === '2027-01-24' ? 1 : 0), d);   // 24.01: blok 18:00 zajmuje cały slot rozgrzewki (D-136); bez dodatkowych slotów bloków (D-099)
+    if (!KL.includes(d)) assert.equal(r.slots.filter(s => !s.extra).length + gone.length, (SLOTS[v] || 34) - (d === '2027-01-24' ? 1 : 0) + (!r.outside && d >= '2026-12-28' ? 1 : 0), d);   // D-138: od 28.12 slot 07:52;   // 24.01: blok 18:00 zajmuje cały slot rozgrzewki (D-136); bez dodatkowych slotów bloków (D-099)
     if (!r.outside && !/^d12[03]_/.test(String(v))) assert.equal(v || null, { 4: EXC[d] && 'variant' in EXC[d] ? EXC[d].variant : 'czwartek', 7: EXC[d] && 'variant' in EXC[d] ? EXC[d].variant : 'basen' }[r.weekday] || null, d);
     assert.equal(r.slots.filter(s => !s.extra).map(s => `${s.from}-${s.to}`).join(), tpl.filter(t => !gone.includes(t)).map(s => `${s.from}-${s.to}`).join(), d);
   }
@@ -277,7 +277,7 @@ const filled = (d, from, to) => { const ex = extraBlocks(d); let at = from; for 
 test('D-099, D-120, D-123: bloki 21:00 i 22:00 (X, Y) — dodatkowe sloty; wieczór w dni z blokiem 21:00: kolacja 20:50–21:00 (z chondroityną), przygotowanie 21:53–22:00; bez bloku — wieczór jak dotąd', () => {
   const ev = r => r.slots.filter(s => s.from >= '20:35' && s.from < '23:00').map(s => `${s.from}–${s.to} ${s.title}`);
   const mon = resolveDay('2027-01-04');   // MPW X 21:00, CFA Y 22:00 (w miejscu „Wieczoru wolnego”)
-  assert.deepEqual(ev(mon), ['20:35–20:50 Przygotowywanie kolacji i zmywanie', '20:50–21:00 Kolacja', '21:00–21:53 Nauka MPW',
+  assert.deepEqual(ev(mon), ['20:40–20:50 Przygotowywanie kolacji i zmywanie', '20:50–21:00 Kolacja', '21:00–21:53 Nauka MPW',
     '21:53–22:00 Przygotowywanie posiłków, melisy i wieczorna pielęgnacja', '22:00–22:53 CFA blok Y', '22:53–23:00 Wieczorna toaleta']);
   const sup = mon.slots.find(s => s.id === 'slot.2100');
   assert.deepEqual([sup.items.find(i => i.kind === 'meal').text, sup.items.find(i => i.kind === 'meal').kcal > 0, sup.doses.map(d => `${d.time} ${d.supp}`)], ['Kolacja (20:50)', true, ['20:50 chondroityna']]);
@@ -291,7 +291,7 @@ test('D-099, D-120, D-123: bloki 21:00 i 22:00 (X, Y) — dodatkowe sloty; wiecz
     const r = resolveDay(d), base = r.slots.filter(s => !s.extra);
     base.forEach((s, i) => { const next = base[(i + 1) % base.length].from; assert.ok(s.to === next || filled(d, s.to, next), `${d} ${s.id}: ${s.to} → ${next}`); });
     const v = String(dayPlan(d).variant || ''), sym = v === 'd120_sym';   // D-120: dni symulacji — wieczór z wariantu (relaks 21:00–21:53, przygotowanie 21:53–22:00)
-    const sp = r.slots.find(s => s.id === (sym ? 'slot.2100.v120' : 'slot.2100')), tail = r.slots.find(s => s.id === (sym ? 'slot.2153.v120' : 'slot.2145'));
+    const sp = r.slots.find(s => s.id === (sym ? 'slot.2100.v120' : 'slot.2100')), tail = r.slots.find(s => s.id === ('slot.2145'));
     const thu = v.startsWith('czwartek') || sym;   // czwartek z blokiem 22:00 — relaks z kolacją do 21:53
     if (block21(d)) assert.deepEqual([sp.from, sp.to, tail.from], ['20:50', '21:00', '21:53'], d);
     else if (thu) assert.deepEqual([sp.from, sp.to, tail.from], ['21:00', '21:53', '21:53'], d);
@@ -316,7 +316,7 @@ test('D-099, D-120, D-123: bloki 21:00 i 22:00 (X, Y) — dodatkowe sloty; wiecz
 test('D-116: bez bloków K/L/M — mycie głowy wg szablonu (20:35–20:45; w dni z J 20:25–20:35), także w historii 22.10–11.11', () => {
   const at = (r, id) => r.slots.find(s => s.id === id);
   for (const d of ['2026-10-13', '2026-11-03', '2026-11-10', '2026-11-19']) assert.deepEqual([at(resolveDay(d), 'slot.2035').from, at(resolveDay(d), 'slot.2035').to], ['20:35', '20:45'], d);
-  assert.deepEqual([at(resolveDay('2027-01-04'), 'slot.2035').from, at(resolveDay('2027-01-04'), 'slot.2035').to], ['20:25', '20:35'], 'dzień z J (D-099)');
+  assert.deepEqual([at(resolveDay('2027-01-04'), 'slot.2035').from, at(resolveDay('2027-01-04'), 'slot.2035').to], ['20:25', '20:40'], 'dzień z blokiem 21:00 (D-138)');
   for (const d of ['2026-11-01', '2026-11-02', ...range('2026-11-03', '2026-11-11')]) assert.ok(!resolveDay(d).slots.some(s => /^slot\.cfa\./.test(s.id)), `${d}: bez dodatkowych slotów bloków`);
 });
 

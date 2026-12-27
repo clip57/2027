@@ -136,11 +136,30 @@ export function dayPlan(date) {
 
 // Szablon godzin dnia z wariantem dnia (poza dniem mocka): niedziela „basen” (D-094), czwartek „czwartek” — sauna i zakupy,
 // od 07.01 „czwartek_st” — zakupy 15:30 i bloki MPW 30 min później (D-097). Soboty bez zakupów (plan CFA v12, D-097).
-export function templateFor(date, isMock = MOCKS.has(date)) {
+export const templateFor = (date, isMock = MOCKS.has(date)) => careHours(dayTemplateFor(date, isMock), date);
+
+function dayTemplateFor(date, isMock) {
   const base = baseTemplate(date, isMock);
   if (mTrainDay(date)) return trainingBeforeM(block21(date) ? jEvening(base) : base, date);   // D-103: najpierw wieczór z J, potem układ z blokiem M
   const t = mycieBeforeM(base, date);
   return trimTrainWindow(block21(date) ? jEvening(t) : relaxBefore22(t, date), date);
+}
+
+// D-138: godziny pielęgnacji od 28.12.2026 (`careHours` w day_template.json) — rano gotowanie do 07:52 i druga część pielęgnacji, wieczorem mycie od 20:25
+// (przed blokiem o 21:00 do 20:40, poza tym do 20:45; soboty z wieczorem przesuniętym przez symulację 20:40–20:55). Czas oddaje slot przed myciem albo gotowanie.
+// Sloty zastępcze dostają identyfikatory szablonu, żeby kroki pielęgnacji trafiały tam wprost (niedziela bez basenu: mycie = `slot.2015n`).
+function careHours(list, date) {
+  const c = SRC.dayTemplate.careHours;
+  if (!c || date < c.from || date > PLAN_END) return list;
+  const late = list.some(s => s.id === c.late.slot), alias = { [c.late.slot]: 'slot.2035', 'slot.2045.v120': 'slot.2045', 'slot.2153.v120': 'slot.2145' };
+  const out = list.flatMap(s => (s.id === 'slot.0715' ? [{ ...s, to: c.prepTo, decision: c.decision }, c.morning] : [late && alias[s.id] ? { ...s, id: alias[s.id] } : s]));
+  const i = out.findIndex(s => s.id === 'slot.2035');
+  if (i < 1 || out[i + 1]?.id !== 'slot.2045') return out;
+  const from = late ? out[i].from : c.wash.from, to = late ? c.late.to : block21(date) ? c.wash.to21 : c.wash.to;
+  out[i - 1] = { ...out[i - 1], to: from };
+  out[i] = { ...out[i], id: weekday(date) === 7 ? 'slot.2015n' : 'slot.2035', from, to, decision: c.decision };
+  out[i + 1] = { ...out[i + 1], from: to };
+  return out;
 }
 
 function baseTemplate(date, isMock) {

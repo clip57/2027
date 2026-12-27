@@ -1210,8 +1210,8 @@ async def run_mpw(pw, name, url, mobile):
     kp = ' '.join((await pg.inner_text('.dz-kpis')).split())
     ok('0 / 9 bloków' in kp and 'CFA 0 / 2 · MPW 0 / 7' in kp and 'Plan MPW' in await pg.inner_text('.dz-aside'), f'{tag} Dziś: kafel „Nauka” (CFA + MPW) i karta „Plan MPW” ({kp[-60:]})')
     await pg.evaluate("document.querySelectorAll('details.dz-past').forEach(d => d.open = true)")
-    ok(await pg.locator('.dz-plan .slot').count() == 34 and 'Nauka MPW' in await pg.inner_text('#slot\\.1530') and 'CFA blok G' in await pg.inner_text('#slot\\.1220'),
-       f'{tag} Dziś: szablon godzin bez zmian (34 punkty; slot 15:30 nazywa blok MPW, 12:20 — blok CFA G)')
+    ok(await pg.locator('.dz-plan .slot').count() == 35 and await pg.locator('#slot\\.0752').count() == 1 and 'Nauka MPW' in await pg.inner_text('#slot\\.1530') and 'CFA blok G' in await pg.inner_text('#slot\\.1220'),
+       f'{tag} Dziś: szablon godzin (35 punktów, w tym 07:52 — D-138; slot 15:30 nazywa blok MPW, 12:20 — blok CFA G)')
     await pg.get_by_role('button', name='Blok MPW 11 do wykonania').click(); await wait_js(pg, "() => document.querySelector('.dz-mpw')?.innerText.includes('1 / 7 bloków')")
     ok(await pg.locator('.dz-mpw .cfa-row.is-done').count() == 1, f'{tag} Dziś: odhaczenie bloku MPW')
     # Moduł: postęp niezależny od CFA, punktowe odświeżanie (P2), zadania bloku

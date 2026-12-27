@@ -15,11 +15,11 @@ const cap = s => s && s[0].toUpperCase() + s.slice(1);
 const QUIET = new Set(['home', 'free', 'work', 'sleep']);
 
 /** Blok nauki: wiersz z odhaczeniem literą, stronami i zakresem; po rozwinięciu pełny odczyt i szczegóły. */
-export function blockRow(c, b, { id = null, now = false, dated = false, pick = null, picked = false } = {}) {
+export function blockRow(c, b, { id = null, now = false, dated = false, pick = null, picked = false, care = /** @type {any[]} */ ([]) } = {}) {
   const P = planOf(b), on = c.done(b), late = c.late(b);
   return row({ id, key: `b:${b.id}`, domain: P.id, cls: `${on ? 'is-done' : ''}${late ? ' is-late' : ''}${now ? ' is-now' : ''}${picked ? ' is-picked' : ''}`.trim(), time: dated ? shortDate(b.data) : b.godz.slice(0, 5), sub: dated ? `${dayShort(b.data)} ${b.godz.slice(0, 5)}` : b.godz.slice(6, 11),
     tile: tile({ key: `${P.id}|${b.nr}`, on, letter: b.blok, domain: P.id, now, late, disabled: !c.st, aria: `${P.name}, blok ${b.blok}, ${b.temat}: ${on ? 'wykonany' : 'do wykonania'}`, onclick: () => c.toggleBlock(b) }),
-    title: b.temat, value: sizeOf(b), body: [readingShort(c, b), h('p', { class: 'hz-row-m' }, [`${P.name} ${b.nr}`, modeText(b), b.priorytet === 'HIGH' && 'wysoki priorytet', late && 'zaległy'].filter(Boolean).join(', '))], pick, picked, details: pick ? null : () => [reading(c, b), details(b)] });
+    title: b.temat, value: sizeOf(b), body: [readingShort(c, b), h('p', { class: 'hz-row-m' }, [`${P.name} ${b.nr}`, modeText(b), b.priorytet === 'HIGH' && 'wysoki priorytet', late && 'zaległy'].filter(Boolean).join(', ')), care.length > 0 && h('p', { class: 'hz-row-care', 'data-domain': 'care' }, careTitle(care))], pick, picked, details: pick ? null : () => [care.length > 0 && h('div', { class: 'hz-grp' }, h('h4', {}, 'Pielęgnacja'), careList(c, care)), reading(c, b), details(b)] });
 }
 /** Dawki o jednej godzinie: odhaczenie wszystkich naraz, po rozwinięciu każda osobno. */
 export function doseRow(c, time, l) {
@@ -35,7 +35,7 @@ export const warmupList = l => h('ul', { class: 'hz-warm' }, l.map(x => h('li', 
 
 /** Dowolny punkt dnia. */
 export function pointRow(c, p) {
-  const now = c.live && p.m0 <= c.now && c.now < p.m1; if (p.b) return blockRow(c, p.b, { id: p.id, now });
+  const now = c.live && p.m0 <= c.now && c.now < p.m1; if (p.b) return blockRow(c, p.b, { id: p.id, now, care: c.careOf(p) });
   const main = p.kind === 'train' && p.sl.key === 'main' ? c.exercises : [], warm = p.sl.key === 'warmup' && SRC.training.warmupData[c.r.session], q = c.prepOf(p), care = c.careOf(p);
   const tasks = p.tasks.map(z => nb(z.replace(/\.$/, ''))).join('. ');
   const body = q ? h('p', { class: 'hz-row-p' }, nb(q.cards.map(k => k.title).join(', '))) : p.meal ? [spectrum(p.meal, true), h('p', { class: 'hz-row-p' }, p.meal.items.map((i, j) => [j ? ', ' : null, h('span', { class: 'nw-s' }, `${nb(i.name)} `, h('b', {}, amount(i)))]))] : main.length ? exerciseList(c) : warm ? warmupList(warm.items)

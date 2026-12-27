@@ -24,7 +24,7 @@ test('D-120, D-123: pliki planów bez zmian — w D-123 bez przesunięć (`study
 
 test('D-120, D-123: dni robocze od 01.02.2027 — „Praca” do 15:23, bloki N 15:30 (D-136: 02.02 — CFA), Q 16:40, X 21:00 i CFA Y 22:00 (kolacja 20:50); czwartki 07.01–18.03 — zakupy 15:30 i MPW P, S, V; czwartki po planie MPW — zakupy 19:05 po saunie', () => {
   assert.deepEqual([...times('2027-02-02'), ...times('2027-02-02', cfaByDay)], ['Q 16:40–17:33', 'X 21:00–21:53', 'N 15:30–16:23', 'Y 22:00–22:53'], 'D-136: MPW Q, X; CFA N, Y');
-  assert.deepEqual(line('2027-02-02').filter(l => l >= '20:35' && l < '23'), ['20:35–20:50 Przygotowywanie kolacji i zmywanie', '20:50–21:00 Kolacja', '21:00–21:53 Nauka MPW',
+  assert.deepEqual(line('2027-02-02').filter(l => l >= '20:35' && l < '23'), ['20:40–20:50 Przygotowywanie kolacji i zmywanie', '20:50–21:00 Kolacja', '21:00–21:53 Nauka MPW',
     '21:53–22:00 Przygotowywanie posiłków, melisy i wieczorna pielęgnacja', '22:00–22:53 CFA blok Y', '22:53–23:00 Wieczorna toaleta']);
   assert.deepEqual(times('2027-03-22', cfaByDay), ['N 15:30–16:23', 'Q 16:40–17:33', 'X 21:00–21:53', 'Y 22:00–22:53']);
   assert.deepEqual([...times('2027-02-04'), ...times('2027-02-04', cfaByDay)], ['P 16:00–16:53', 'S 17:00–17:53', 'V 18:00–18:53', 'Y 22:00–22:53']);
@@ -32,7 +32,7 @@ test('D-120, D-123: dni robocze od 01.02.2027 — „Praca” do 15:23, bloki N 
   assert.deepEqual(line('2027-02-04').filter(l => l >= '20:50' && l < '23'), ['21:00–21:53 Relaks', '21:53–22:00 Przygotowywanie posiłków, melisy i wieczorna pielęgnacja', '22:00–22:53 CFA blok Y', '22:53–23:00 Wieczorna toaleta'],
     'czwartek z blokiem o 22:00 — relaks z kolacją do 21:53 (D-123: rozpoznanie po godzinie, nie po literze J)');
   assert.equal(at('2027-02-04', '21:00').meal, 'supper', 'czwartek: kolacja w czasie relaksu');
-  assert.deepEqual(line('2027-04-01').filter(l => l >= '19:05' && l < '22'), ['19:05–20:25 Zakupy', '20:25–20:35 Wieczorne mycie głowy i suszenie', '20:35–20:50 Przygotowywanie kolacji i zmywanie',
+  assert.deepEqual(line('2027-04-01').filter(l => l >= '19:05' && l < '22'), ['19:05–20:25 Zakupy', '20:25–20:40 Wieczorne mycie głowy i suszenie', '20:40–20:50 Przygotowywanie kolacji i zmywanie',
     '20:50–21:00 Kolacja', '21:00–21:53 CFA blok X', '21:53–22:00 Przygotowywanie posiłków, melisy i wieczorna pielęgnacja']);
 });
 
@@ -65,15 +65,15 @@ test('D-120, D-123: symulacje MPW (21.02, 27.02, 06.03, 13.03, 17.03), dni bez t
   assert.deepEqual(times('2027-03-06').slice(5), ['K 13:30–14:30', 'M 14:30–15:30', 'O 15:30–16:30', 'S 17:00–17:53']);
   assert.deepEqual(line('2027-03-06').filter(l => l >= '16:30' && l < '21:53'), ['16:30–16:45 Przygotowywanie obiadu', '16:45–17:00 Przerwa obiadowa', '17:00–17:53 MPW blok S',
     '17:53–18:00 Zmywanie popołudniowe', '18:00–18:20 Transport na siłownię i przebieranie', '18:20–18:30 Rozgrzewka', '18:30–19:50 Trening siłowy: LOWER 2', '19:50–20:00 Prysznic',
-    '20:00–20:20 Sauna', '20:20–20:30 Chłodzenie i przebieranie', '20:30–20:40 Powrót do domu', '20:40–20:45 Wieczorne mycie głowy i suszenie',
-    '20:45–21:00 Przygotowywanie kolacji i zmywanie', '21:00–21:53 Relaks']);
+    '20:00–20:20 Sauna', '20:20–20:30 Chłodzenie i przebieranie', '20:30–20:40 Powrót do domu', '20:40–20:55 Wieczorne mycie głowy i suszenie',
+    '20:55–21:00 Przygotowywanie kolacji i zmywanie', '21:00–21:53 Relaks']);
   assert.deepEqual(at('2027-03-06', '20:30').doses.map(d => d.supp), ['kreatyna'], 'kreatyna z posiłkiem po treningu 20:30');
   assert.deepEqual(times('2027-03-17'), ['R 16:40–17:40', 'U 17:40–18:40', 'W 18:40–19:40']);
   assert.equal(at('2027-03-17', '19:52').title, 'Czas wolny · białko (dieta NT)');
   // D-123: 19.03 — dzień przed egzaminem (wolne od pracy, bez treningu): nauka do 18:40, potem czas wolny
   assert.equal(dayPlan('2027-03-19').variant, 'd123_1903');
   assert.deepEqual(times('2027-03-19').slice(-2), ['Q 16:40–17:33', 'U 17:40–18:40']);
-  assert.deepEqual(line('2027-03-19').filter(l => l >= '17:33' && l < '20:35'), ['17:33–17:40 Zmywanie popołudniowe', '17:40–18:40 Nauka MPW', '18:40–20:15 Czas wolny', '20:15–20:35 Białko (dieta NT)']);
+  assert.deepEqual(line('2027-03-19').filter(l => l >= '17:33' && l < '20:35'), ['17:33–17:40 Zmywanie popołudniowe', '17:40–18:40 Nauka MPW', '18:40–20:15 Czas wolny', '20:15–20:25 Białko (dieta NT)', '20:25–20:45 Wieczorne mycie głowy i suszenie']);
   // D-123: egzamin MPW 20.03 (start 11:00) — blok egzaminu 08:00–15:23, bez bloków nauki; dalej zwykła sobota
   assert.deepEqual([SRC.mpw.exam, SRC.mpw.examTime], ['2027-03-20', '11:00']);
   assert.deepEqual([times('2027-03-20').length, times('2027-03-20', cfaByDay).length], [0, 0]);
