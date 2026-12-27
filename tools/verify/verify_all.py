@@ -157,22 +157,22 @@ except (KeyError, TypeError, ValueError):
 check(phases_valid, "plan: spójny zakres kalendarza i faz")
 
 
-# CFA Level I 2027 (D-132 — plan 25.12.2026–12.05.2027, egzamin 13.05.2027)
+# CFA Level I 2027 (D-136 — plan 27.12.2026–12.05.2027, egzamin 13.05.2027)
 cfa = data("cfa.json")["D"]
 blocks = cfa["bloki"]
 dates = sorted({b["data"] for b in blocks})
 stat = cfa.get("stat", {})
 tryb = stat.get("tryb", {})
-check(cfa.get("version") == "CFA_L1_2027_374_20261225"
+check(cfa.get("version") == "CFA_L1_2027_374_20261227"
       and len(blocks) == 374 and [b["nr"] for b in blocks] == list(range(1, 375))
-      and len(dates) == 118 and dates[0] == "2026-12-25" and dates[-1] == "2027-05-12"
+      and len(dates) == 109 and dates[0] == "2026-12-27" and dates[-1] == "2027-05-12"
       and cfa.get("mockCFA") == ["2027-04-18", "2027-05-01", "2027-05-08"]
       and tryb == {"LEKTURA": 170, "PYTANIA": 164, "PRAKTYKA": 4, "ARKUSZ": 15, "OMÓWIENIE": 12, "POWTÓRKA": 9}
       and cfa.get("nightRecall") == [] and data("cfa.json").get("exam") == "2027-05-13",
       "CFA: wersja, numeracja, kalendarz i statystyki harmonogramu")
 mpw = data("mpw.json"); mb = mpw["D"]["bloki"]; md = sorted({b["data"] for b in mb})
 check(len(mb) == 393 and [b["nr"] for b in mb] == list(range(1, 394))
-      and len(md) == 84 and md[0] == "2026-12-24" and md[-1] == "2027-03-19"
+      and len(md) == 83 and md[0] == "2026-12-27" and md[-1] == "2027-03-19"
       and mpw.get("exam") == "2027-03-20", "MPW: numeracja, kalendarz i data egzaminu")
 tpl = data("day_template.json")
 slots = tpl["slots"]

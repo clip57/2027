@@ -32,3 +32,4 @@ Polecenie użytkownika: „Wgraj oba plany” — plany nauki w wersji 9 oraz pl
 - `week.thesis`: `parts`, `deadlines`, `stages`, `times` (wg dnia tygodnia), `dateTimes`, `days`. Odczyt tylko przez `thesisBlocks(date)` i `thesisInfo()` z `resolver.js`.
 - Repozytorium jest publiczne: w planie są ogólne nazwy zadań, bez tematów prac.
 - Eksport: `node tools/export_thesis_csv.mjs <katalog> [od]` — z nazwą pracy i etapem.
+- Po wgraniu planów zaktualizuj też liczby w `tools/verify/verify_all.py` i sprawdź `python3 tools/verify/verify_all.py --data-only` (krok CI).
