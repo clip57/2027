@@ -1,6 +1,6 @@
 # Raport D-138: godziny pielęgnacji w planie dnia (27.12.2026)
 
-Decyzja użytkownika: wariant „1B”. Na gałęzi roboczej, nieopublikowane.
+Decyzja użytkownika: wariant „1B”. Publikacja razem z D-137 i D-139.
 
 ## 1. Plan dnia od 28.12.2026
 - **Rano:** gotowanie 07:15–07:52 (było do 08:00), nowy punkt 07:52–08:00 „Poranna pielęgnacja, część 2”.

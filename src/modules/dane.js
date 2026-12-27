@@ -159,7 +159,7 @@ export async function renderDane(root, ctx) {
     // Usunięcie z DOM także po zamknięciu klawiszem Esc (bez powielonych okien i identyfikatorów)
     const dlg = h('dialog', { 'aria-labelledby': 'pv-h', onclose: () => dlg.remove() });
     const close = () => dlg.close();
-    add(dlg, h('h2', { id: 'pv-h' }, pv.ok ? 'Podgląd importu' : 'Nie można zaimportować'),
+    add(dlg, h('h2', { id: 'pv-h', tabindex: '-1' }, pv.ok ? 'Podgląd importu' : 'Nie można zaimportować'),
       h('p', { class: 'muted' }, `${name} · ${KIND[pv.kind] || 'nierozpoznany'}`),
       // D-091: pakiet prywatny — czy przygotowany dla bieżącej wersji planu
       pv.kind === 'private' && (() => { const p = pv.fresh[0]?.d?.pack; return p && h('p', { class: 'muted' }, p.plan?.start
@@ -170,6 +170,11 @@ export async function renderDane(root, ctx) {
       pv.kind === 'private-doses' && pv.ok && (() => { const v = pv.fresh[0]?.d?.value || []; return h('div', {},
         h('p', { class: 'muted' }, `Dawek: ${v.length}. Lista zastępuje poprzednio wczytaną; dawki pojawią się w Suplementacji i w planie dnia (bez Zapasów).`),
         h('ul', { class: 'dn-pv-list' }, v.map(d => h('li', {}, `${d.time} · ${d.name} — ${d.label} · ${d.from ? `od ${longDate(d.from)}` : 'od zawsze'}${d.until ? ` do ${longDate(d.until)}` : ' do odwołania'}`)))); })(),
+      // D-139: plan pielęgnacji zastępuje poprzedni — co się skończy, zanim użytkownik zatwierdzi
+      pv.care && pv.ok && (() => { const c = pv.care, list = (title, l) => l.length > 0 && [h('p', {}, h('b', {}, `${title}: ${l.length}`)), h('ul', { class: 'dn-pv-list' }, l.map(x => h('li', {}, x)))]; return h('div', { class: 'dn-pv-care' },
+        h('p', { class: 'muted' }, pv.fresh.length ? 'Plik zastępuje dotychczasowy plan pielęgnacji. Odhaczenia i historia zostają.' : 'Ten plan jest już wczytany.'),
+        pv.fresh.length > 0 && h('p', {}, `Nowe pozycje: ${c.added}, zmienione: ${c.changed}.`),
+        list('Kroki, które się skończą (ostatni dzień: wczoraj)', c.ended), list('Kroki zaplanowane na później, które znikną', c.dropped), list('Produkty oznaczone jako skończone', c.finished)); })(),
       pv.file && h('p', {}, `Plik wyeksportowany ${when(pv.file.exportedAt)} na urządzeniu ${pv.file.device || '—'}${pv.file.device === store.device ? ' (to urządzenie)' : ''}.`),
       // R2: postęp CFA — z którego planu pochodzi plik i które bloki zostaną oznaczone
       pv.notice && h('div', { class: `banner ${pv.notice.level} dn-pv-note` }, pv.notice.text),
@@ -181,7 +186,7 @@ export async function renderDane(root, ctx) {
       pv.ok && h('dl', { class: 'kv' },
         h('dt', {}, 'Nowe zmiany'), h('dd', {}, fmt(pv.fresh.length)),
         h('dt', {}, 'Już znane'), h('dd', {}, fmt(pv.known)),
-        h('dt', {}, 'Konflikty'), h('dd', {}, pv.conflicts.length ? `${pv.conflicts.length} (wygrywa nowsza zmiana; starsza zostaje w historii)` : 'brak'),
+        !pv.care && [h('dt', {}, 'Konflikty'), h('dd', {}, pv.conflicts.length ? `${pv.conflicts.length} (wygrywa nowsza zmiana; starsza zostaje w historii)` : 'brak')],
         Object.entries(pv.byType).map(([t, n]) => [h('dt', {}, TYPE[t] || t), h('dd', {}, fmt(n))])),
       h('div', { class: 'row', style: { marginTop: '1rem' } },
         pv.ok && pv.fresh.length > 0 && h('button', { class: 'primary', onclick: async () => {
@@ -190,6 +195,7 @@ export async function renderDane(root, ctx) {
         } }, 'Scal dane'),
         h('button', { onclick: close }, pv.ok && pv.fresh.length ? 'Anuluj' : 'Zamknij')));
     document.body.append(dlg); dlg.showModal();
+    if (pv.care) { /** @type {HTMLElement} */ (dlg.querySelector('#pv-h')).focus(); dlg.scrollTop = 0; }   // długa lista: czytanie od góry, nie od przycisku „Scal dane”
   }
 
   // --- Kontrola stanów (tylko odczyt; edycja stanów — moduł Zapasy)

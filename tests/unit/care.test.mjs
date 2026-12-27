@@ -139,3 +139,32 @@ test('D-111: krok przypięty do slotu innego wariantu dnia — znacznik w slocie
     { a: { done: 0, total: 1 }, sen: { done: 1, total: 2 } });
   assert.deepEqual(placeSlotProgress({ x: { done: 0, total: 1 } }, [], own), {}, 'dzień bez planu — bez znaczników');
 });
+
+test('D-139: import planu jako całość — brakujące kroki kończą się wczoraj, powrót do wcześniejszej wersji działa', async () => {
+  const s = await new Store(new MemoryAdapter()).open(), day = '2026-12-05', def = id => s.state.careDefs.find(d => d.id === id);
+  await apply(s, await preview(s, PLAN, day)); await s.record('care.done', { date: '2026-12-04', step: 's.r2', done: true });
+  const B = { ...PLAN, products: PLAN.products.filter(p => p.id !== 'p.c'), steps: PLAN.steps.filter(x => !['s.r2', 's.w2'].includes(x.id)).map(x => (x.id === 's.r1' ? { ...x, text: 'Mycie 2' } : x)) };
+  const pv = await preview(s, B, day);
+  assert.deepEqual(pv.care, { added: 0, changed: 1, ended: ['Krem'], dropped: ['Szampon PN'], finished: ['[DANE TESTOWE] Produkt C'] });
+  await apply(s, pv);
+  assert.equal(def('s.r2').until, '2026-12-04'); assert.equal(def('s.w2'), undefined); assert.equal(def('p.c').status, 'skonczony'); assert.equal(def('s.r1').text, 'Mycie 2');
+  const m = careModel(s.state.careDefs);
+  assert.ok(stepsFor(m, '2026-12-04').some(x => x.id === 's.r2') && s.state.careDone['2026-12-04|s.r2'], 'historia zostaje');
+  assert.ok(!stepsFor(m, day).some(x => x.id === 's.r2'));
+  assert.equal((await preview(s, B, '2026-12-09')).fresh.length, 0, 'ten sam plik później — nic nowego');
+  for (const [plan, text] of [[PLAN, 'Mycie'], [B, 'Mycie 2'], [PLAN, 'Mycie']]) {
+    await apply(s, await preview(s, plan, day)); assert.equal(def('s.r1').text, text); assert.equal((await preview(s, plan, day)).fresh.length, 0);
+  }
+  assert.equal(def('s.r2').until, undefined); assert.ok(def('s.w2')); assert.equal(def('p.c').status, undefined);
+  await s.record('care.def', { id: 's.r1', kind: 'step', data: {}, deleted: true });
+  await apply(s, await preview(s, PLAN, day)); assert.equal(def('s.r1').text, 'Mycie', 'krok usunięty ręcznie wraca z pliku');
+  assert.deepEqual((await preview(s, { ...PLAN, products: [] }, day)).care.finished, [], 'pusta lista w pliku niczego nie kończy');
+});
+
+test('D-139: ten sam import na dwóch urządzeniach — te same identyfikatory, bez dubli po synchronizacji', async () => {
+  const a = await new Store(new MemoryAdapter()).open(), b = await new Store(new MemoryAdapter()).open(), day = '2026-12-05';
+  await apply(a, await preview(a, PLAN, day)); await b.appendMany(a.allEvents());
+  const B = { ...PLAN, steps: PLAN.steps.slice(1) };
+  for (const s of [a, b]) { await apply(s, await preview(s, B, day)); await apply(s, await preview(s, PLAN, day)); }
+  assert.deepEqual(a.allEvents().map(e => e.id).sort(), b.allEvents().map(e => e.id).sort());
+});

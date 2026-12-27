@@ -1058,6 +1058,12 @@ async def run_care(pw, name, url, mobile):
     await pg.goto(url + '#/dzis'); await pg.goto(url + '#/dane'); await pg.wait_for_selector('.dn-diag')
     ok('Plan pielęgnacji: 10 kroków, 5 produktów' in await pg.inner_text('.dn-diag') and 'plan pielęgnacji' in await pg.inner_text('.dn-plain'),
        f'{tag} Dane: Diagnostyka i ostrzeżenie o jawnym pliku obejmują plan pielęgnacji')
+    # D-139: inny plik planu zastępuje poprzedni — podgląd wymienia kroki i produkty, które się skończą; anulowanie niczego nie zapisuje
+    inny = fixtures.synthetic_care_plan(); inny['steps'] = [dict(s, text=s['text'] + ' (nowy)') if s['id'] == 's.t1' else s for s in inny['steps'] if s['id'] != 's.t5']; inny['products'] = [p for p in inny['products'] if p['id'] != 'p.t3']
+    await pg.set_input_files('input[type=file]', str(fixtures.write(inny, 'pielegnacja_nowa.json'))); await pg.wait_for_selector('dialog[open] .dn-pv-care'); txt = await pg.inner_text('dialog[open] .dn-pv-care')
+    ok('Nowe pozycje: 0, zmienione: 1' in txt and 'krok w ciągu dnia' in txt and 'Produkt C' in txt and 'Produkt A' not in txt and await pg.evaluate("(() => { const d = document.querySelector('dialog[open]'); return d.scrollWidth <= d.clientWidth + 1 && d.scrollTop === 0; })()"), f'{tag} import: podgląd nowego planu — co się skończy ({" ".join(txt.split())[:200]})')
+    await pg.click('dialog[open] >> text=Anuluj'); await pg.set_input_files('input[type=file]', plan); await pg.wait_for_selector('dialog[open] .dn-pv-care')
+    ok('już wczytany' in await pg.inner_text('dialog[open]') and await pg.locator('dialog[open] >> text=Scal dane').count() == 0, f'{tag} import: ten sam plan — nic do zapisania'); await pg.click('dialog[open] >> text=Zamknij')
     # Dzień: lista wg pór, postęp, odhaczenie punktowe (bez przebudowy widoku), trwałość
     await pg.goto(url + '#/pielegnacja'); await pg.wait_for_selector('.pg-pora')
     ok('0 z 6 kroków' in await pg.inner_text('.pg-hero') and await pg.locator('.pg-pora').count() == 3, f'{tag} Dzień: 6 kroków (doraźny poza postępem), 3 pory')

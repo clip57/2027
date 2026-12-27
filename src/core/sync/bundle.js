@@ -6,13 +6,16 @@ import { migrateZapasyV31, isZapasyV31 } from '../migrate/zapasy-v31.js';
 import { isPrivatePack, isPrivateSupplement, mergeSupplement, privatePackEvent } from '../private.js';
 import { sha256 } from '../hash.js';
 import { cfaProgressEvents, cfaProgressNotice } from '../migrate/cfa.js';
-import { isCarePlan, careDefsFromPlan } from '../calc/care.js';
+import { isCarePlan, carePlanImport } from '../calc/care.js';
+import { today } from '../dates.js';
 import { validPrivateDose, PRIVATE_DOSES_KEY } from '../resolver.js';
 export { sha256 };
 
 export const FORMAT = '2027-sync';
 export const PRIVATE_DOSES_FORMAT = '2027-private-doses';   // D-121: dawki z prywatnego pliku użytkownika
 
+// Treść niezależna od kolejności pól (porównanie definicji z pliku z zapisaną)
+const stable = v => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
 const canonical = events => JSON.stringify([...events].sort((a, b) => (a.id < b.id ? -1 : 1)));
 
 export async function exportBundle(store) {
@@ -22,9 +25,9 @@ export async function exportBundle(store) {
 }
 
 // Rozpoznaje plik: synchronizacja 2027, stara kopia ZAPASY v31 albo pakiet prywatny (D-035).
-export async function preview(store, obj) {
+export async function preview(store, obj, day = today()) {
   const errors = [];
-  let kind, events = [], notice = null;
+  let kind, events = [], notice = null, care = null;
   if (obj && obj.format === FORMAT) {
     kind = 'sync';
     if (!Array.isArray(obj.events)) errors.push('Plik nie zawiera listy zdarzeń');
@@ -43,13 +46,21 @@ export async function preview(store, obj) {
     kind = 'private-supplement';
     try { events = [await privatePackEvent(mergeSupplement(store.state?.privatePack, obj), store)]; } catch (e) { errors.push(e.message); }
   } else if (isCarePlan(obj)) {
-    // Plan pielęgnacji (D-094): każda definicja kroku i produktu jako `care.def`. Identyfikator zdarzenia z treści — ponowny import
-    // tego samego pliku niczego nie dodaje; zmieniona definicja = nowa wersja (wygrywa późniejsza zmiana).
+    // Plan pielęgnacji (D-094, D-139): plik zastępuje plan w całości. Definicja bez zmian = zdarzenie już znane. Identyfikator z treści, a gdy ta treść
+    // była już wczytana i potem zmieniona — z treści i ostatniej zmiany (powrót do wcześniejszej wersji; na dwóch urządzeniach ten sam).
     kind = 'care';
-    for (const d of careDefsFromPlan(obj)) {
-      const h = (await sha256(JSON.stringify(d))).slice(0, 16);
-      events.push({ ...store.makeEvent('care.def', d), id: `care.def:${d.id}:${h}` });
+    const plan = carePlanImport(obj, store.state?.careDefs || [], day), last = new Map();
+    for (const e of store.allEvents()) if (e.t === 'care.def' && !(last.get(e.d.id)?.hlc > e.hlc)) last.set(e.d.id, e);
+    let changed = 0;
+    for (const d of plan.defs) {
+      const cur = last.get(d.id), text = JSON.stringify(d);
+      if (cur && stable(cur.d) === stable(d)) { events.push(cur); continue; }
+      let id = `care.def:${d.id}:${(await sha256(text)).slice(0, 16)}`;
+      if (store.events.has(id)) id = `care.def:${d.id}:${(await sha256(`${cur.id}|${text}`)).slice(0, 16)}`;
+      events.push({ ...store.makeEvent('care.def', d), id }); changed++;
     }
+    const { added, ended, dropped, finished } = plan.info;
+    care = { added, changed: changed - added - ended.length - dropped.length - finished.length, ended, dropped, finished };
   } else if (obj && obj.format === PRIVATE_DOSES_FORMAT) {
     // D-121: dawki prywatne (np. leki) — plik użytkownika poza repozytorium; cała lista jako jedno ustawienie `supp.private` (LWW — nowszy
     // plik zastępuje poprzedni). Identyfikator z treści — ponowny import tego samego pliku niczego nie dodaje.
@@ -77,6 +88,7 @@ export async function preview(store, obj) {
   // Informacje o pliku (pola istniejące w formacie od początku — bez zmiany formatu)
   if (kind === 'sync') pv.file = { exportedAt: obj.exportedAt || null, device: obj.device || null, schema: obj.schema ?? null };
   if (notice) pv.notice = notice;
+  if (care) pv.care = care;
   return pv;
 }
 

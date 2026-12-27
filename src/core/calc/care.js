@@ -169,3 +169,23 @@ export function careDefsFromPlan(o) {
   for (const s of o.steps) { const { id, ...data } = s; defs.push({ id, kind: 'step', data }); }
   return defs;
 }
+
+/**
+ * D-139: import planu jako całość — co zapisać i co pokazać przed zatwierdzeniem. Krok, którego nie ma w pliku, kończy się wczoraj (historia zostaje),
+ * a zaplanowany na później znika; produkt spoza pliku jest „skończony”. Lista pusta w pliku niczego nie kończy.
+ * @param {any} o plik planu @param {any[]} defs bieżące definicje (`state.careDefs`) @param {string} day dzień importu
+ */
+export function carePlanImport(o, defs, day) {
+  const file = careDefsFromPlan(o), inFile = new Set(file.map(d => `${d.kind}|${d.id}`)), prev = addDays(day, -1), closing = [];
+  const info = { added: 0, ended: /** @type {string[]} */ ([]), dropped: /** @type {string[]} */ ([]), finished: /** @type {string[]} */ ([]) };
+  const has = new Set(defs.map(d => `${d.kind}|${d.id}`));
+  info.added = file.filter(d => !has.has(`${d.kind}|${d.id}`)).length;
+  for (const { id, kind, ...data } of defs) {
+    if (inFile.has(`${kind}|${id}`) || !file.some(d => d.kind === kind)) continue;
+    if (kind === 'product') { if (data.status !== 'skonczony') { info.finished.push(data.name); closing.push({ id, kind, data: { ...data, status: 'skonczony' } }); } }
+    else if (data.until && data.until < day) continue;
+    else if (data.from && data.from >= day) { info.dropped.push(data.text); closing.push({ id, kind, data: {}, deleted: true }); }
+    else { info.ended.push(data.text); closing.push({ id, kind, data: { ...data, until: prev } }); }
+  }
+  return { defs: [...file, ...closing], info };
+}
