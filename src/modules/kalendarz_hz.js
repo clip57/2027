@@ -26,7 +26,7 @@ function marks(c) {
   const M = r.mpw.blocks, C = r.cfa.blocks, T = kinds('thesis').length, S = kinds('studies').length, shop = r.slots.find(s => s.shop), zj = B?.kind === 'studia' ? (B.desc.match(/zjazd ([IVX]+)/) || [])[1] : null;
   if (date === SRC.cfa.exam) out.push(['exam', 'Egzamin CFA', 'egz.', Array(9).fill('')]);
   if (B?.kind === 'egzamin') out.push(['exam', /MPW/.test(B.title) ? 'Egzamin MPW' : 'Obrona pracy', /MPW/.test(B.title) ? 'egz.' : 'obr.', Array(9).fill(''), /MPW/.test(B.title) ? 'Egzamin' : 'Obrona']);
-  if (S) out.push(['studies', zj ? `Studia, zjazd ${zj}` : 'Studia, egzamin', zj || 'egz.', Array(Math.min(6, S)).fill(on), 'Studia']);
+  if (S) out.push(['studies', zj ? `Studia, zjazd ${zj}` : 'Studia, egzamin', zj || (T ? '' : 'egz.'), Array(Math.min(6, S)).fill(on), 'Studia']);
   if (T) out.push(['thesis', `Praca dypl. ×${T}`, String(T), Array(Math.min(7, T)).fill(on), `Praca ×${T}`]);
   if (B?.kind === 'wolne') out.push(['free', B.short.replace(' — wolne', ''), 'św.', []]);
   if (M.length) out.push(['mpw', `${r.mpw.isSim ? 'Arkusz MPW' : 'MPW'} ×${M.length}`, String(M.length), M.map(st), r.mpw.isSim && `Arkusz ×${M.length}`]);
