@@ -69,6 +69,7 @@ export function careEditor(ctx, get) {
       asNeeded: checkInput(h('input', { type: 'checkbox', checked: s?.asNeeded || null })),
       warn: h('input', { value: s?.warn || '', placeholder: 'np. Nie płucz po szczotkowaniu' }),
       wait: h('input', { type: 'number', min: '0', step: '1', value: s?.wait || '', placeholder: 'min' }),
+      remind: h('input', { type: 'time', value: s?.remind || '' }),   // D-137: godzina alarmu w pliku .ics
       note: h('input', { value: s?.note || '' }),
       // dotychczasowe powiązanie zostaje na liście także wtedy, gdy slotu nie ma już w planie (zapis nie może go po cichu usunąć)
       slot: h('select', {}, opts([['', '— bez powiązania —'], ...SLOTS(), ...(s?.slot && !SLOTS().some(x => x[0] === s.slot) ? [[s.slot, slotLabel(s.slot)]] : [])], s?.slot || '')),
@@ -83,7 +84,7 @@ export function careEditor(ctx, get) {
       h('div', { class: 'row' }, field('Od (opcjonalnie)', f.from), field('Do (opcjonalnie)', f.until)),
       h('div', { class: 'row' }, field('Cykl: dni kroku (opcjonalnie)', f.cycOn), field('Cykl: dni przerwy', f.cycOff)),
       h('label', { class: 'chk' }, f.asNeeded, ' Doraźnie (nie liczy się do postępu dnia)'),
-      field('Ostrzeżenie', f.warn), field('Odczekaj po kroku (min)', f.wait), field('Notatka', f.note), field('Powiązanie z planem dnia', f.slot),
+      field('Ostrzeżenie', f.warn), field('Odczekaj po kroku (min)', f.wait), field('Przypomnienie w kalendarzu (opcjonalnie)', f.remind), field('Notatka', f.note), field('Powiązanie z planem dnia', f.slot),
       h('div', { class: 'row' },
         h('button', { class: 'primary', onclick: async () => {
           const text = f.text.value.trim();
@@ -94,7 +95,7 @@ export function careEditor(ctx, get) {
           if (cOn > 0 && !f.from.value) { dlg.error(new Error('Cykl liczony jest od daty „od” — podaj ją.')); f.from.focus(); return; }
           const data = { pora: f.pora.value, group: f.group.value.trim(), order: Number(f.order.value) || 0, text };
           if (days.size < 7) data.days = [...days].sort((a, b) => a - b);
-          for (const k of ['product', 'from', 'until', 'slot']) if (f[k].value) data[k] = f[k].value;
+          for (const k of ['product', 'from', 'until', 'slot', 'remind']) if (f[k].value) data[k] = f[k].value;
           if (cOn > 0) data.cycle = { on: cOn, off: cOff };
           if (f.asNeeded.checked) data.asNeeded = true;
           if (f.warn.value.trim()) data.warn = f.warn.value.trim();

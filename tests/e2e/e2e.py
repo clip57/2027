@@ -1121,6 +1121,15 @@ async def run_care(pw, name, url, mobile):
     await pg.fill('dialog input >> nth=0', '[DANE TESTOWE] krok dodany'); await pg.get_by_role('button', name='Dodaj krok').last.click(); await pg.wait_for_timeout(500)
     ok(await pg.locator('.pg-plan-i').count() == n0 + 1 and 'krok dodany' in await pg.inner_text('main'), f'{tag} Plan: dodanie kroku')
     await pg.get_by_role('button', name='Edytuj krok: [DANE TESTOWE] krok dodany').click(); await pg.wait_for_selector('dialog[open]')
+    # D-137: godzina przypomnienia zapisuje się w kroku i trafia do pliku .ics bez jego treści
+    await pg.get_by_label('Przypomnienie w kalendarzu (opcjonalnie)').fill('22:00'); await pg.get_by_role('button', name='Zapisz zmiany').click(); await pg.wait_for_selector('dialog[open]', state='detached')
+    await pg.goto(url + '#/dane'); await pg.wait_for_selector('.dn-ics')
+    async with pg.expect_download() as dl: await pg.get_by_role('button', name='Pobierz plik .ics').click()
+    ics = pathlib.Path(await (await dl.value).path()).read_text(encoding='utf8')
+    ok(ics.count('SUMMARY:Pielęgnacja') == 1 and 'T220000' in ics and 'RRULE:FREQ=DAILY;UNTIL=20271231' in ics and 'krok dodany' not in ics and 'krok-dodany' not in ics, f'{tag} Plan: przypomnienie w pliku .ics bez treści kroku')
+    await pg.goto(url + '#/pielegnacja?v=plan'); await pg.wait_for_selector('.pg-plan-i')
+    await pg.get_by_role('button', name='Edytuj krok: [DANE TESTOWE] krok dodany').click(); await pg.wait_for_selector('dialog[open]')
+    ok(await pg.get_by_label('Przypomnienie w kalendarzu (opcjonalnie)').input_value() == '22:00', f'{tag} Plan: godzina przypomnienia zostaje po zapisie')
     await pg.get_by_role('button', name='Usuń krok').click(); await pg.wait_for_timeout(500)
     ok(await pg.locator('.pg-plan-i').count() == n0, f'{tag} Plan: usunięcie kroku')
     async with pg.expect_download() as dl:

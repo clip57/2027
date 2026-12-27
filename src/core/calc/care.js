@@ -4,6 +4,7 @@
 //
 // Krok:    { id, kind: 'step', pora: 'rano'|'dzien'|'wieczor', group, order, text, product?, note?, warn?, wait? (min),
 //            days? [1–7, pn = 1], from?, until? (RRRR-MM-DD, włącznie), asNeeded? (doraźnie — bez liczenia postępu), slot? (id slotu planu dnia),
+//            remind? (GG:MM — alarm w pliku .ics, `careEvents` w core/ics.js; D-137),
 //            cycle? { on, off } — cykl dni liczony od `from` (np. 3 dni kroku, 1 dzień przerwy; D-097) }
 // Produkt: { id, kind: 'product', name, area, status?: 'uzywany'|'zapas'|'skonczony', opened?, note?, order? }
 import { weekday, addDays, shortDate, diffDays } from '../dates.js';

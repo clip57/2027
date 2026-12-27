@@ -2,15 +2,16 @@
 // suplementów, bloki CFA i recall, bloki MPW (D-095), trening, zakupy (czwartki — D-097). Generowany lokalnie z resolvera; bez serwera i bez kont.
 // Godziny w strefie Europe/Warsaw (TZID + VTIMEZONE z regułami czasu letniego) — zmiana czasu 25.10.2026 bez przesunięć.
 // UID stały dla dnia i punktu planu: ponowny import po zmianie planu aktualizuje wydarzenia zamiast je dublować.
-import { resolveDay, cfaSourceLine } from './resolver.js';
+import { resolveDay, cfaSourceLine, PLAN_START, PLAN_END } from './resolver.js';
 import { scheduleFor } from './calc/supplements.js';
-import { addDays } from './dates.js';
+import { addDays, diffDays } from './dates.js';
 import { isSim } from './calc/mpw.js';
 import { SRC } from './data.js';
 import { clocks, ownMatters } from './calc/matters.js';
+import { activeOn } from './calc/care.js';
 
 export const ICS_KINDS = [['supp', 'Suplementy (pory dawek)'], ['cfa', 'Bloki CFA i recall'], ['mpw', 'Bloki MPW'], ['train', 'Trening, basen i sauna'], ['shop', 'Zakupy w czwartek'],
-  ['thesis', 'Praca dyplomowa'], ['studies', 'Studia'], ['todo', 'Egzaminy, terminy i Twoje sprawy'], ['morning', 'Poranek o 07:00']];   // D-134
+  ['thesis', 'Praca dyplomowa'], ['studies', 'Studia'], ['todo', 'Egzaminy, terminy i Twoje sprawy'], ['morning', 'Poranek o 07:00'], ['care', 'Pielęgnacja (kroki z przypomnieniem)']];   // D-134, D-137
 export const ICS_OFF = ['morning'];   // domyślnie odznaczone: codzienny alarm tylko na życzenie
 const TZ = ['BEGIN:VTIMEZONE', 'TZID:Europe/Warsaw',
   'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
@@ -34,10 +35,10 @@ export function fold(line) {
 const local = (date, hhmm) => `${date.replace(/-/g, '')}T${hhmm.replace(':', '')}00`;
 const stamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-function event({ uid, date, from, to, summary, desc, alarm, now }) {
+function event({ uid, date, from, to, summary, desc, alarm, now, rrule = '' }) {
   const endDate = to <= from ? addDays(date, 1) : date;   // punkt przechodzący przez północ
   return ['BEGIN:VEVENT', `UID:${uid}@p2027`, `DTSTAMP:${stamp(now)}`,
-    `DTSTART;TZID=Europe/Warsaw:${local(date, from)}`, `DTEND;TZID=Europe/Warsaw:${local(endDate, to)}`,
+    `DTSTART;TZID=Europe/Warsaw:${local(date, from)}`, `DTEND;TZID=Europe/Warsaw:${local(endDate, to)}`, rrule && `RRULE:${rrule}`,
     `SUMMARY:${icsText(summary)}`, desc && `DESCRIPTION:${icsText(desc)}`,
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(summary)}`, `TRIGGER:${alarm}`, 'END:VALARM', 'END:VEVENT'].filter(Boolean);
 }
@@ -95,12 +96,34 @@ export function matterEvents(from, settings, now = new Date()) {
   return ev.flat();
 }
 
-export function buildIcs(from, days, kinds, now = new Date(), settings = null) {
+// Identyfikator wydarzenia bez treści: id kroku dodanego w aplikacji zawiera początek jego nazwy (FNV-1a, stały dla kroku)
+const mask = s => { let x = 2166136261; for (const c of s) x = Math.imul(x ^ /** @type {number} */ (c.codePointAt(0)), 16777619); return (x >>> 0).toString(36); };
+/** Kroki pielęgnacji z godziną przypomnienia (`remind`, D-137): wydarzenie cykliczne do końca kroku albo planu, niezależnie od okresu eksportu.
+ *  Bez treści kroku i nazwy produktu — kalendarz jest poza aplikacją i jej szyfrowaniem. Cykl N dni kroku = N serii co (on + off) dni. */
+export function careEvents(from, defs, now = new Date()) {
+  const ev = [], DAY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+  for (const s of defs || []) {
+    if (s.kind !== 'step' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.remind || '')) continue;
+    const end = s.until && s.until < PLAN_END ? s.until : PLAN_END, on = Number(s.cycle?.on) || 0, n = s.from && on > 0 ? on + (Number(s.cycle.off) || 0) : 0;
+    const by = s.days?.length && s.days.length < 7 ? `;BYDAY=${[...s.days].sort((a, b) => a - b).map(d => DAY[d - 1]).join(',')}` : '';
+    for (let i = 0; i < (n ? on : 1); i++) {
+      let d = [from, PLAN_START, s.from || ''].sort().at(-1);
+      while (d <= end && !(activeOn(s, d) && (!n || diffDays(s.from, d) % n === i))) d = addDays(d, 1);
+      if (d > end) continue;
+      ev.push(event({ uid: `care-${mask(s.id)}${n ? `-${i}` : ''}`, date: d, from: s.remind, to: plus(s.remind, 5), now, alarm: 'PT0M', summary: 'Pielęgnacja', desc: 'Krok z planu. Szczegóły w aplikacji: Pielęgnacja.',
+        rrule: `${n ? `FREQ=DAILY;INTERVAL=${n}${by}` : by ? `FREQ=WEEKLY${by}` : 'FREQ=DAILY'};UNTIL=${end.replace(/-/g, '')}T225959Z` }));
+    }
+  }
+  return ev.flat();
+}
+
+export function buildIcs(from, days, kinds, now = new Date(), settings = null, care = null) {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//2027//Plan dnia//PL', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'X-WR-CALNAME:Plan 2027', 'X-WR-TIMEZONE:Europe/Warsaw', ...TZ];
   let n = 0;
   for (let i = 0; i < days; i++) { const ev = planEvents(addDays(from, i), kinds, now); n += ev.filter(l => l === 'BEGIN:VEVENT').length; lines.push(...ev); }
   if (kinds.includes('todo')) { const ev = matterEvents(from, settings, now); n += ev.filter(l => l === 'BEGIN:VEVENT').length; lines.push(...ev); }
+  if (kinds.includes('care')) { const ev = careEvents(from, care, now); n += ev.filter(l => l === 'BEGIN:VEVENT').length; lines.push(...ev); }
   lines.push('END:VCALENDAR');
   return { text: lines.map(fold).join('\r\n') + '\r\n', count: n };
 }

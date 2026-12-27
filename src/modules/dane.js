@@ -219,7 +219,7 @@ export async function renderDane(root, ctx) {
     const icsMsg = h('p', { class: 'muted', role: 'status', 'aria-live': 'polite' });
     add(side, h('section', { class: 'panel dn-ics', 'aria-labelledby': 'h-ics' }, h('h2', { id: 'h-ics' }, icon('calendar-plus', { size: 18 }), 'Przypomnienia w kalendarzu'),
       h('p', { class: 'muted' }, 'Plik .ics z alarmami do Kalendarza (iPhone, Mac, zegarek) — od dziś na wybrany okres. Po zmianie planu wyeksportuj ponownie: te same wydarzenia zostaną zaktualizowane, nie zdublowane.'),
-      h('p', { class: 'muted' }, 'Egzaminy, terminy i sprawy trafiają do pliku wszystkie, bez względu na okres. Terminy z planu przypominają też tydzień wcześniej.'),
+      h('p', { class: 'muted' }, 'Egzaminy, terminy i sprawy trafiają do pliku wszystkie, bez względu na okres. Terminy z planu przypominają też tydzień wcześniej. Kroki pielęgnacji z godziną przypomnienia powtarzają się do końca planu, bez nazw kroków i produktów.'),
       h('div', { class: 'dn-ics-kinds', role: 'group', 'aria-label': 'Rodzaje przypomnień' },
         kinds.map(([k, el]) => h('label', { class: 'chk' }, el, ` ${ICS_KINDS.find(x => x[0] === k)[1]}`))),
       h('div', { class: 'row' }, h('label', { class: 'field' }, h('span', {}, 'Okres'), period),
@@ -227,7 +227,7 @@ export async function renderDane(root, ctx) {
           const chosen = kinds.filter(([, el]) => el.checked).map(([k]) => k);
           if (!chosen.length) { icsMsg.textContent = 'Wybierz co najmniej jeden rodzaj przypomnień.'; return; }
           const from = ctx.today < PLAN_START ? PLAN_START : ctx.today;
-          const { text, count } = buildIcs(from, Number(period.value), chosen, new Date(), store?.state?.settings);
+          const { text, count } = buildIcs(from, Number(period.value), chosen, new Date(), store?.state?.settings, store?.state?.careDefs);
           const res = await shareOrDownload(text, `2027-plan-${from}.ics`, 'text/calendar');
           icsMsg.textContent = res === 'cancel' ? 'Anulowano.' : `Plik z ${count} wydarzeniami (${listDate(from)} – ${listDate(addDays(from, Number(period.value) - 1))}). Otwórz go w Kalendarzu i wybierz „Dodaj wszystkie”.`;
         } }, icon('download', { size: 18 }), 'Pobierz plik .ics')),

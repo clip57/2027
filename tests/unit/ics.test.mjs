@@ -78,3 +78,18 @@ test('kodowanie tekstu i zawijanie wielobajtowych znaków', () => {
   assert.equal(f.replace(/\r\n /g, ''), long);
   for (const l of f.split('\r\n')) assert.ok(new TextEncoder().encode(l).length <= 75);
 });
+
+test('D-137: krok pielęgnacji z godziną przypomnienia — seria do końca kroku, bez treści i produktu', () => {
+  const step = o => ({ id: 's.tajna-tresc-x1', kind: 'step', pora: 'wieczor', text: 'TAJNA TREŚĆ', product: 'p.tajny', remind: '22:00', ...o });
+  const run = (o, from = '2027-01-04') => { const r = buildIcs(from, 7, ['care'], NOW, null, [step(o), { id: 'p.tajny', kind: 'product', name: 'TAJNY PRODUKT' }]); return { ...r, t: unfold(r.text) }; };
+  const a = run({ from: '2027-01-11' });
+  assert.equal(a.count, 1); assert.match(a.t, /DTSTART;TZID=Europe\/Warsaw:20270111T220000/); assert.match(a.t, /RRULE:FREQ=DAILY;UNTIL=20271231T225959Z/); assert.match(a.t, /SUMMARY:Pielęgnacja\r?\n/);
+  assert.ok(!/tajn/i.test(a.t), 'bez treści kroku i nazwy produktu, także w identyfikatorze');
+  assert.match(run({ from: '2027-01-11' }, '2027-02-01').t, /DTSTART;TZID=Europe\/Warsaw:20270201T220000/, 'po starcie kroku — od dnia eksportu');
+  const w = run({ days: [4, 1], until: '2027-01-24' }).t;
+  assert.match(w, /RRULE:FREQ=WEEKLY;BYDAY=MO,TH;UNTIL=20270124T225959Z/); assert.match(w, /DTSTART;TZID=Europe\/Warsaw:20270104T220000/);
+  const c = run({ from: '2027-01-01', cycle: { on: 2, off: 3 } });
+  assert.equal(c.count, 2); assert.deepEqual(c.t.match(/Warsaw:2027010\dT220000/g), ['Warsaw:20270106T220000', 'Warsaw:20270107T220000']); assert.equal((c.t.match(/RRULE:FREQ=DAILY;INTERVAL=5;/g) || []).length, 2);
+  for (const o of [{ remind: undefined }, { remind: '25:00' }, { until: '2027-01-03' }]) assert.equal(run(o).count, 0);
+  assert.equal(buildIcs('2027-01-04', 7, ['care'], NOW).count, 0, 'bez planu pielęgnacji');
+});
